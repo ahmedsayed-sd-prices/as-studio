@@ -38,29 +38,13 @@
 <div id="toast" class="toast" hidden></div>
 <script>
 (function(){
-  var FLAG = 'as_home_guard';
-  var auto = true;
-  setTimeout(function(){ auto = false; }, 3000);
-  window.addEventListener('click', function(){ auto = false; }, true);
-  window.addEventListener('touchstart', function(){ auto = false; }, true);
   try {
-    for (var i = localStorage.length - 1; i >= 0; i--) {
-      var k = localStorage.key(i) || '';
-      if (/^(as_)?(last|resume|open)/i.test(k)) localStorage.removeItem(k);
+    var cold = !location.hash || location.hash === '#' || location.hash === '#/';
+    if (cold) {
+      localStorage.removeItem('as_orders_v1');
+      location.replace(location.pathname + '?h=1#/home');
     }
   } catch (e) {}
-  function guard(){
-    if (!auto) return;
-    if (location.hash.indexOf('#/t/') !== 0) return;
-    var seen = false;
-    try { seen = sessionStorage.getItem(FLAG) === '1'; } catch (e) {}
-    if (seen) { location.hash = '#/home'; return; }
-    try { sessionStorage.setItem(FLAG, '1'); } catch (e) {}
-    location.hash = '#/home';
-    setTimeout(function(){ location.reload(); }, 60);
-  }
-  window.addEventListener('hashchange', guard);
-  window.addEventListener('load', guard);
 })();
 </script>
 <script src="resume-fix.js"></script>
