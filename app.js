@@ -6,24 +6,54 @@
   var LS = 'as_orders_v1', LQ = 'as_queue_v1', LT = 'as_thread_', SK = 'as_seen_', LD = 'as_draft_';
   var POLL = 25000;
 
-  var RATE = { sdg: 12100, date: '٩ ديسمبر ٢٠٢٦' };
+  var RATE = { sdg: 4886, date: '٩ ديسمبر ٢٠٢٦', src: 'وسيط أسعار ١١ بنكاً' };
   var SERVICES = [
-    { id: 'reel',    name: 'مونتاج ريلز',            from: '10$',  sdg: '121,000 ج.س', d: 'ريل عمودي ٣٠–٦٠ ثانية، مقصوص ومنسّق، مع نصوص على الشاشة وموسيقى، وجاهز للنشر على طول.' },
-    { id: 'design',  name: 'تصميم جرافيك',            from: '5$',   sdg: '61,000 ج.س',  d: 'بوست أو ستوري أو بنر بمقاس المنصة، جاهز للنشر زي ما هو.' },
-    { id: 'site',    name: 'موقع أو تطبيق ويب بسيط',  from: '30$',  sdg: '363,000 ج.س', d: 'صفحة أو تطبيق بسيط يشتغل على الموبايل، وبتشوفه قبل التسليم.' },
-    { id: 'app',     name: 'تطبيق معقّد (نظام كامل)', from: '90$',  sdg: '1,089,000 ج.س', d: 'نظام كامل: شاشات متعددة، تسجيل دخول، لوحة تحكم، وقاعدة بيانات، وبتشوفه قبل التسليم.' },
-    { id: 'logo',    name: 'لوجو وهوية',              from: '12$',  sdg: '146,000 ج.س', d: 'لوجو بألوان وخطوط تناسب شغلك، وملفات جاهزة للاستخدام.' },
-    { id: 'ident',   name: 'هوية بصرية كاملة',         from: '35$',  sdg: '424,000 ج.س', d: 'لوجو وألوان وخطوط، مع تطبيق الهوية على البطاقة والسوشيال.' },
-    { id: 'trans',   name: 'ترجمة عربي / إنجليزي',     from: '5$',   sdg: '61,000 ج.س',  d: 'ترجمة نص أو فيديو، وبنراجعها معاك قبل التسليم.' },
-    { id: 'subs',    name: 'ترجمة وسيرتايتل',          from: '9$',   sdg: '109,000 ج.س', d: 'بنفرّغ الكلام ونترجمه، ونحرّق السيرتايتل على الفيديو.' },
-    { id: 'write',   name: 'كتابة محتوى عربي',         from: '5$',   sdg: '61,000 ج.س',  d: 'منشورات أو وصف خدمات بكلام واضح يوصّل فكرتك.' },
-    { id: 'thumb',   name: 'ثامبنيل يوتيوب',           from: '6$',   sdg: '73,000 ج.س',  d: 'صورة مصغّرة بخط واضح وصورة معبّرة، ترفع نسبة الضغط.' },
-    { id: 'landing', name: 'صفحة هبوط',                from: '25$',  sdg: '303,000 ج.س', d: 'صفحة تعريف بخدمة أو منتج، مع زرار تواصل مباشر.' },
-    { id: 'bot',     name: 'بوت تليجرام',              from: '25$',  sdg: '303,000 ج.س', d: 'بوت تليجرام بيرد على عملائك، ويجاوب على الأسئلة، ويستقبل الطلبات.' }
+    { id: 'reel',    name: 'مونتاج ريلز',            from: '10$',  sdg: '49,000 ج.س',  d: 'ريل عمودي ٣٠–٦٠ ثانية، مقصوص ومنسّق، مع نصوص على الشاشة وموسيقى، وجاهز للنشر على طول.' },
+    { id: 'design',  name: 'تصميم جرافيك',            from: '5$',   sdg: '25,000 ج.س',  d: 'بوست أو ستوري أو بنر بمقاس المنصة، جاهز للنشر زي ما هو.' },
+    { id: 'site',    name: 'موقع أو تطبيق ويب بسيط',  from: '30$',  sdg: '147,000 ج.س', d: 'صفحة أو تطبيق بسيط يشتغل على الموبايل، وبتشوفه قبل التسليم.' },
+    { id: 'app',     name: 'تطبيق معقّد (نظام كامل)', from: '90$',  sdg: '440,000 ج.س', d: 'نظام كامل: شاشات متعددة، تسجيل دخول، لوحة تحكم، وقاعدة بيانات، وبتشوفه قبل التسليم.' },
+    { id: 'android', name: 'تطبيق أندرويد (ملف APK)', from: '45$',  sdg: '220,000 ج.س', d: 'تطبيق أندرويد بيتثبت من ملف واحد، بيشتغل من غير نت، وبتستلم الملف جاهز للتوزيع.',
+      sample: { t: 'دليلك الحكومي — تطبيق أندرويد', s: 'صفحة تنزيل فيها فيديو وزر تنزيل الملف', u: 'https://ahmedsayed-sd-prices.github.io/downloads/dalilak/' } },
+    { id: 'pwa',     name: 'تطبيق ويب يشتغل بدون نت', from: '35$',  sdg: '172,000 ج.س', d: 'تطبيق بيفتح من المتصفح وبيتثبت على الشاشة الرئيسية، وبيشتغل حتى لو النت قطع.',
+      sample: { t: 'أسعار اليوم — تطبيق ويب', s: 'بيانات حية وبيشتغل بدون نت', u: 'https://ahmedsayed-sd-prices.github.io/sudan-prices/' } },
+    { id: 'shop',    name: 'نظام إدارة دكان أو متجر', from: '70$',  sdg: '343,000 ج.س', d: 'بيع وشراء ومخزون وحسابات الدكان في مكان واحد، بواجهة عربية بسيطة.',
+      sample: { t: 'دكاني — إدارة الدكان', s: 'نظام إدارة دكان كامل', u: 'https://ahmedsayed-sd-prices.github.io/dukkani/' } },
+    { id: 'stock',   name: 'نظام مخزون وتوزيع',       from: '85$',  sdg: '416,000 ج.س', d: 'تسجيل الأصناف والكميات وحركة التوزيع، وتقارير بتوريك وين رايح شغلك.',
+      sample: { t: 'إيكو — نظام توزيع الأدوية', s: 'نظام إدارة وتوزيع', u: 'https://ahmedsayed-sd-prices.github.io/eco-pharma/' } },
+    { id: 'cash',    name: 'نظام حسابات وخزنة',       from: '85$',  sdg: '416,000 ج.س', d: 'دخل ومصروف ورصيد، وكل حركة مسجلة، مع ملخص واضح لآخر الشهر.',
+      sample: { t: 'خزنة', s: 'نظام حسابات وخزنة', u: 'https://ahmedsayed-sd-prices.github.io/khazna/' } },
+    { id: 'guide',   name: 'دليل مدن وخدمات',         from: '30$',  sdg: '147,000 ج.س', d: 'محتوى مرتب في دليل سهل التصفح، بيشتغل على الموبايل وبدون تعقيد.',
+      sample: { t: 'دليل السفر بين المدن', s: 'دليل محتوى منظم', u: 'https://ahmedsayed-sd-prices.github.io/safar/' } },
+    { id: 'jobs',    name: 'موقع وظائف وفرص',         from: '30$',  sdg: '147,000 ج.س', d: 'صفحة وظائف بتعرض الفرص وتستقبل الطلبات، وبتتحدث بسهولة.',
+      sample: { t: 'فرص عمل السودان', s: 'موقع وظائف وفرص', u: 'https://ahmedsayed-sd-prices.github.io/sudan-jobs/' } },
+    { id: 'calc',    name: 'حاسبة تفاعلية',           from: '25$',  sdg: '123,000 ج.س', d: 'حاسبة بتحسب النتيجة على طول حسب الأرقام اللي تدخلها، مع شرح بسيط لكل خطوة.',
+      sample: { t: 'حاسبة الطاقة الشمسية', s: 'حاسبة تفاعلية على الويب', u: 'https://ahmedsayed-sd-prices.github.io/solar/' } },
+    { id: 'motion',  name: 'موشن جرافيك',             from: '20$',  sdg: '98,000 ج.س', d: 'موشن قصير بعربي واضح، مناسب للإعلان أو التعريف بالخدمة.',
+      sample: { t: 'موشن جرافيك ٢٥ ثانية', s: 'موشن عمودي بتعليق عربي وموسيقى', u: 'https://ahmedsayed-sd-prices.github.io/studio/' } },
+    { id: 'walk',    name: 'عرض شاشات تطبيق (فيديو)', from: '20$',  sdg: '98,000 ج.س', d: 'فيديو قصير بيوري شاشات تطبيقك واحدة واحدة، جاهز للمتجر أو السوشيال.',
+      sample: { t: 'عرض شاشات تطبيق ٢٤ ثانية', s: 'جولة داخل تطبيق بتعليق عربي', u: 'https://ahmedsayed-sd-prices.github.io/studio/walkthrough/' } },
+    { id: 'logo',    name: 'لوجو وهوية',              from: '12$',  sdg: '59,000 ج.س',  d: 'لوجو بألوان وخطوط تناسب شغلك، وملفات جاهزة للاستخدام.' },
+    { id: 'ident',   name: 'هوية بصرية كاملة',         from: '35$',  sdg: '172,000 ج.س', d: 'لوجو وألوان وخطوط، مع تطبيق الهوية على البطاقة والسوشيال.' },
+    { id: 'trans',   name: 'ترجمة عربي / إنجليزي',     from: '5$',   sdg: '25,000 ج.س',  d: 'ترجمة نص أو فيديو، وبنراجعها معاك قبل التسليم.' },
+    { id: 'subs',    name: 'ترجمة وسيرتايتل',          from: '9$',   sdg: '44,000 ج.س',  d: 'بنفرّغ الكلام ونترجمه، ونحرّق السيرتايتل على الفيديو.' },
+    { id: 'write',   name: 'كتابة محتوى عربي',         from: '5$',   sdg: '25,000 ج.س',  d: 'منشورات أو وصف خدمات بكلام واضح يوصّل فكرتك.' },
+    { id: 'thumb',   name: 'ثامبنيل يوتيوب',           from: '6$',   sdg: '30,000 ج.س',  d: 'صورة مصغّرة بخط واضح وصورة معبّرة، ترفع نسبة الضغط.' },
+    { id: 'landing', name: 'صفحة هبوط',                from: '25$',  sdg: '123,000 ج.س', d: 'صفحة تعريف بخدمة أو منتج، مع زرار تواصل مباشر.' },
+    { id: 'bot',     name: 'بوت تليجرام',              from: '25$',  sdg: '123,000 ج.س', d: 'بوت تليجرام بيرد على عملائك، ويجاوب على الأسئلة، ويستقبل الطلبات.' }
   ];
 
 
   var EXTRA = {
+    android: { get: ['ملف APK جاهز للتثبيت', 'بيشتغل من غير نت', 'بيتحدث أول ما يرجع الاتصال'], need: ['فكرة التطبيق ومحتواه', 'الشاشات الأساسية', 'الاسم والأيقونة لو عندك'] },
+    pwa:     { get: ['يفتح من المتصفح ويتثبت على الشاشة', 'بيشتغل بدون نت', 'تحديثات تظهر لوحدها'], need: ['المحتوى أو البيانات اللي يعرضها', 'الشاشات المطلوبة', 'الاسم والأيقونة'] },
+    shop:    { get: ['بيع وشراء ومخزون', 'حسابات الدكان وملخص يومي', 'واجهة عربية بسيطة'], need: ['نوع البضاعة والأسعار', 'هل في أكثر من مستخدم', 'أي تقارير محتاجها'] },
+    stock:   { get: ['تسجيل الأصناف والكميات', 'حركة التوزيع والتقارير', 'تنبيهات النقص'], need: ['الأصناف أو الفئات', 'مين اللي بيستخدم النظام', 'طريقة التوزيع الحالية'] },
+    cash:    { get: ['دخل ومصروف ورصيد', 'كل حركة مسجلة بتاريخها', 'ملخص واضح لآخر الشهر'], need: ['أنواع الحركات اللي تسجلها', 'هل في أكثر من خزنة', 'أي تقرير محتاجه'] },
+    guide:   { get: ['محتوى مرتب وسهل التصفح', 'بحث سريع', 'يشتغل على الموبايل'], need: ['نوع المحتوى وأقسامه', 'مصدر البيانات', 'الشعار لو موجود'] },
+    jobs:    { get: ['صفحة وظائف مرتبة', 'استقبال الطلبات', 'تحديث الفرص بسهولة'], need: ['نوع الوظائف', 'طريقة استقبال الطلبات', 'أي فلترة محتاجها'] },
+    calc:    { get: ['نتيجة فورية حسب الأرقام', 'شرح بسيط لكل خطوة', 'يشتغل على الموبايل'], need: ['المعادلة أو طريقة الحساب', 'المدخلات المطلوبة', 'أمثلة على نتائج متوقعة'] },
+    motion:  { get: ['موشن قصير بعربي واضح', 'موسيقى مناسبة', 'مقاس يناسب المنصة'], need: ['الفكرة أو النص', 'المدة التقريبية', 'أي ستايل بتحبه'] },
+    walk:    { get: ['فيديو بيوري شاشات تطبيقك', 'تعليق عربي واضح', 'جاهز للمتجر والسوشيال'], need: ['صور أو لقطات الشاشات', 'الترتيب اللي تحبه', 'اسم التطبيق'] },
     reel:    { get: ['ريل عمودي ٣٠–٦٠ ثانية جاهز للنشر', 'قص ونصوص على الشاشة وموسيقى', 'تصدير بمقاس المنصة اللي تختارها'], need: ['اللقطات أو الفيديو الخام', 'الهدف من الريل والمنصة', 'أي ستايل أو أمثلة بتحبها'] },
     design:  { get: ['تصميم بمقاس المنصة', 'ملف جاهز للنشر', 'ضبط الألوان والخطوط على النسخة الأخيرة'], need: ['المقاس والمنصة', 'النص أو العرض المطلوب', 'اللوجو أو الألوان لو موجودة'] },
     site:    { get: ['صفحة أو تطبيق بسيط يشتغل على الموبايل', 'بتشوفه قبل التسليم', 'تصميم عربي مرتاح على الموبايل'], need: ['فكرة الموقع والهدف منه', 'المحتوى أو الخدمات اللي تعرضها', 'أي أمثلة لمواقع بتحبها'] },
@@ -50,6 +80,16 @@
     write: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>',
     thumb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.6"/><path d="M4 17l5-4 3.5 3L16 12l4 4"/></svg>',
     app: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><path d="M9 6h6M9 9.5h6"/></svg>',
+    android: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M9.5 6h5M10.5 18h3"/></svg>',
+    pwa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z"/></svg>',
+    shop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M3 9l1.6-4.2A2 2 0 0 1 6.5 3.5h11a2 2 0 0 1 1.9 1.3L21 9"/><path d="M9 13h6"/></svg>',
+    stock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-5 9 5-9 5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>',
+    cash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="12" cy="12" r="3"/><path d="M6.5 9v6M17.5 9v6"/></svg>',
+    guide: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M8 7.5h7M8 11h5"/></svg>',
+    jobs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3 13h18"/></svg>',
+    calc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>',
+    motion: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M10.5 9.5v5l4-2.5z" fill="currentColor" stroke="none"/><path d="M17.5 3.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z"/></svg>',
+    walk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M9.5 6.5h5M9.5 10h5M9.5 13.5h3"/><path d="M4 8.5l-1.5 1.5L4 11.5"/></svg>',
     landing: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16V8m0 0l-3.5 3.5M12 8l3.5 3.5"/></svg>',
     ident: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 0-5H13a2 2 0 0 1 0-4h4a3 3 0 0 0 3-3 5 5 0 0 0-5-5z"/><circle cx="8.5" cy="9" r="1"/><circle cx="12" cy="7" r="1"/><circle cx="7.5" cy="13.5" r="1"/></svg>',
     bot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="3.5"/><path d="M12 8V4.5M9.5 13h.01M14.5 13h.01M9.5 16.5h5"/></svg>'
@@ -71,6 +111,16 @@
     ]},
     { g: 'بوتات', items: [
       { t: 'بوت تليجرام', s: 'بوت يرد ويستقبل الطلبات', u: 'https://ahmedsayed-sd-prices.github.io/studio/bot/' }
+    ]},
+    { g: 'أنظمة وتطبيقات', items: [
+      { t: 'دكاني — إدارة الدكان', s: 'نظام إدارة دكان كامل', u: 'https://ahmedsayed-sd-prices.github.io/dukkani/' },
+      { t: 'إيكو — توزيع الأدوية', s: 'نظام إدارة وتوزيع', u: 'https://ahmedsayed-sd-prices.github.io/eco-pharma/' },
+      { t: 'خزنة', s: 'نظام حسابات وخزنة', u: 'https://ahmedsayed-sd-prices.github.io/khazna/' },
+      { t: 'أسعار اليوم', s: 'تطبيق أسعار وبيانات حية', u: 'https://ahmedsayed-sd-prices.github.io/sudan-prices/' },
+      { t: 'دليل السفر بين المدن', s: 'دليل محتوى منظم', u: 'https://ahmedsayed-sd-prices.github.io/safar/' },
+      { t: 'فرص عمل السودان', s: 'موقع وظائف وفرص', u: 'https://ahmedsayed-sd-prices.github.io/sudan-jobs/' },
+      { t: 'حاسبة الطاقة الشمسية', s: 'حاسبة تفاعلية', u: 'https://ahmedsayed-sd-prices.github.io/solar/' },
+      { t: 'دليل الأكواد والخدمات', s: 'دليل USSD للخدمات', u: 'https://ahmedsayed-sd-prices.github.io/ussd/' }
     ]},
     { g: 'صفحات تنزيل', items: [
       { t: 'صفحة تنزيل — دليلك الحكومي', s: 'صفحة تطبيق فيها فيديو وزرار تنزيل', u: 'https://ahmedsayed-sd-prices.github.io/downloads/dalilak/' },
@@ -308,7 +358,7 @@
       SERVICES.map(function (x) {
         return '<div class="prow"><span>' + esc(x.name) + '</span><b>' + esc(x.from) + '</b><i>' + esc(x.sdg) + '</i></div>';
       }).join('') +
-      '<p class="note">الأسعار نهائية وما بتتغير بعد الاتفاق. الجنيه محسوب على سعر السوق الموازي ' + RATE.sdg.toLocaleString('en-US') + ' للدولار (' + RATE.date + ').</p></details>';
+      '<p class="note">الأسعار نهائية وما بتتغير بعد الاتفاق. الجنيه محسوب على سعر الدولار الرسمي في البنوك — ' + RATE.src + ' ' + RATE.sdg.toLocaleString('en-US') + ' جنيه للدولار (' + RATE.date + ').</p></details>';
   }
 
   /* ---------- views ---------- */
@@ -363,6 +413,7 @@
       '<p class="sub">' + esc(s.d) + '</p>' +
       '<div class="panel"><h3>اللي بتاخده</h3><ul class="ticks">' + x.get.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
 
+      (s.sample ? '<div class="group-title">نموذج من الشغل</div>' + sampCard(s.sample) : '') +
       (rel.length ? '<div class="group-title">نماذج قريبة من الخدمة دي</div>' + rel.map(sampCard).join('') : '') +
       '<a class="btn" href="#/chat?s=' + s.id + '" style="margin-top:12px">اطلب ' + esc(s.name) + '</a>' +
       '<p class="note">السعر نهائي زي ما هو مكتوب. ابعت تفاصيل شغلك في المحادثة، وبنبدأ بعد الدفع، وبتشوف الشغل قبل التسليم.</p>' + '</div>';
@@ -450,7 +501,7 @@
       '<p class="sub">اختار الخدمة اللي محتاجها واطلبها على طول.</p>' +
       '<input id="svcSearch" class="search" type="search" placeholder="دور على خدمة…" autocomplete="off">' +
       '<div id="svcList">' + SERVICES.map(serviceCard).join('') + '</div>' +
-      '<p class="note">الأسعار نهائية لكل خدمة. الجنيه محسوب على سعر السوق الموازي ' + RATE.sdg.toLocaleString('en-US') + ' جنيه للدولار (' + RATE.date + '). الدفع عبر بنكك أو محفظة إلكترونية أو USDT.</p></div>';
+      '<p class="note">الأسعار نهائية لكل خدمة. الجنيه محسوب على سعر الدولار الرسمي في البنوك — ' + RATE.src + ' ' + RATE.sdg.toLocaleString('en-US') + ' جنيه للدولار (' + RATE.date + '). الدفع عبر بنكك أو محفظة إلكترونية أو USDT.</p></div>';
   }
   function workView() {
     var out = '<div class="fade"><h2 class="h1">أعمالنا</h2>' +
