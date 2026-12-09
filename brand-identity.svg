@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="794" height="1123" viewBox="0 0 794 1123" font-family="'Segoe UI','Noto Naskh Arabic',Tahoma,sans-serif">
+<rect width="794" height="1123" fill="#0a1430"/>
+<text x="742" y="86" font-size="40" font-weight="700" fill="#f6f1e4" text-anchor="end">مخبز الفجر</text>
+<text x="742" y="124" font-size="20" fill="#e9c46a" text-anchor="end">ملف الهوية البصرية — نموذج من الاستوديو</text>
+<line x1="52" y1="150" x2="742" y2="150" stroke="#e9c46a" stroke-width="2" opacity="0.5"/>
+
+<g transform="translate(0,0)"><g transform="translate(52,180) scale(0.62)"><g id="mark">
+  <circle cx="120" cy="120" r="112" fill="#0a1430"/>
+  <circle cx="120" cy="120" r="112" fill="none" stroke="#e9c46a" stroke-width="6"/>
+  <path d="M32 150h176" stroke="#e9c46a" stroke-width="8" stroke-linecap="round"/>
+  <path d="M120 60a62 62 0 0 1 62 62H58a62 62 0 0 1 62-62z" fill="#e9c46a" opacity="0.18"/>
+  <path d="M120 70a52 52 0 0 1 52 52H68a52 52 0 0 1 52-52z" fill="#e9c46a"/>
+  <g stroke="#e9c46a" stroke-width="7" stroke-linecap="round">
+    <path d="M120 40v-18"/><path d="M70 58l-12-13"/><path d="M170 58l12-13"/>
+  </g>
+  <path d="M96 178c0-18 10-30 24-30s24 12 24 30z" fill="#e9c46a" opacity="0.9"/>
+</g></g></g>
+<text x="742" y="240" font-size="26" fill="#f6f1e4" text-anchor="end">الشعار على خلفية داكنة</text>
+<rect x="420" y="176" width="322" height="150" rx="12" fill="#f6f1e4"/>
+<g transform="translate(455,181) scale(0.58)"><g id="mark">
+  <circle cx="120" cy="120" r="112" fill="#0a1430"/>
+  <circle cx="120" cy="120" r="112" fill="none" stroke="#e9c46a" stroke-width="6"/>
+  <path d="M32 150h176" stroke="#e9c46a" stroke-width="8" stroke-linecap="round"/>
+  <path d="M120 60a62 62 0 0 1 62 62H58a62 62 0 0 1 62-62z" fill="#e9c46a" opacity="0.18"/>
+  <path d="M120 70a52 52 0 0 1 52 52H68a52 52 0 0 1 52-52z" fill="#e9c46a"/>
+  <g stroke="#e9c46a" stroke-width="7" stroke-linecap="round">
+    <path d="M120 40v-18"/><path d="M70 58l-12-13"/><path d="M170 58l12-13"/>
+  </g>
+  <path d="M96 178c0-18 10-30 24-30s24 12 24 30z" fill="#e9c46a" opacity="0.9"/>
+</g></g>
+<text x="742" y="360" font-size="26" fill="#f6f1e4" text-anchor="end">الشعار على خلفية فاتحة</text>
+
+<text x="742" y="430" font-size="30" font-weight="700" fill="#e9c46a" text-anchor="end">الألوان</text>
+<g>
+  <rect x="52" y="452" width="200" height="110" rx="10" fill="#0a1430" stroke="#e9c46a" stroke-width="2"/>
+  <text x="152" y="598" font-size="20" fill="#f6f1e4" text-anchor="middle">كحلي عميق</text>
+  <text x="152" y="626" font-size="18" fill="#e9c46a" text-anchor="middle">#0A1430</text>
+  <rect x="300" y="452" width="200" height="110" rx="10" fill="#e9c46a"/>
+  <text x="400" y="598" font-size="20" fill="#f6f1e4" text-anchor="middle">ذهبي قمح</text>
+  <text x="400" y="626" font-size="18" fill="#e9c46a" text-anchor="middle">#E9C46A</text>
+  <rect x="548" y="452" width="194" height="110" rx="10" fill="#f6f1e4"/>
+  <text x="645" y="598" font-size="20" fill="#f6f1e4" text-anchor="middle">كريمي دافئ</text>
+  <text x="645" y="626" font-size="18" fill="#e9c46a" text-anchor="middle">#F6F1E4</text>
+</g>
+
+<text x="742" y="690" font-size="30" font-weight="700" fill="#e9c46a" text-anchor="end">الخطوط</text>
+<text x="742" y="740" font-size="34" fill="#f6f1e4" text-anchor="end">خط عربي واضح للعناوين</text>
+<text x="742" y="782" font-size="22" fill="#f6f1e4" opacity="0.8" text-anchor="end">ونص صغير مقروء على شاشة الموبايل</text>
+
+<text x="742" y="860" font-size="30" font-weight="700" fill="#e9c46a" text-anchor="end">كرت العمل</text>
+<rect x="52" y="880" width="690" height="180" rx="14" fill="#f6f1e4"/>
+<g transform="translate(80,896) scale(0.50)"><g id="mark">
+  <circle cx="120" cy="120" r="112" fill="#0a1430"/>
+  <circle cx="120" cy="120" r="112" fill="none" stroke="#e9c46a" stroke-width="6"/>
+  <path d="M32 150h176" stroke="#e9c46a" stroke-width="8" stroke-linecap="round"/>
+  <path d="M120 60a62 62 0 0 1 62 62H58a62 62 0 0 1 62-62z" fill="#e9c46a" opacity="0.18"/>
+  <path d="M120 70a52 52 0 0 1 52 52H68a52 52 0 0 1 52-52z" fill="#e9c46a"/>
+  <g stroke="#e9c46a" stroke-width="7" stroke-linecap="round">
+    <path d="M120 40v-18"/><path d="M70 58l-12-13"/><path d="M170 58l12-13"/>
+  </g>
+  <path d="M96 178c0-18 10-30 24-30s24 12 24 30z" fill="#e9c46a" opacity="0.9"/>
+</g></g>
+<text x="716" y="944" font-size="28" font-weight="700" fill="#0a1430" text-anchor="end">مخبز الفجر</text>
+<text x="716" y="978" font-size="20" fill="#0a1430" text-anchor="end">خبز طازج كل صباح</text>
+<text x="716" y="1012" font-size="18" fill="#0a1430" opacity="0.7" text-anchor="end">الاسم / الوظيفة</text>
+<text x="716" y="1038" font-size="18" fill="#0a1430" opacity="0.7" text-anchor="end">الهاتف — العنوان</text>
+
+<text x="742" y="1098" font-size="16" fill="#f6f1e4" opacity="0.6" text-anchor="end">نموذج من الاستوديو — ملف حقيقي تفتحه وتنزّله</text>
+</svg>

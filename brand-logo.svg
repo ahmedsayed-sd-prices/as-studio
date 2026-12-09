@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="240" viewBox="0 0 760 240" role="img" aria-label="شعار مخبز الفجر">
+<rect width="760" height="240" rx="18" fill="#0a1430"/>
+<g transform="translate(24,0)"><g id="mark">
+  <circle cx="120" cy="120" r="112" fill="#0a1430"/>
+  <circle cx="120" cy="120" r="112" fill="none" stroke="#e9c46a" stroke-width="6"/>
+  <path d="M32 150h176" stroke="#e9c46a" stroke-width="8" stroke-linecap="round"/>
+  <path d="M120 60a62 62 0 0 1 62 62H58a62 62 0 0 1 62-62z" fill="#e9c46a" opacity="0.18"/>
+  <path d="M120 70a52 52 0 0 1 52 52H68a52 52 0 0 1 52-52z" fill="#e9c46a"/>
+  <g stroke="#e9c46a" stroke-width="7" stroke-linecap="round">
+    <path d="M120 40v-18"/><path d="M70 58l-12-13"/><path d="M170 58l12-13"/>
+  </g>
+  <path d="M96 178c0-18 10-30 24-30s24 12 24 30z" fill="#e9c46a" opacity="0.9"/>
+</g></g>
+<g fill="#f6f1e4" font-family="'Segoe UI','Noto Naskh Arabic',Tahoma,sans-serif" text-anchor="end">
+  <text x="726" y="112" font-size="64" font-weight="700">مخبز الفجر</text>
+  <text x="726" y="156" font-size="26" fill="#e9c46a">خبز طازج كل صباح</text>
+  <text x="726" y="196" font-size="18" letter-spacing="4" fill="#f6f1e4" opacity="0.7">AL FAJR BAKERY</text>
+</g>
+</svg>
