@@ -59,7 +59,9 @@
     { id: 'subs',    name: 'ترجمة وسيرتايتل',          from: '9$',   sdg: '44,000 ج.س',  d: 'بنفرّغ الكلام ونترجمه، ونحرّق السيرتايتل على الفيديو.',
       sample: { t: 'سيرتايتل على الفيديو', s: 'نموذج من الاستوديو: الترجمة وملف SRT', img: 'sample-subs.svg' } },
     { id: 'transcribe', name: 'تفريغ صوتي',          from: '5$',   sdg: '25,000 ج.س',  d: 'نفرّغ التسجيل ونكتبه نص عربي مرتب، ونقدر نطلع منه سيرتايتل موقّت.',
-      sample: { t: 'نموذج تفريغ صوتي', s: 'نموذج من الاستوديو: تسجيل ← نص عربي مرتب وسيرتايتل موقّت', img: 'sample-transcript.jpg' } },
+      sample: { t: 'نموذج تفريغ صوتي', s: 'نموذج من الاستوديو: تسجيل حقيقي ١٥ ثانية ← نص عربي مرتب',
+        img: 'sample-transcript.jpg', audio: 'sample-transcribe.mp3',
+        tr: 'حلم رائع. نعم، وأخشى أن يبقى حلماً. ولكن بودي لو كان في استطاعتي أن أصف لك نوعاً من التغيير، شيئاً ما، أي شيء، لأخلصك من هذا الوسط الموحش بعض الوقت.' } },
     { id: 'write',   name: 'كتابة محتوى عربي',         from: '5$',   sdg: '25,000 ج.س',  d: 'منشورات أو وصف خدمات بكلام واضح يوصّل فكرتك.',
       sample: { t: 'مقال منسّق', s: 'نموذج من الاستوديو: عنوان وفقرات ونقاط', img: 'sample-write.svg' } },
     { id: 'thumb',   name: 'ثامبنيل يوتيوب',           from: '6$',   sdg: '30,000 ج.س',  d: 'صورة مصغّرة بخط واضح وصورة معبّرة، ترفع نسبة الضغط.',
@@ -529,6 +531,13 @@
     return '<div class="pricebox"><span class="price">' + esc(x.from) + '</span><span class="sdg">' + esc(x.sdg) + '</span></div>';
   }
   function sampCard(it) {
+    if (it.audio) {
+      return '<div class="samp samp-shot samp-sound">' +
+        '<div class="body"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></div>' +
+        '<audio class="snd" controls preload="metadata" src="' + esc(it.audio) + '"></audio>' +
+        (it.tr ? '<div class="tr"><div class="tr-h">النص اللي طلع من التسجيل</div><p>' + esc(it.tr) + '</p></div>' : '') +
+        '<a class="samp-cta" href="#/chat?t=' + encodeURIComponent('عايز شغل زي: ' + it.t) + '">عايز زي ده</a></div>';
+    }
     if (it.img) {
       return '<div class="samp samp-shot">' +
         '<div class="shot"><img src="' + esc(it.img) + '" alt="' + esc(it.t) + ' — نموذج توضيحي" loading="lazy"></div>' +

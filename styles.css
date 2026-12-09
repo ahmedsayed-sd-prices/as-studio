@@ -309,3 +309,9 @@ body{
 .intake textarea{resize:vertical;min-height:96px}
 .intake select{appearance:none}
 .intake .btn{margin-top:14px;width:100%}
+
+/* listening demo: real audio + its transcript */
+.samp-sound .snd{width:100%;margin:6px 0 10px;height:40px;display:block}
+.samp-sound .tr{background:rgba(255,255,255,.05);border-right:3px solid #37c2f0;border-radius:10px;padding:10px 12px;margin:0 0 10px}
+.samp-sound .tr-h{font-size:12px;color:#37c2f0;margin-bottom:6px;font-weight:700}
+.samp-sound .tr p{margin:0;font-size:15px;line-height:1.9;color:#e8eef7}
