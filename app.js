@@ -355,6 +355,27 @@
   }
 
   /* ---------- API ---------- */
+  /* لو المتصفح القديم ما فيهوش fetch، بنبعت بـ XMLHttpRequest بدل ما الرسالة تضيع */
+  function xhrSend(url, o) {
+    return new Promise(function (res, rej) {
+      var x = new XMLHttpRequest();
+      x.open(o.method || 'GET', url, true);
+      x.timeout = o.body ? 30000 : 15000;
+      if (o.headers) for (var h in o.headers) { try { x.setRequestHeader(h, o.headers[h]); } catch (e) {} }
+      x.onload = function () {
+        var j = null;
+        try { j = JSON.parse(x.responseText); } catch (e) { j = null; }
+        if (!j) return rej(new Error('bad-response'));
+        if (x.status >= 400 || j.error) return rej(new Error(j.error || ('http-' + x.status)));
+        res(j);
+      };
+      x.onerror = function () { rej(new Error('network')); };
+      x.ontimeout = function () { rej(new Error('timeout')); };
+      x.onabort = function () { rej(new Error('timeout')); };
+      try { x.send(o.body || null); } catch (e) { rej(new Error('network')); }
+    });
+  }
+
   function api(path, body) {
     var opt = body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {};
     function once() {
@@ -365,6 +386,7 @@
         ctl = new AbortController(); o.signal = ctl.signal;
         t = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, opt.body ? 30000 : 15000);
       }
+      if (typeof fetch !== 'function') return xhrSend(API + path, o);
       return fetch(API + path, o).then(function (r) {
         if (t) clearTimeout(t);
         return r.json().then(function (j) {
@@ -384,9 +406,26 @@
       return new Promise(function (res) { setTimeout(res, 1500); }).then(function () { return sendWithRetry(fn, tries - 1); });
     });
   }
-  function failToast() {
+  var REASONS = {
+    'too-many': 'في رسايل كتير من نفس الشبكة دلوقتي — رسالتك محفوظة وبنحاول نبعت تاني بعد شوية',
+    'empty': 'اكتب رسالة أطول شوية',
+    'name': 'اكتب اسمك من فضلك',
+    'phone': 'رقم الواتساب مش مكتمل — اكتبه بالأرقام',
+    'service': 'اختار الخدمة المطلوبة الأول',
+    'details': 'اكتب تفاصيل أكتر عن الطلب',
+    'closed': 'الطلب دا اتقفل — افتح محادثة جديدة'
+  };
+  /* الأخطاء اللي مش مستاهلة تتحفظ في الطابور: المستخدم لازم يصلّح حاجة */
+  function fixable(err) {
+    var c = (err && err.message) || '';
+    return !!REASONS[c] && c !== 'too-many';
+  }
+  function failToast(err) {
+    var c = (err && err.message) || '';
+    if (REASONS[c]) { toast(REASONS[c], true); return; }
+    if (c === 'timeout') { toast('الاتصال بطيء — رسالتك محفوظة وهتتبعت لوحدها أول ما يرجع', true); return; }
     if (navigator.onLine === false) toast('النت واقف دلوقتي — رسالتك محفوظة وهتتبعت لوحدها أول ما يرجع', true);
-    else toast('ما قدرناش نبعت دلوقتي — رسالتك محفوظة وبنحاول تاني', true);
+    else toast('ما قدرناش نوصل للسيرفر — رسالتك محفوظة وهتتبعت لوحدها أول ما النت يرجع', true);
   }
 
   /* ---------- قطع مساعدة ---------- */
@@ -768,10 +807,11 @@
             toast('الطلب دا اتسلم واتقفل. لو محتاج حاجة جديدة، افتح محادثة جديدة وأحنا جاهزين.', true);
             return;
           }
+          if (fixable(err)) { ta.value = text; saveDraft(id, text); failToast(err); return; }
           var q = lsGet(LQ, []);
           q.push({ id: id, token: o.token, text: text });
           lsSet(LQ, q);
-          failToast();
+          failToast(err);
           netBar();
         });
     });
@@ -797,13 +837,14 @@
       lsSet(LT + j.id, j.order);
       lsSet(SK + j.id, studioLast(j.order) || 0);
       go('#/t/' + j.id, true);
-    }).catch(function () {
+    }).catch(function (err) {
+      btn.disabled = false; btn.textContent = 'إرسال';
+      saveDraft('new', text);
+      if (fixable(err)) { failToast(err); return; }
       var q = lsGet(LQ, []);
       q.push({ text: text });
       lsSet(LQ, q);
-      saveDraft('new', text);
-      btn.disabled = false; btn.textContent = 'إرسال';
-      failToast();
+      failToast(err);
       netBar();
     });
   }
