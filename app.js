@@ -3,6 +3,8 @@
   'use strict';
 
   var API = 'https://studio-orders.n0otnam0e.workers.dev';
+  var API2 = 'https://as-studio-api.pages.dev';
+  var HOSTKEY = 'as_host_v1';
   var LS = 'as_orders_v1', LQ = 'as_queue_v1', LT = 'as_thread_', SK = 'as_seen_', LD = 'as_draft_';
   var POLL = 25000;
 
@@ -376,9 +378,17 @@
     });
   }
 
+  function baseHost() { return lsGet(HOSTKEY, '') === 'b' ? API2 : API; }
+  function setHost(base) { try { localStorage.setItem(HOSTKEY, base === API2 ? 'b' : 'a'); } catch (e) {} }
+  function netErr(e) {
+    var c = (e && e.message) || '';
+    if (/^(closed|denied|empty|not-found|too-many|bad-json|name|phone|service|details)$/.test(c)) return false;
+    if (c.indexOf('http-4') === 0) return false;
+    return true;
+  }
   function api(path, body) {
     var opt = body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {};
-    function once() {
+    function once(base) {
       var o = { method: opt.method || 'GET', headers: opt.headers || {} };
       if (opt.body) o.body = opt.body;
       var ctl = null, t = null;
@@ -386,8 +396,8 @@
         ctl = new AbortController(); o.signal = ctl.signal;
         t = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, opt.body ? 30000 : 15000);
       }
-      if (typeof fetch !== 'function') return xhrSend(API + path, o);
-      return fetch(API + path, o).then(function (r) {
+      if (typeof fetch !== 'function') return xhrSend(base + path, o);
+      return fetch(base + path, o).then(function (r) {
         if (t) clearTimeout(t);
         return r.json().then(function (j) {
           if (!r.ok || j.error) throw new Error(j.error || ('http-' + r.status));
@@ -395,8 +405,14 @@
         });
       }, function (e) { if (t) clearTimeout(t); throw e; });
     }
-    if (body) return once();
-    return once().catch(function () { return once(); });
+    var first = baseHost();
+    var other = first === API ? API2 : API;
+    var p = once(first);
+    if (!body) p = p.catch(function () { return once(first); });
+    return p.catch(function (e) {
+      if (!netErr(e)) throw e;
+      return once(other).then(function (j) { setHost(other); return j; });
+    });
   }
 
   function sendWithRetry(fn, tries) {
