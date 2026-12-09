@@ -121,3 +121,10 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(245,197,66,.5);ou
   .fade{animation:f .18s ease-out}
   @keyframes f{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 }
+
+/* زر تنزيل التطبيق (APK) */
+.apk{display:flex;flex-direction:column;gap:2px;margin:14px 0 4px;padding:13px 16px;border-radius:16px;
+  background:rgba(240,180,41,.10);border:1px solid rgba(240,180,41,.35);text-decoration:none}
+.apk span{color:#f0b429;font-weight:700;font-size:15px}
+.apk small{color:#9fb3d9;font-size:12px}
+.apk:active{background:rgba(240,180,41,.18)}
