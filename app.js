@@ -6,18 +6,19 @@
   var LS = 'as_orders_v1', LQ = 'as_queue_v1', LT = 'as_thread_', SK = 'as_seen_', LD = 'as_draft_';
   var POLL = 25000;
 
+  var RATE = { sdg: 12100, date: '٩ ديسمبر ٢٠٢٦' };
   var SERVICES = [
-    { id: 'reel',    name: 'مونتاج ريلز',           from: 'من 15$',  d: 'ريل عمودي 30–60 ثانية: قص، نصوص على الشاشة، موسيقى، وتصدير جاهز للنشر.' },
-    { id: 'design',  name: 'تصميم جرافيك',           from: 'من 10$',  d: 'بوست أو ستوري أو بنر جاهز للنشر بمقاس المنصة.' },
-    { id: 'site',    name: 'موقع أو تطبيق ويب بسيط', from: 'من 50$', d: 'صفحة أو تطبيق شغّال على الموبايل، مع معاينة حية قبل التسليم.' },
-    { id: 'logo',    name: 'لوجو وهوية',             from: 'من 25$',  d: 'لوجو بألوان وخطوط، وملفات جاهزة للاستخدام.' },
-    { id: 'ident',   name: 'هوية بصرية كاملة',        from: 'من 60$',  d: 'لوجو + ألوان وخطوط + تطبيقات الهوية على البطاقة والسوشيال.' },
-    { id: 'trans',   name: 'ترجمة عربي / إنجليزي',   from: 'من 10$',  d: 'ترجمة نص أو فيديو، مراجعة قبل التسليم.' },
-    { id: 'subs',    name: 'ترجمة وسيرتايتل',        from: 'من 15$',  d: 'تفريغ الكلام، ترجمته، وحرق السيرتايتل على الفيديو.' },
-    { id: 'write',   name: 'كتابة محتوى عربي',       from: 'من 10$',  d: 'منشورات أو وصف خدمات بأسلوب واضح يوصّل الفكرة.' },
-    { id: 'thumb',   name: 'ثامبنيل يوتيوب',         from: 'من 10$',  d: 'صورة مصغّرة بخط واضح وصورة معبّرة ترفع نسبة الضغط.' },
-    { id: 'landing', name: 'صفحة هبوط',              from: 'من 40$',  d: 'صفحة تعريف بخدمة أو منتج، مع زرار تواصل مباشر.' },
-    { id: 'bot',     name: 'بوت تليجرام',            from: 'من 40$',  d: 'بوت يرد على العملاء، ويجاوب على الأسئلة، ويستقبل الطلبات.' }
+    { id: 'reel',    name: 'مونتاج ريلز',            from: '15$',  sdg: '182,000 ج.س', d: 'ريل عمودي 30–60 ثانية: قص، نصوص على الشاشة، موسيقى، وتصدير جاهز للنشر.' },
+    { id: 'design',  name: 'تصميم جرافيك',            from: '10$',  sdg: '121,000 ج.س', d: 'بوست أو ستوري أو بنر جاهز للنشر بمقاس المنصة.' },
+    { id: 'site',    name: 'موقع أو تطبيق ويب بسيط',  from: '50$',  sdg: '605,000 ج.س', d: 'صفحة أو تطبيق شغّال على الموبايل، مع معاينة حية قبل التسليم.' },
+    { id: 'logo',    name: 'لوجو وهوية',              from: '25$',  sdg: '303,000 ج.س', d: 'لوجو بألوان وخطوط، وملفات جاهزة للاستخدام.' },
+    { id: 'ident',   name: 'هوية بصرية كاملة',         from: '60$',  sdg: '726,000 ج.س', d: 'لوجو + ألوان وخطوط + تطبيقات الهوية على البطاقة والسوشيال.' },
+    { id: 'trans',   name: 'ترجمة عربي / إنجليزي',     from: '10$',  sdg: '121,000 ج.س', d: 'ترجمة نص أو فيديو، مراجعة قبل التسليم.' },
+    { id: 'subs',    name: 'ترجمة وسيرتايتل',          from: '15$',  sdg: '182,000 ج.س', d: 'تفريغ الكلام، ترجمته، وحرق السيرتايتل على الفيديو.' },
+    { id: 'write',   name: 'كتابة محتوى عربي',         from: '10$',  sdg: '121,000 ج.س', d: 'منشورات أو وصف خدمات بأسلوب واضح يوصّل الفكرة.' },
+    { id: 'thumb',   name: 'ثامبنيل يوتيوب',           from: '10$',  sdg: '121,000 ج.س', d: 'صورة مصغّرة بخط واضح وصورة معبّرة ترفع نسبة الضغط.' },
+    { id: 'landing', name: 'صفحة هبوط',                from: '40$',  sdg: '484,000 ج.س', d: 'صفحة تعريف بخدمة أو منتج، مع زرار تواصل مباشر.' },
+    { id: 'bot',     name: 'بوت تليجرام',              from: '40$',  sdg: '484,000 ج.س', d: 'بوت يرد على العملاء، ويجاوب على الأسئلة، ويستقبل الطلبات.' }
   ];
 
 
@@ -219,7 +220,7 @@
       var ctl = null, t = null;
       if (window.AbortController) {
         ctl = new AbortController(); o.signal = ctl.signal;
-        t = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, 12000);
+        t = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, opt.body ? 30000 : 15000);
       }
       return fetch(API + path, o).then(function (r) {
         if (t) clearTimeout(t);
@@ -233,6 +234,18 @@
     return once().catch(function () { return once(); });
   }
 
+  function sendWithRetry(fn, tries) {
+    return fn().catch(function (e) {
+      var hard = e && /^(closed|denied|empty|not-found|too-many|bad-json)$/.test(e.message);
+      if (hard || tries <= 1) throw e;
+      return new Promise(function (res) { setTimeout(res, 1500); }).then(function () { return sendWithRetry(fn, tries - 1); });
+    });
+  }
+  function failToast() {
+    if (navigator.onLine === false) toast('مفيش نت دلوقتي — رسالتك اتحفظت وبتتبعت لوحدها أول ما يرجع', true);
+    else toast('ما قدرنا نرسل دلوقتي — رسالتك اتحفظت وبنعيد المحاولة', true);
+  }
+
   /* ---------- قطع مساعدة ---------- */
   function chipsHtml() {
     var picks = ['reel', 'design', 'site', 'trans'];
@@ -244,9 +257,9 @@
   function pricesHtml() {
     return '<details class="prices"><summary>الخدمات والأسعار</summary>' +
       SERVICES.map(function (x) {
-        return '<div class="prow"><span>' + esc(x.name) + '</span><b>' + esc(x.from) + '</b></div>';
+        return '<div class="prow"><span>' + esc(x.name) + '</span><b>' + esc(x.from) + '</b><i>' + esc(x.sdg) + '</i></div>';
       }).join('') +
-      '<p class="note">الأسعار «من» — السعر النهائي بيتفق عليه قبل بدء الشغل.</p></details>';
+      '<p class="note">أسعار نهائية. الجنيه حسب سعر السوق الموازي ' + RATE.sdg.toLocaleString('en-US') + ' للدولار (' + RATE.date + ').</p></details>';
   }
 
   /* ---------- views ---------- */
@@ -270,17 +283,20 @@
       '<h2 class="h1">أشهر الخدمات</h2>' +
       SERVICES.slice(0, 4).map(serviceCard).join('') +
       '<a class="btn ghost" href="#/services" style="margin-top:2px">كل الخدمات</a>' +
-      '<p class="note">الأسعار «من» — السعر النهائي بيتفق عليه قبل ما نبدأ الشغل.</p>' +
+      '<p class="note">الأسعار نهائية ومعلنة، ومكتوب جنبها بالجنيه.</p>' +
       '</div>';
   }
 
   function serviceCard(s) {
     return '<a class="card" href="#/s/' + s.id + '">' +
       '<div class="svc"><div class="ico">' + (ICONS[s.id] || '') + '</div>' +
-      '<div class="body"><div class="row"><h3>' + esc(s.name) + '</h3><span class="price">' + esc(s.from) + '</span></div>' +
+      '<div class="body"><div class="row"><h3>' + esc(s.name) + '</h3>' + priceHtml(s) + '</div>' +
       '<p>' + esc(s.d) + '</p><span class="go">التفاصيل والسعر ←</span></div></div></a>';
   }
 
+  function priceHtml(x) {
+    return '<div class="pricebox"><span class="price">' + esc(x.from) + '</span><span class="sdg">' + esc(x.sdg) + '</span></div>';
+  }
   function ctaBar() { return '<div class="cta-space"></div><a class="cta-bar" href="#/chat"><b>ابدأ محادثة</b><span>←</span></a>'; }
   function sampCard(it) {
     return '<div class="samp"><a class="samp-main" href="' + esc(it.u) + '" target="_blank" rel="noopener">' +
@@ -296,20 +312,21 @@
     var x = EXTRA[s.id] || { get: [], need: [] }, rel = samplesFor(s.id);
     return '<div class="fade"><a class="back" href="#/services">→ كل الخدمات</a>' +
       '<div class="svchead"><div class="ico">' + (ICONS[s.id] || '') + '</div>' +
-      '<div><h2 class="h1">' + esc(s.name) + '</h2><span class="price">' + esc(s.from) + '</span></div></div>' +
+      '<div><h2 class="h1">' + esc(s.name) + '</h2>' + priceHtml(s) + '</div></div>' +
       '<p class="sub">' + esc(s.d) + '</p>' +
       '<div class="panel"><h3>اللي بتاخده</h3><ul class="ticks">' + x.get.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
-      '<div class="panel"><h3>اللي محتاجينه منك</h3><ul class="ticks need">' + x.need.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
+
       (rel.length ? '<div class="group-title">نماذج قريبة من الخدمة دي</div>' + rel.map(sampCard).join('') : '') +
       '<a class="btn" href="#/chat?s=' + s.id + '" style="margin-top:12px">اطلب ' + esc(s.name) + '</a>' +
-      '<p class="note">السعر «من» — السعر النهائي بيتفق عليه قبل بدء الشغل، وبتشوف معاينة قبل التسليم.</p>' + ctaBar() + '</div>';
+      '<p class="note">السعر نهائي زي ما هو معلن. ابعت تفاصيل شغلك في المحادثة، وبنبدأ بعد الدفع، وبتشوف الشغل قبل التسليم.</p>' + ctaBar() + '</div>';
   }
   function howView() {
     var steps = [
       ['تكتب طلبك هنا', 'افتح محادثة واكتب اللي محتاجه: نوع الشغل، المقاس، والموعد اللي في دماغك.'],
       ['بنرد ونحدد السعر النهائي', 'بنقرأ الطلب ونرد عليك في نفس المحادثة بسعر نهائي واضح قبل أي شغل.'],
       ['بتشوف معاينة', 'بنشتغل ونوريك معاينة، وبنظبط اللي تحبه قبل التسليم.'],
-      ['تستلم الشغل', 'بناخد ٥٠٪ قبل البدء والباقي عند التسليم، والملفات بتوصلك جاهزة للاستخدام.']
+      ['الدفع ثم التنفيذ', 'بعد ما نفهم تفاصيلك بنوجهك للدفع. التنفيذ بياخد ساعات حسب الطلب، وأقصى حاجة ٢٤ ساعة.'],
+      ['مراجعة ساعة', 'بيوصلك الشغل وتراجعه ساعة، وتبعت ملاحظاتك كلها مرة واحدة، وبنرجع نسلمك الطلب.']
     ];
     return '<div class="fade"><a class="back" href="#/home">→ الرئيسية</a><h2 class="h1">إزاي بنشتغل</h2>' +
       '<p class="sub">أربع خطوات واضحة من أول رسالة لحد التسليم.</p>' +
@@ -320,9 +337,9 @@
   }
   function faqView() {
     var qs = [
-      ['إزاي بيتحدد السعر؟', 'كل خدمة لها سعر «من» معلن في التطبيق. السعر النهائي بيتحدد حسب حجم الشغل، وبنتفق عليه في المحادثة قبل ما نبدأ.'],
-      ['أدفع إمتى؟', '٥٠٪ قبل البدء والباقي عند التسليم. الدفع عبر بنكك أو محفظة إلكترونية أو USDT.'],
-      ['أشوف الشغل قبل ما أدفع الباقي؟', 'أيوه، بتشوف معاينة قبل التسليم، والباقي بيتدفع عند التسليم.'],
+      ['إزاي بيتحدد السعر؟', 'كل خدمة لها سعر نهائي معلن في التطبيق، ومكتوب جنبه بالجنيه السوداني. السعر ما بيتغيرش بعد ما توافق.'],
+      ['أدفع إمتى؟', 'الدفع قبل بدء التنفيذ، عبر بنكك أو محفظة إلكترونية أو USDT. التنفيذ يبدأ بعد الدفع.'],
+      ['أشوف الشغل قبل ما أستلم؟', 'أيوه، بعد التنفيذ بيوصلك الشغل وتراجعه لمدة ساعة، وتبعت ملاحظاتك كلها مرة واحدة.'],
       ['مين اللي بيرد عليّ؟', 'الاستوديو نفسه، في نفس المحادثة اللي بتفتحها من التطبيق. مفيش فورمات ولا إيميلات.'],
       ['إيه اللي بيحصل لرسالتي ورقمي؟', 'بيوصلوا للاستوديو بس عشان يرد عليك، وما بيتشاركوش مع حد تاني.'],
       ['ينفع أطلب حاجة مش في القائمة؟', 'اكتبها في المحادثة. لو نقدر نعملها هنقولك السعر، ولو مش شغلنا هنقولك كده.']
@@ -349,7 +366,7 @@
       '<p class="sub">اختار الخدمة اللي محتاجها واطلبها على طول.</p>' +
       '<input id="svcSearch" class="search" type="search" placeholder="دور على خدمة…" autocomplete="off">' +
       '<div id="svcList">' + SERVICES.map(serviceCard).join('') + '</div>' +
-      '<p class="note">الأسعار «من» وبتتحدد نهائي حسب حجم الشغل. الدفع ٥٠٪ قبل البدء والباقي عند التسليم، عبر بنكك أو محفظة إلكترونية أو USDT.</p>' + ctaBar() + '</div>';
+      '<p class="note">الأسعار نهائية لكل خدمة. بالجنيه حسب سعر السوق الموازي ' + RATE.sdg.toLocaleString('en-US') + ' جنيه للدولار (' + RATE.date + '). الدفع عبر بنكك أو محفظة إلكترونية أو USDT.</p>' + ctaBar() + '</div>';
   }
 
   function workView() {
@@ -365,7 +382,7 @@
   }
 
   function chatView(pre, text) {
-    var prefill = pre ? 'عايز خدمة: ' + pre.name + ' (' + pre.from + ')' : (text || '');
+    var prefill = pre ? 'عايز خدمة: ' + pre.name + ' — ' + pre.from + ' / ' + pre.sdg : (text || '');
     return '<div class="fade" id="chatRoot">' +
       '<div class="ordline"><b>محادثة الاستوديو</b><span class="status new" id="stPill">محادثة</span></div>' +
       '<p class="sub">اكتب اللي محتاجه هنا. بنرد عليك في نفس الصفحة، والمحادثة بتفضل محفوظة على جهازك.</p>' +
@@ -377,7 +394,7 @@
       '<button class="brief" id="briefBtn" type="button">جهّز طلبك في ٥ سطور</button>' +
       '<form class="composer" id="cf"><textarea id="cm" rows="2" placeholder="اكتب رسالتك…">' + esc(prefill || getDraft('new')) + '</textarea>' +
         '<button class="btn" type="submit" id="sendBtn">إرسال</button></form>' +
-      '<p class="note">لو الشبكة ضعيفة، الرسالة بتتبعت أول ما النت يرجع.</p>' +
+      '<p class="note">لو النت قطع، رسالتك بتتحفظ وبتتبعت لوحدها أول ما يرجع.</p>' +
       pricesHtml() +
       '</div>';
   }
@@ -392,7 +409,7 @@
       '<div class="thread" id="msgs"><div class="empty">جارٍ تحميل المحادثة…</div></div>' +
       '<form class="composer" id="cf"><textarea id="cm" placeholder="اكتب رسالة للاستوديو…" rows="1">' + esc(getDraft(id)) + '</textarea>' +
         '<button class="btn" type="submit">إرسال</button></form>' +
-      '<p class="note">الردود بتظهر هنا أول ما تنزل. المحادثة محفوظة على جهازك، ولو الشبكة ضعيفة سيب الصفحة مفتوحة وهي بتحدّث لوحدها.</p>' +
+      '<p class="note">الردود بتظهر هنا أول ما تنزل، والمحادثة محفوظة على جهازك.</p>' +
       pricesHtml() +
       '<button class="jump" id="jump" type="button" hidden>أحدث رسالة ↓</button>' +
       '</div>';
@@ -422,6 +439,15 @@
   function paintThread(o) {
     var box = document.getElementById('msgs');
     if (!box) return;
+    var sig = ((o.messages || []).length) + '|' + ((o.messages || []).length ? o.messages[o.messages.length - 1].at : 0) + '|' + o.status + '|' + (o.seenAt || 0);
+    if (box.getAttribute('data-sig') === sig && box.children.length) {
+      var pill0 = document.getElementById('stPill');
+      if (pill0) { pill0.className = 'status ' + (o.status || 'new'); pill0.textContent = statusLabel(o.status); }
+      var pg0 = document.getElementById('prog');
+      if (pg0) pg0.innerHTML = progressInner(o.status);
+      return;
+    }
+    box.setAttribute('data-sig', sig);
     var wasNear = nearBottom();
     var pill = document.getElementById('stPill');
     if (pill) { pill.className = 'status ' + (o.status || 'new'); pill.textContent = statusLabel(o.status); }
@@ -515,7 +541,7 @@
       if (!o) return;
       ta.value = '';
       saveDraft(id, '');
-      api('/msg', { id: id, token: o.token, text: text })
+      sendWithRetry(function () { return api('/msg', { id: id, token: o.token, text: text }); }, 3)
         .then(function (j) { paintThread(j.order); })
         .catch(function (err) {
           if (err.message === 'closed') {
@@ -526,7 +552,7 @@
           var q = lsGet(LQ, []);
           q.push({ id: id, token: o.token, text: text });
           lsSet(LQ, q);
-          toast('الشبكة ضعيفة — رسالتك اتحفظت وبتتبعت لوحدها أول ما النت يرجع', true);
+          failToast();
           netBar();
         });
     });
@@ -547,7 +573,7 @@
     var btn = document.getElementById('sendBtn');
     btn.disabled = true; btn.textContent = 'جارٍ الإرسال…';
     saveDraft('new', '');
-    api('/chat', { text: text }).then(function (j) {
+    sendWithRetry(function () { return api('/chat', { text: text }); }, 3).then(function (j) {
       saveOrder({ id: j.id, token: j.token, service: j.order && j.order.service || '', name: '', phone: '', status: 'new', createdAt: Date.now(), last: text.slice(0, 90), lastAt: Date.now() });
       lsSet(LT + j.id, j.order);
       lsSet(SK + j.id, studioLast(j.order) || 0);
@@ -558,7 +584,7 @@
       lsSet(LQ, q);
       saveDraft('new', text);
       btn.disabled = false; btn.textContent = 'إرسال';
-      toast('الشبكة ضعيفة — رسالتك اتحفظت على الجهاز وبتتبعت أول ما يرجع النت', true);
+      failToast();
       netBar();
     });
   }
@@ -683,6 +709,14 @@
     window.scrollTo(0, 0);
     paintBadge();
     netBar();
+    var bb2 = document.getElementById('backBtn');
+    if (bb2) {
+      var showBack = route !== '#/home';
+      bb2.hidden = !showBack;
+      bb2.onclick = function () {
+        if (history.length > 1) history.back(); else location.hash = '#/home';
+      };
+    }
     var rc = document.getElementById('resumeChip');
     if (rc) {
       var lo = orders()[0];
@@ -711,6 +745,7 @@
   render();
   flushQueue();
   refreshCaches();
+  setInterval(function () { if (lsGet(LQ, []).length) flushQueue(); }, 20000);
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
