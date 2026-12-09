@@ -281,7 +281,7 @@
       '<p>' + esc(s.d) + '</p><span class="go">التفاصيل والسعر ←</span></div></div></a>';
   }
 
-  function ctaBar() { return '<a class="cta-bar" href="#/chat"><b>ابدأ محادثة</b><span>←</span></a>'; }
+  function ctaBar() { return '<div class="cta-space"></div><a class="cta-bar" href="#/chat"><b>ابدأ محادثة</b><span>←</span></a>'; }
   function sampCard(it) {
     return '<div class="samp"><a class="samp-main" href="' + esc(it.u) + '" target="_blank" rel="noopener">' +
       '<span class="play">▶</span><span class="body"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span></a>' +
