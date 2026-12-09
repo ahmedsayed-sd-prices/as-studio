@@ -51,9 +51,9 @@
     { id: 'walk',    name: 'عرض شاشات تطبيق (فيديو)', from: '20$',  sdg: '98,000 ج.س', d: 'فيديو قصير بيوري شاشات تطبيقك واحدة واحدة، جاهز للمتجر أو السوشيال.',
       sample: { t: 'عرض شاشات تطبيق', s: 'نموذج من الاستوديو: فيديو حقيقي من شغلنا، شغّله هنا', img: 'sample-walk.svg', video: 'clip-v2.mp4' } },
     { id: 'logo',    name: 'لوجو وهوية',              from: '12$',  sdg: '59,000 ج.س',  d: 'لوجو بألوان وخطوط تناسب شغلك، وملفات جاهزة للاستخدام.',
-      sample: { t: 'شعار ونسخ', s: 'نموذج من الاستوديو: الشعار ونسخه والألوان', img: 'sample-logo.svg' } },
+      sample: { t: 'شعار ونسخ', s: 'نموذج من الاستوديو: الشعار ونسخه والألوان', img: 'sample-logo.svg', file: 'brand-logo.svg' } },
     { id: 'ident',   name: 'هوية بصرية كاملة',         from: '35$',  sdg: '172,000 ج.س', d: 'لوجو وألوان وخطوط، مع تطبيق الهوية على البطاقة والسوشيال.',
-      sample: { t: 'ملف الهوية', s: 'نموذج من الاستوديو: شعار وألوان وكارت عمل', img: 'sample-ident.svg' } },
+      sample: { t: 'ملف الهوية', s: 'نموذج من الاستوديو: شعار وألوان وكارت عمل', img: 'sample-ident.svg', file: 'brand-identity.svg' } },
     { id: 'trans',   name: 'ترجمة عربي / إنجليزي',     from: '5$',   sdg: '25,000 ج.س',  d: 'ترجمة نص أو فيديو، وبنراجعها معاك قبل التسليم.',
       sample: { t: 'نص عربي وإنجليزي', s: 'نموذج من الاستوديو: النص الأصلي والترجمة', img: 'sample-trans.svg' } },
     { id: 'subs',    name: 'ترجمة وسيرتايتل',          from: '9$',   sdg: '44,000 ج.س',  d: 'بنفرّغ الكلام ونترجمه، ونحرّق السيرتايتل على الفيديو.',
@@ -565,6 +565,7 @@
         '<div class="shot"><img src="' + esc(it.img) + '" alt="' + esc(it.t) + ' — نموذج توضيحي" loading="lazy"></div>' +
         '<div class="body"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></div>' +
         (it.vid ? '<a class="samp-vid" data-ext="1" href="' + esc(it.vid) + '" target="_blank" rel="noopener">▶ شوف الفيديو</a>' : '') +
+        (it.file ? '<a class="samp-vid" data-ext="1" href="' + esc(it.file) + '" download>⬇ نزّل ملف النموذج</a>' : '') +
         '<a class="samp-cta" href="#/chat?t=' + encodeURIComponent('عايز شغل زي: ' + it.t) + '">عايز زي ده</a></div>';
     }
     return '<div class="samp"><a class="samp-main" data-ext="1" href="' + esc(it.u) + '" target="_blank" rel="noopener">' +
