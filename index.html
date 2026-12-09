@@ -9,7 +9,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="preconnect" href="https://studio-orders.n0otnam0e.workers.dev" crossorigin>
+<link rel="dns-prefetch" href="https://studio-orders.n0otnam0e.workers.dev">
+<link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
 <header class="top">
@@ -19,16 +21,18 @@
   </a>
 </header>
 
+<div id="netBar" class="netbar" role="status" hidden>مفيش نت دلوقتي — رسايلك بتتحفظ وبتتبعت أول ما يرجع</div>
+
 <main id="view" class="view" aria-live="polite"></main>
 
 <nav class="tabs" aria-label="التنقل">
   <a href="#/home" data-tab="home"><span>الرئيسية</span></a>
   <a href="#/services" data-tab="services"><span>الخدمات</span></a>
   <a href="#/work" data-tab="work"><span>أعمالنا</span></a>
-  <a href="#/orders" data-tab="orders"><span>محادثاتي</span></a>
+  <a href="#/orders" data-tab="orders"><span>محادثاتي<em class="badge" id="tabBadge" hidden></em></span></a>
 </nav>
 
 <div id="toast" class="toast" hidden></div>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
