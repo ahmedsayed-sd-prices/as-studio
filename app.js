@@ -5,6 +5,12 @@
   var API = 'https://studio-orders.n0otnam0e.workers.dev';
   var API2 = 'https://as-studio-api.pages.dev';
   var HOSTKEY = 'as_host_v1';
+  var CKKEY = 'as_client_v1';
+  function clientKey() {
+    var k = lsGet(CKKEY, '');
+    if (!k) { k = 'a:' + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10); lsSet(CKKEY, k); }
+    return k;
+  }
   var LS = 'as_orders_v1', LQ = 'as_queue_v1', LT = 'as_thread_', SK = 'as_seen_', LD = 'as_draft_';
   var POLL = 25000;
 
@@ -620,6 +626,15 @@
       '<a class="btn" href="#/chat" style="margin-top:12px">عايز شغل زي ده؟ كلّمنا هنا</a></div>';
     return out;
   }
+  function resumeHtml() {
+    var list = orders();
+    var open = null;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].status !== 'closed' && list[i].status !== 'done') { open = list[i]; break; }
+    }
+    if (!open) return '';
+    return '<a class="btn ghost" href="#/t/' + esc(open.id) + '" style="margin:6px 0 10px">كمّل محادثتك الأخيرة</a>';
+  }
   function chatView(pre, text) {
     var prefill = pre ? 'عايز خدمة: ' + pre.name + ' — ' + pre.from + ' / ' + pre.sdg : (text || '');
     return '<div class="fade" id="chatRoot">' +
@@ -630,6 +645,7 @@
         '<time>الآن</time></div>' +
       '</div>' +
       chipsHtml() +
+      resumeHtml() +
       '<button class="brief" id="briefBtn" type="button">جهّز طلبك في ٥ سطور</button>' +
       '<form class="composer" id="cf"><textarea id="cm" rows="2" placeholder="اكتب رسالتك هنا…">' + esc(prefill || getDraft('new')) + '</textarea>' +
         '<button class="btn" type="submit" id="sendBtn">إرسال</button></form>' +
@@ -848,7 +864,7 @@
     var btn = document.getElementById('sendBtn');
     btn.disabled = true; btn.textContent = 'جارٍ الإرسال…';
     saveDraft('new', '');
-    sendWithRetry(function () { return api('/chat', { text: text }); }, 3).then(function (j) {
+    sendWithRetry(function () { return api('/chat', { text: text, clientKey: clientKey() }); }, 3).then(function (j) {
       saveOrder({ id: j.id, token: j.token, service: j.order && j.order.service || '', name: '', phone: '', status: 'new', createdAt: Date.now(), last: text.slice(0, 90), lastAt: Date.now() });
       lsSet(LT + j.id, j.order);
       lsSet(SK + j.id, studioLast(j.order) || 0);
@@ -878,7 +894,7 @@
       }
       var d = q[i++];
       var req = d.id ? api('/msg', { id: d.id, token: d.token, text: d.text })
-                     : api('/chat', { text: d.text || d.details || '' });
+                     : api('/chat', { text: d.text || d.details || '', clientKey: clientKey() });
       req.then(function (j) {
         if (d.id) {
           if (j.order) { lsSet(LT + d.id, j.order); patchOrder(d.id, { status: j.order.status, last: lastText(j.order) }); }
