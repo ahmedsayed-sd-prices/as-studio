@@ -36,6 +36,25 @@
 </nav>
 
 <div id="toast" class="toast" hidden></div>
+<script>
+(function(){
+  var auto = true;
+  setTimeout(function(){ auto = false; }, 3000);
+  window.addEventListener('click', function(){ auto = false; }, true);
+  window.addEventListener('touchstart', function(){ auto = false; }, true);
+  try {
+    for (var i = localStorage.length - 1; i >= 0; i--) {
+      var k = localStorage.key(i) || '';
+      if (/^(as_)?(last|resume|open)/i.test(k)) localStorage.removeItem(k);
+    }
+  } catch (e) {}
+  function guard(){
+    if (auto && location.hash.indexOf('#/t/') === 0) location.hash = '#/home';
+  }
+  window.addEventListener('hashchange', guard);
+  window.addEventListener('load', guard);
+})();
+</script>
 <script src="resume-fix.js"></script>
 <script src="app.js?v=39"></script>
 <script src="clip.js" defer></script>
