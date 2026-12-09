@@ -33,19 +33,19 @@
     { id: 'android', name: 'تطبيق أندرويد (ملف APK)', from: '45$',  sdg: '220,000 ج.س', d: 'تطبيق أندرويد بيتثبت من ملف واحد، بيشتغل من غير نت، وبتستلم الملف جاهز للتوزيع.',
       sample: { t: 'شاشات تطبيق جاهز', s: 'نموذج توضيحي لشاشات التطبيق اللي بتستلمه', img: 'sample-android.svg' } },
     { id: 'pwa',     name: 'تطبيق ويب يشتغل بدون نت', from: '35$',  sdg: '172,000 ج.س', d: 'تطبيق بيفتح من المتصفح وبيتثبت على الشاشة الرئيسية، وبيشتغل حتى لو النت قطع.',
-      sample: { t: 'تطبيق ويب بدون نت', s: 'نموذج توضيحي لواجهة بتشتغل بدون إنترنت', img: 'sample-pwa.svg' } },
+      sample: { t: 'تطبيق ويب بدون نت', s: 'نموذج توضيحي لواجهة بتشتغل بدون إنترنت', img: 'sample-pwa.svg', live: 'https://ahmedsayed-sd-prices.github.io/sudan-prices/' } },
     { id: 'shop',    name: 'نظام إدارة دكان أو متجر', from: '70$',  sdg: '343,000 ج.س', d: 'بيع وشراء ومخزون وحسابات الدكان في مكان واحد، بواجهة عربية بسيطة.',
-      sample: { t: 'لوحة إدارة الدكان', s: 'نموذج توضيحي للمبيعات والمخزون', img: 'sample-shop.svg' } },
+      sample: { t: 'لوحة إدارة الدكان', s: 'نموذج توضيحي للمبيعات والمخزون', img: 'sample-shop.svg', live: 'https://ahmedsayed-sd-prices.github.io/dukkani/' } },
     { id: 'stock',   name: 'نظام مخزون وتوزيع',       from: '85$',  sdg: '416,000 ج.س', d: 'تسجيل الأصناف والكميات وحركة التوزيع، وتقارير بتوريك وين رايح شغلك.',
       sample: { t: 'شاشة المخزون والتوزيع', s: 'نموذج توضيحي لجدول الأصناف والنواقص', img: 'sample-stock.svg' } },
     { id: 'cash',    name: 'نظام حسابات وخزنة',       from: '85$',  sdg: '416,000 ج.س', d: 'دخل ومصروف ورصيد، وكل حركة مسجلة، مع ملخص واضح لآخر الشهر.',
-      sample: { t: 'شاشة الحسابات والخزنة', s: 'نموذج توضيحي للرصيد والحركات', img: 'sample-cash.svg' } },
+      sample: { t: 'شاشة الحسابات والخزنة', s: 'نموذج توضيحي للرصيد والحركات', img: 'sample-cash.svg', live: 'https://ahmedsayed-sd-prices.github.io/khazna/' } },
     { id: 'guide',   name: 'دليل مدن وخدمات',         from: '30$',  sdg: '147,000 ج.س', d: 'محتوى مرتب في دليل سهل التصفح، بيشتغل على الموبايل وبدون تعقيد.',
-      sample: { t: 'واجهة دليل المدن', s: 'نموذج توضيحي لصفحات الدليل والبحث', img: 'sample-guide.svg' } },
+      sample: { t: 'واجهة دليل المدن', s: 'نموذج توضيحي لصفحات الدليل والبحث', img: 'sample-guide.svg', live: 'https://ahmedsayed-sd-prices.github.io/sd-gov-guide/' } },
     { id: 'jobs',    name: 'موقع وظائف وفرص',         from: '30$',  sdg: '147,000 ج.س', d: 'صفحة وظائف بتعرض الفرص وتستقبل الطلبات، وبتتحدث بسهولة.',
-      sample: { t: 'واجهة موقع الوظائف', s: 'نموذج توضيحي لبطاقات الفرص والتقديم', img: 'sample-jobs.svg' } },
+      sample: { t: 'واجهة موقع الوظائف', s: 'نموذج توضيحي لبطاقات الفرص والتقديم', img: 'sample-jobs.svg', live: 'https://ahmedsayed-sd-prices.github.io/sudan-jobs/' } },
     { id: 'calc',    name: 'حاسبة تفاعلية',           from: '25$',  sdg: '123,000 ج.س', d: 'حاسبة بتحسب النتيجة على طول حسب الأرقام اللي تدخلها، مع شرح بسيط لكل خطوة.',
-      sample: { t: 'شاشة الحاسبة', s: 'نموذج توضيحي للمدخلات والنتيجة', img: 'sample-calc.svg' } },
+      sample: { t: 'شاشة الحاسبة', s: 'نموذج توضيحي للمدخلات والنتيجة', img: 'sample-calc.svg', live: 'https://ahmedsayed-sd-prices.github.io/solar/' } },
     { id: 'motion',  name: 'موشن جرافيك',             from: '20$',  sdg: '98,000 ج.س', d: 'موشن قصير بعربي واضح، مناسب للإعلان أو التعريف بالخدمة.',
       sample: { t: 'ستوري بورد موشن', s: 'نموذج توضيحي للقطات والتوقيت', img: 'sample-motion.svg' } },
     { id: 'walk',    name: 'عرض شاشات تطبيق (فيديو)', from: '20$',  sdg: '98,000 ج.س', d: 'فيديو قصير بيوري شاشات تطبيقك واحدة واحدة، جاهز للمتجر أو السوشيال.',
@@ -220,6 +220,13 @@
     render();
   }
   document.addEventListener('click', function (e) {
+    var lb = e.target && e.target.closest ? e.target.closest('.live-open') : null;
+    if (lb) {
+      var box = lb.parentNode;
+      var src = box.getAttribute('data-live') || '';
+      if (src) box.innerHTML = '<iframe class="liveframe" src="' + esc(src) + '" loading="lazy" title="نموذج من الاستوديو"></iframe>';
+      return;
+    }
     var a = e.target;
     while (a && a !== document && !(a.tagName && a.tagName.toLowerCase() === 'a')) a = a.parentNode;
     if (!a || a === document) return;
@@ -531,6 +538,15 @@
     return '<div class="pricebox"><span class="price">' + esc(x.from) + '</span><span class="sdg">' + esc(x.sdg) + '</span></div>';
   }
   function sampCard(it) {
+    if (it.live) {
+      return '<div class="samp samp-shot samp-live">' +
+        '<div class="shot"><img src="' + esc(it.img) + '" alt="' + esc(it.t) + ' — نموذج من الاستوديو" loading="lazy"></div>' +
+        '<div class="body"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></div>' +
+        '<div class="livebox" data-live="' + esc(it.live) + '">' +
+        '<button class="btn live-open" type="button">شغّل النموذج الحقيقي</button>' +
+        '<small class="live-hint">تطبيق حقيقي بيشتغل هنا، جرّبه بنفسك</small></div>' +
+        '<a class="samp-cta" href="#/chat?t=' + encodeURIComponent('عايز شغل زي: ' + it.t) + '">عايز زي ده</a></div>';
+    }
     if (it.audio) {
       return '<div class="samp samp-shot samp-sound">' +
         '<div class="body"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></div>' +
