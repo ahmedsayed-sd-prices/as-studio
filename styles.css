@@ -136,7 +136,8 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(245,197,66,.5);ou
 
 /* ===== شارة المحادثات + شرائط الحالة + قطع المساعدة ===== */
 .tabs a span{position:relative;display:inline-block}
-.badge{position:absolute;top:-2px;inset-inline-end:-14px;min-width:18px;height:18px;border-radius:999px;
+.badge[hidden]{display:none!important}
+.badge{position:absolute;top:-1px;inset-inline-end:-12px;min-width:18px;height:18px;border-radius:999px;
   background:var(--gold);color:#241a00;font-size:11px;font-weight:800;font-style:normal;
   display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
 .netbar{background:#5a1f1f;border-bottom:1px solid #8a3a3a;color:#ffe4e4;font-size:12.5px;
