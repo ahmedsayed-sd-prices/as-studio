@@ -623,17 +623,19 @@
     }
     if (st === 'delivered') {
       var end = (o.deliveredAt || Date.now()) + 3600000;
+      var reBtn = '<a class="btn ghost" href="#/chat?re=' + esc(o.id) + '" style="margin-top:8px">اطلب تاني</a>';
       return '<div class="actcard review"><b>الشغل جاهز، شوفه على راحتك</b>' +
         '<p>عندك ساعة كاملة من وقت التسليم. اكتب ملاحظاتك كلها في رسالة واحدة، وأحنا بنعدلها ونرجع نسلمك.</p>' +
         '<div class="countdown on" id="revTimer" data-end="' + end + '"></div>' +
-        '<button class="btn" type="button" id="revBtn">اكتب ملاحظاتي</button></div>';
+        '<button class="btn" type="button" id="revBtn">اكتب ملاحظاتي</button>' + reBtn + '</div>';
     }
     if (st === 'revision') {
       return '<div class="actcard"><b>وصلتنا ملاحظاتك</b><p>بنعدلها دلوقتي، ونرجع نسلمك في نفس المحادثة.</p></div>';
     }
     if (st === 'done' || st === 'closed') {
       return '<div class="actcard done"><b>تم تسليم طلبك، شكراً ليك</b>' +
-        '<p>سعدنا بالشغل معاك. لو احتجت حاجة تانية، اكتب هنا في نفس المحادثة وأحنا جاهزين.</p></div>';
+        '<p>المحادثة دي بتفضل مفتوحة. لو محتاج شغل تاني، ابدأ من هنا وبنكمل في نفس المحادثة.</p>' +
+        '<a class="btn" href="#/chat?re=' + esc(o.id) + '">اطلب تاني</a></div>';
     }
     return '';
   }
@@ -668,20 +670,22 @@
     if (!open) return '';
     return '<a class="btn ghost" href="#/t/' + esc(open.id) + '" style="margin:6px 0 10px">كمّل محادثتك الأخيرة</a>';
   }
-  function intakeView(pre, text) {
+  function intakeView(pre, text, prev) {
     var sel = pre ? pre.id : '';
+    var pv = prev || {};
+    var svcVal = pre ? pre.name : (pv.service || '');
     return '<div class="fade" id="chatRoot">' +
       '<div class="ordline"><b>طلب جديد</b><span class="status new">خطوة واحدة</span></div>' +
       '<p class="sub">اكتب بياناتك مرة واحدة، وبنرد عليك في نفس المحادثة. لو عندك محادثة قديمة، بترجع لها من «محادثاتي».</p>' +
       '<div class="intake">' +
-        '<label>اسمك</label><input id="iName" type="text" autocomplete="name" placeholder="الاسم">' +
-        '<label>رقم الواتساب</label><input id="iPhone" type="tel" inputmode="tel" dir="ltr" placeholder="09xxxxxxxx">' +
+        '<label>اسمك</label><input id="iName" type="text" autocomplete="name" placeholder="الاسم" value="' + esc(pv.name || '') + '">' +
+        '<label>رقم الواتساب</label><input id="iPhone" type="tel" inputmode="tel" dir="ltr" placeholder="09xxxxxxxx" value="' + esc(pv.phone || '') + '">' +
         '<label>الخدمة</label><select id="iSvc">' +
           '<option value="">اختار الخدمة</option>' +
-          SERVICES.map(function (x) { return '<option value="' + esc(x.name) + '"' + (x.id === sel ? ' selected' : '') + '>' + esc(x.name) + ' — ' + esc(x.from) + '</option>'; }).join('') +
+          SERVICES.map(function (x) { return '<option value="' + esc(x.name) + '"' + ((x.id === sel) || (x.name === svcVal) ? ' selected' : '') + '>' + esc(x.name) + ' — ' + esc(x.from) + '</option>'; }).join('') +
         '</select>' +
-        '<label>عايز إيه بالتفصيل؟</label><textarea id="iDetails" rows="4" placeholder="اكتب الشغل المطلوب: المقاس، المدة، النبرة، أي حاجة محتاجها">' + esc(text || '') + '</textarea>' +
-        '<label>الميزانية أو الميعاد (اختياري)</label><input id="iBudget" type="text" placeholder="مثال: خلال ٣ أيام">' +
+        '<label>عايز إيه بالتفصيل؟</label><textarea id="iDetails" rows="4" placeholder="اكتب الشغل المطلوب: المقاس، المدة، النبرة، أي حاجة محتاجها">' + esc(text || pv.details || '') + '</textarea>' +
+        '<label>الميزانية أو الميعاد (اختياري)</label><input id="iBudget" type="text" placeholder="مثال: خلال ٣ أيام" value="' + esc(pv.budget || '') + '">' +
         '<button class="btn" id="iSend" type="button">ابعت الطلب</button>' +
         '<p class="note">لو النت قطع، ما تشيل هم: بنحفظ الطلب وبيتبعت لوحده أول ما يرجع.</p>' +
       '</div>' +
@@ -803,7 +807,7 @@
     box.innerHTML = html;
     startCountdown();
     var cf0 = document.getElementById('cf');
-    if (cf0) cf0.style.display = (o.status === 'done' || o.status === 'closed') ? 'none' : '';
+    if (cf0) cf0.style.display = '';
     var pb = document.getElementById('payBtn');
     if (pb) pb.addEventListener('click', function () {
       pb.disabled = true; pb.textContent = 'بنبعت…';
@@ -1083,9 +1087,10 @@
     else if (route === '#/work') view.innerHTML = workView();
     else if (route === '#/chat' || route === '#/order') {
       var pre = qs.s ? SERVICES.filter(function (x) { return x.id === qs.s; })[0] : null;
+      var prevOrder = qs.re ? (findOrder(qs.re) || null) : null;
       var list0 = orders();
-      if (!pre && !qs.t && list0.length) { go('#/t/' + list0[0].id, true); return; }
-      view.innerHTML = intakeView(pre, qs.t);
+      if (!pre && !qs.t && !prevOrder && list0.length) { go('#/t/' + list0[0].id, true); return; }
+      view.innerHTML = intakeView(pre, qs.t, prevOrder);
       bindIntake();
     }
     else if (route.indexOf('#/t/') === 0) {
