@@ -1,5 +1,5 @@
 /* استوديو A.S. — كاش بسيط: التطبيق يفتح بدون نت، والمحتوى الجديد يوصل أول ما النت يشتغل */
-var CACHE = 'as-studio-v26';
+var CACHE = 'as-studio-v27';
 var FILES = ['./', './index.html', './styles.css?v=16', './app.js?v=25', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));

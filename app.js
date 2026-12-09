@@ -2,9 +2,15 @@
 (function () {
   'use strict';
 
-  var API = 'https://studio-orders.n0otnam0e.workers.dev';
-  var API2 = 'https://as-studio-api.pages.dev';
+  var API = 'https://as-studio-api.pages.dev';
+  var API2 = 'https://studio-orders.n0otnam0e.workers.dev';
   var HOSTKEY = 'as_host_v1';
+  try {
+    if (localStorage.getItem('as_host_v2') !== '1') {
+      localStorage.removeItem(HOSTKEY);
+      localStorage.setItem('as_host_v2', '1');
+    }
+  } catch (e) {}
   var CKKEY = 'as_client_v1';
   function clientKey() {
     var k = lsGet(CKKEY, '');
