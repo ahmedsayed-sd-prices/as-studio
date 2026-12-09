@@ -39,7 +39,15 @@
     { id: 'write',   name: 'كتابة محتوى عربي',         from: '5$',   sdg: '25,000 ج.س',  d: 'منشورات أو وصف خدمات بكلام واضح يوصّل فكرتك.' },
     { id: 'thumb',   name: 'ثامبنيل يوتيوب',           from: '6$',   sdg: '30,000 ج.س',  d: 'صورة مصغّرة بخط واضح وصورة معبّرة، ترفع نسبة الضغط.' },
     { id: 'landing', name: 'صفحة هبوط',                from: '25$',  sdg: '123,000 ج.س', d: 'صفحة تعريف بخدمة أو منتج، مع زرار تواصل مباشر.' },
-    { id: 'bot',     name: 'بوت تليجرام',              from: '25$',  sdg: '123,000 ج.س', d: 'بوت تليجرام بيرد على عملائك، ويجاوب على الأسئلة، ويستقبل الطلبات.' }
+    { id: 'bot',     name: 'بوت تليجرام',              from: '25$',  sdg: '123,000 ج.س', d: 'بوت تليجرام بيرد على عملائك، ويجاوب على الأسئلة، ويستقبل الطلبات.' },
+    { id: 'edit',    name: 'مونتاج فيديو (يوتيوب وقصير)', from: '10$', sdg: '49,000 ج.س', d: 'مونتاج فيديو بانتقالات وتايبوغرافي ومزج صوت، أفقي أو عمودي، وبتستلم الملف جاهز للنشر.',
+      sample: { t: 'مونتاج فيديو ١٦ ثانية', s: 'نموذج من الاستوديو: قص وانتقالات وتايبوغرافي', img: 'sample-edit.jpg', vid: 'https://ahmedsayed-sd-prices.github.io/studio/edit/' } },
+    { id: 'ui',      name: 'تصميم واجهة تطبيق',        from: '30$',  sdg: '147,000 ج.س', d: 'شاشات تطبيق مرتبة بألوان وخطوط واضحة، بتشوفها قبل التنفيذ، وبتستلم ملفات جاهزة للمبرمج.',
+      sample: { t: 'واجهة تطبيق', s: 'نموذج من الاستوديو: شاشات بحث وسلة وإضافة', img: 'sample-ui.jpg' } },
+    { id: 'social',  name: 'تصميم بوستات وستوري (باقة ٥)', from: '25$', sdg: '123,000 ج.س', d: 'خمسة تصاميم سوشيال بهوية واحدة، بوستات أو ستوري بمقاس المنصة، جاهزة للنشر.',
+      sample: { t: 'بوست عرض', s: 'نموذج من الاستوديو: بوست عرض بهوية موحدة', img: 'sample-social.jpg' } },
+    { id: 'ad',      name: 'إعلان منتج (ريل قصير)',    from: '10$',  sdg: '49,000 ج.س', d: 'إعلان قصير لمنتجك بترجمة عربية وموسيقى، جاهز للنشر على السوشيال.',
+      sample: { t: 'إعلان منتج ١٨ ثانية', s: 'نموذج من الاستوديو: إعلان ريل بترجمة وموسيقى', img: 'sample-ad.jpg', vid: 'https://ahmedsayed-sd-prices.github.io/studio/ad/' } }
   ];
 
 
@@ -65,7 +73,11 @@
     write:   { get: ['نص عربي واضح', 'منشورات أو وصف خدمة', 'مراجعة معاك قبل التسليم'], need: ['الموضوع والهدف', 'الجمهور المستهدف', 'النبرة اللي تحبها'] },
     thumb:   { get: ['صورة مصغّرة بمقاس يوتيوب', 'خط واضح وصورة معبّرة', 'ملف جاهز للرفع'], need: ['عنوان الفيديو', 'صورة أو لقطة تفضلها', 'ألوان القناة لو موجودة'] },
     landing: { get: ['صفحة تعريف بخدمة أو منتج', 'زرار تواصل مباشر', 'بتشوفها قبل التسليم'], need: ['الخدمة أو المنتج', 'العرض الأساسي', 'طريقة التواصل اللي تحبها'] },
-    bot:     { get: ['بوت تليجرام بيرد على العملاء', 'يستقبل الطلبات ويجمع البيانات', 'بيشتغل على حسابك'], need: ['نوع الأسئلة اللي يرد عليها', 'البيانات اللي تجمعها من العميل', 'اسم البوت المطلوب'] }
+    bot:     { get: ['بوت تليجرام بيرد على العملاء', 'يستقبل الطلبات ويجمع البيانات', 'بيشتغل على حسابك'], need: ['نوع الأسئلة اللي يرد عليها', 'البيانات اللي تجمعها من العميل', 'اسم البوت المطلوب'] },
+    edit:    { get: ['مونتاج مرتب وانتقالات نظيفة', 'تايبوغرافي ومزج صوت', 'ملف جاهز للنشر بمقاس المنصة'], need: ['اللقطات الخام', 'المدة والمنصة', 'ستايل أو أمثلة بتحبها'] },
+    ui:      { get: ['شاشات مرتبة بألوان وخطوط واضحة', 'بتشوفها قبل التنفيذ', 'ملفات جاهزة للمبرمج'], need: ['فكرة التطبيق ووظائفه', 'الشاشات المطلوبة', 'الاسم والألوان لو موجودة'] },
+    social:  { get: ['خمسة تصاميم بهوية واحدة', 'بوست أو ستوري بمقاس المنصة', 'ملفات جاهزة للنشر'], need: ['اسم النشاط والعرض', 'الألوان واللوجو لو موجودين', 'المنصة والمقاس'] },
+    ad:      { get: ['إعلان قصير لمنتجك', 'ترجمة عربية وموسيقى', 'جاهز للنشر على السوشيال'], need: ['صور أو فيديو المنتج', 'اسم المنتج والميزة الأساسية', 'المنصة والمدة'] }
   };
   var SVC_GROUPS = { reel: ['فيديو'], design: ['تصميم وإعلان'], site: ['بوتات', 'صفحات تنزيل'], app: ['بوتات', 'صفحات تنزيل'], logo: ['تصميم وإعلان'], ident: ['تصميم وإعلان'], trans: ['ترجمة وسيرتايتل'], subs: ['ترجمة وسيرتايتل'], write: ['تصميم وإعلان'], thumb: ['تصميم وإعلان'], landing: ['صفحات تنزيل'], bot: ['بوتات'] };
   var BRIEF = 'نوع الشغل: \nالمقاس أو المنصة: \nالموعد اللي محتاجه: \nالميزانية التقريبية: \nأمثلة أو ستايل بتحبه: ';
@@ -92,7 +104,11 @@
     walk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M9.5 6.5h5M9.5 10h5M9.5 13.5h3"/><path d="M4 8.5l-1.5 1.5L4 11.5"/></svg>',
     landing: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16V8m0 0l-3.5 3.5M12 8l3.5 3.5"/></svg>',
     ident: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 0-5H13a2 2 0 0 1 0-4h4a3 3 0 0 0 3-3 5 5 0 0 0-5-5z"/><circle cx="8.5" cy="9" r="1"/><circle cx="12" cy="7" r="1"/><circle cx="7.5" cy="13.5" r="1"/></svg>',
-    bot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="3.5"/><path d="M12 8V4.5M9.5 13h.01M14.5 13h.01M9.5 16.5h5"/></svg>'
+    bot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="3.5"/><path d="M12 8V4.5M9.5 13h.01M14.5 13h.01M9.5 16.5h5"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M3 10h18M3 14h18M8 6v12M16 6v12"/></svg>',
+    ui: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M9.5 6.5h5M9.5 10h5M9.5 13.5h5M9.5 17h3"/></svg>',
+    social: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="13" height="13" rx="2.5"/><path d="M8 21h10a3 3 0 0 0 3-3V8"/><path d="M6.5 12l2.5-3 2 2.5 1.5-1.5"/></svg>',
+    ad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4a2 2 0 0 0 2 2h2l6 4V4L8 8H6a2 2 0 0 0-2 2z"/><path d="M18 9.5a4 4 0 0 1 0 5"/></svg>'
   };
 
   var SAMPLES = [
@@ -398,8 +414,9 @@
   function sampCard(it) {
     if (it.img) {
       return '<div class="samp samp-shot">' +
-        '<div class="shot"><img src="' + esc(it.img) + '" alt="' + esc(it.t) + ' — نموذج توضيحي" loading="lazy" width="1200" height="800"></div>' +
+        '<div class="shot"><img src="' + esc(it.img) + '" alt="' + esc(it.t) + ' — نموذج توضيحي" loading="lazy"></div>' +
         '<div class="body"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></div>' +
+        (it.vid ? '<a class="samp-vid" data-ext="1" href="' + esc(it.vid) + '" target="_blank" rel="noopener">▶ شوف الفيديو</a>' : '') +
         '<a class="samp-cta" href="#/chat?t=' + encodeURIComponent('عايز شغل زي: ' + it.t) + '">عايز زي ده</a></div>';
     }
     return '<div class="samp"><a class="samp-main" data-ext="1" href="' + esc(it.u) + '" target="_blank" rel="noopener">' +

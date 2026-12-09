@@ -290,3 +290,6 @@ body{
 .samp-shot .shot img{display:block;width:100%;height:auto}
 .samp-shot .body{padding:10px 4px 2px}
 .samp-shot .samp-cta{border:0;border-top:1px solid var(--line);justify-content:center;padding:9px 0 2px;margin-top:8px}
+
+.samp-shot .shot img{max-height:400px;object-fit:contain;background:#0a1430}
+.samp-shot .samp-vid{display:block;text-align:center;padding:9px 0 0;color:var(--gold);font-size:13px;font-weight:700;text-decoration:none}
