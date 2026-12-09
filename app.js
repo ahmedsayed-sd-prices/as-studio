@@ -775,7 +775,8 @@
     var pb = document.getElementById('payBtn');
     if (pb) pb.addEventListener('click', function () {
       pb.disabled = true; pb.textContent = 'بنبعت…';
-      api('/payclaim', { id: o.id, token: o.token }).then(function (j) {
+      var tk = (findOrder(o.id) || {}).token || o.token || '';
+      api('/payclaim', { id: o.id, token: tk }).then(function (j) {
         var upd = (j && j.order) || {};
         if (upd.status) o.status = upd.status;
         if (upd.messages) o.messages = upd.messages;
