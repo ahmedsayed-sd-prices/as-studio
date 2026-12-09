@@ -300,3 +300,12 @@ body{
 .recv .rrow:last-child{border-bottom:0}
 .recv .rrow span{color:var(--muted)}
 .recv .rrow b{color:#fff;font-weight:700;letter-spacing:.3px}
+
+/* نموذج الطلب */
+.intake{background:var(--card,#152a52);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:14px;margin:12px 0}
+.intake label{display:block;font-size:13px;color:var(--muted,#9aa6c4);margin:10px 0 6px}
+.intake label:first-child{margin-top:0}
+.intake input,.intake select,.intake textarea{width:100%;background:#0f2144;border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px;color:inherit;font:inherit}
+.intake textarea{resize:vertical;min-height:96px}
+.intake select{appearance:none}
+.intake .btn{margin-top:14px;width:100%}

@@ -369,7 +369,7 @@
   }
   function statusLabel(s) {
     if (s === 'answered') return 'تم الرد عليك';
-    if (s === 'quoted') return 'محتاج دفع عشان نبدأ';
+    if (s === 'quoted') return 'محتاج دفع كامل عشان نبدأ';
     if (s === 'payclaim') return 'بنراجع تحويلك';
     if (s === 'paid') return 'بنشتغل على طلبك';
     if (s === 'delivered') return 'جاهز لمراجعتك';
@@ -459,7 +459,7 @@
     'phone': 'رقم الواتساب مش مكتمل — اكتبه بالأرقام',
     'service': 'اختار الخدمة المطلوبة الأول',
     'details': 'اكتب تفاصيل أكتر عن الطلب',
-    'closed': 'الطلب دا اتقفل — افتح محادثة جديدة'
+    'closed': 'الطلب دا اتقفل'
   };
   /* الأخطاء اللي مش مستاهلة تتحفظ في الطابور: المستخدم لازم يصلّح حاجة */
   function fixable(err) {
@@ -604,9 +604,9 @@
     var st = o.status || 'new';
     if (st === 'quoted') {
       var payLine = (RECV && RECV.set)
-        ? '<p>الدفع عبر بنكك أو محفظة إلكترونية. حوّل المبلغ على البيانات دي:</p>'
-        : '<p>الدفع عبر بنكك أو محفظة إلكترونية. بنبعتلك بيانات التحويل هنا في المحادثة، وأول ما تحوّل اضغط الزر ده.</p>';
-      return '<div class="actcard pay"><b>الخطوة الجاية: الدفع عشان نبدأ</b>' +
+        ? '<p>الدفع كامل عبر بنكك أو محفظة إلكترونية. حوّل المبلغ على البيانات دي:</p>'
+        : '<p>الدفع كامل عبر بنكك أو محفظة إلكترونية. بنبعتلك بيانات التحويل هنا في المحادثة، وأول ما تحوّل اضغط الزر ده.</p>';
+      return '<div class="actcard pay"><b>الخطوة الجاية: الدفع الكامل عشان نبدأ</b>' +
         (o.price ? '<div class="amount">' + esc(o.price) + '</div>' : '') +
         payLine + recvHtml() +
         '<button class="btn" type="button" id="payBtn">حوّلت المبلغ</button>' +
@@ -615,7 +615,7 @@
     if (st === 'payclaim') {
       return '<div class="actcard ok"><b>وصلنا إنك حوّلت المبلغ</b>' +
         (o.price ? '<div class="amount">' + esc(o.price) + '</div>' : '') +
-        '<p>بنتأكد من التحويل دلوقتي، وأول ما يتأكد بنبدأ على طول ونكتب لك هنا.</p></div>';
+        '<p>وصلنا إنك حوّلت. الاستوديو بيراجع التحويل بنفسه، وأول ما يتأكد بنبدأ ونكتب لك هنا.</p></div>';
     }
     if (st === 'paid') {
       return '<div class="actcard ok"><b>استلمنا الدفع، وبدأنا الشغل</b>' +
@@ -633,8 +633,7 @@
     }
     if (st === 'done' || st === 'closed') {
       return '<div class="actcard done"><b>تم تسليم طلبك، شكراً ليك</b>' +
-        '<p>سعدنا بالشغل معاك. لو احتجت حاجة تانية، افتح محادثة جديدة وأحنا جاهزين.</p>' +
-        '<a class="btn ghost" href="#/chat">محادثة جديدة</a></div>';
+        '<p>سعدنا بالشغل معاك. لو احتجت حاجة تانية، اكتب هنا في نفس المحادثة وأحنا جاهزين.</p></div>';
     }
     return '';
   }
@@ -669,23 +668,56 @@
     if (!open) return '';
     return '<a class="btn ghost" href="#/t/' + esc(open.id) + '" style="margin:6px 0 10px">كمّل محادثتك الأخيرة</a>';
   }
-  function chatView(pre, text) {
-    var prefill = pre ? 'عايز خدمة: ' + pre.name + ' — ' + pre.from + ' / ' + pre.sdg : (text || '');
+  function intakeView(pre, text) {
+    var sel = pre ? pre.id : '';
     return '<div class="fade" id="chatRoot">' +
-      '<div class="ordline"><b>محادثة الاستوديو</b><span class="status new" id="stPill">محادثة</span></div>' +
-      '<p class="sub">اكتب اللي محتاجه هنا. بنرد عليك في نفس الصفحة، والمحادثة بتفضل محفوظة على جهازك.</p>' +
-      '<div class="thread" id="msgs">' +
-        '<div class="bub studio">أهلاً وسهلاً بيك في استوديو A.S. الرقمي.<br>قول لينا نوع الشغل اللي محتاجه، واسمك ورقم واتساب، وأحنا بنرد عليك في نفس المحادثة.' +
-        '<time>الآن</time></div>' +
+      '<div class="ordline"><b>طلب جديد</b><span class="status new">خطوة واحدة</span></div>' +
+      '<p class="sub">اكتب بياناتك مرة واحدة، وبنرد عليك في نفس المحادثة. لو عندك محادثة قديمة، بترجع لها من «محادثاتي».</p>' +
+      '<div class="intake">' +
+        '<label>اسمك</label><input id="iName" type="text" autocomplete="name" placeholder="الاسم">' +
+        '<label>رقم الواتساب</label><input id="iPhone" type="tel" inputmode="tel" dir="ltr" placeholder="09xxxxxxxx">' +
+        '<label>الخدمة</label><select id="iSvc">' +
+          '<option value="">اختار الخدمة</option>' +
+          SERVICES.map(function (x) { return '<option value="' + esc(x.name) + '"' + (x.id === sel ? ' selected' : '') + '>' + esc(x.name) + ' — ' + esc(x.from) + '</option>'; }).join('') +
+        '</select>' +
+        '<label>عايز إيه بالتفصيل؟</label><textarea id="iDetails" rows="4" placeholder="اكتب الشغل المطلوب: المقاس، المدة، النبرة، أي حاجة محتاجها">' + esc(text || '') + '</textarea>' +
+        '<label>الميزانية أو الميعاد (اختياري)</label><input id="iBudget" type="text" placeholder="مثال: خلال ٣ أيام">' +
+        '<button class="btn" id="iSend" type="button">ابعت الطلب</button>' +
+        '<p class="note">لو النت قطع، ما تشيل هم: بنحفظ الطلب وبيتبعت لوحده أول ما يرجع.</p>' +
       '</div>' +
-      chipsHtml() +
-      resumeHtml() +
-      '<button class="brief" id="briefBtn" type="button">جهّز طلبك في ٥ سطور</button>' +
-      '<form class="composer" id="cf"><textarea id="cm" rows="2" placeholder="اكتب رسالتك هنا…">' + esc(prefill || getDraft('new')) + '</textarea>' +
-        '<button class="btn" type="submit" id="sendBtn">إرسال</button></form>' +
-      '<p class="note">لو النت قطع، ما تشيل هم: رسالتك بتتحفظ وبتتبعت لوحدها أول ما يرجع.</p>' +
       pricesHtml() +
       '</div>';
+  }
+  function bindIntake() {
+    var btn = document.getElementById('iSend');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var nm = (document.getElementById('iName').value || '').trim();
+      var ph = (document.getElementById('iPhone').value || '').trim();
+      var sv = (document.getElementById('iSvc').value || '').trim();
+      var dt = (document.getElementById('iDetails').value || '').trim();
+      var bg = (document.getElementById('iBudget').value || '').trim();
+      if (nm.length < 2) { toast('اكتب اسمك', true); return; }
+      if (ph.replace(/[^0-9]/g, '').length < 7) { toast('اكتب رقم واتساب صحيح', true); return; }
+      if (!sv) { toast('اختار الخدمة', true); return; }
+      if (dt.length < 5) { toast('اكتب تفاصيل الشغل', true); return; }
+      btn.disabled = true; btn.textContent = 'بنبعت…';
+      api('/order', { name: nm, phone: ph, service: sv, details: dt, budget: bg, clientKey: clientKey() }).then(function (j) {
+        var o = j.order || {};
+        saveOrder({ id: j.id, token: j.token, service: sv, name: nm, phone: ph, status: o.status || 'new', createdAt: o.createdAt || Date.now(), last: sv, lastAt: Date.now() });
+        lsSet(LT + j.id, o);
+        lsSet(SK + j.id, studioLast(o) || 0);
+        go('#/t/' + j.id, true);
+      }).catch(function (err) {
+        btn.disabled = false; btn.textContent = 'ابعت الطلب';
+        if (fixable(err)) { failToast(err); return; }
+        var q = lsGet(LQ, []);
+        q.push({ order: { name: nm, phone: ph, service: sv, details: dt, budget: bg } });
+        lsSet(LQ, q);
+        failToast(err);
+        netBar();
+      });
+    });
   }
   function threadView(id) {
     var o = findOrder(id);
@@ -699,7 +731,7 @@
     }
     if (!o) return '<div class="fade"><div class="empty">المحادثة دي مش محفوظة على الجهاز ده.<br>افتحها من «محادثاتي» أو ابدأ محادثة جديدة.</div><a class="btn" href="#/chat">ابدأ محادثة</a></div>';
     return '<div class="fade" id="threadRoot" data-id="' + esc(id) + '">' +
-      '<div class="ordline"><b>محادثتك</b><span class="id">#' + esc(id) + '</span><span class="status ' + esc(o.status || 'new') + '" id="stPill">' + statusLabel(o.status) + '</span></div>' +
+      '<div class="ordline"><b>محادثة #' + esc(id) + '</b><span class="status ' + esc(o.status || 'new') + '" id="stPill">' + statusLabel(o.status) + '</span></div>' +
       '<p class="sub" id="stLine">' + esc(o.service || '') + '</p>' +
       '<div class="prog" id="prog">' + progressInner(o.status) + '</div>' +
       '<div class="thread" id="msgs"><div class="empty">بنحمّل المحادثة…</div></div>' +
@@ -719,12 +751,12 @@
       var c = lsGet(LT + o.id, null);
       var fresh = !!(c && c.messages && c.messages.some(function (m) { return m.from === 'studio' && m.at > seen; }));
       out += '<a class="card' + (fresh ? ' fresh' : '') + '" href="#/t/' + esc(o.id) + '"><div class="row">' +
-        '<div><h3>' + esc(o.service || 'محادثة') + ' <span class="id">#' + esc(o.id) + '</span></h3>' +
+        '<div><h3>#' + esc(o.id) + '</h3>' +
         '<p>' + (fresh ? '<b class="newtag">رد جديد</b> ' : '') + esc(o.last || 'افتح المحادثة تشوف الرد') + '</p>' +
         '<small class="when">' + esc(rel(o.lastAt || o.createdAt)) + '</small></div>' +
         '<span class="status ' + esc(o.status || 'new') + '">' + statusLabel(o.status) + '</span></div></a>';
     });
-    out += '<a class="btn ghost" href="#/chat" style="margin-top:4px">محادثة جديدة</a></div>';
+    out += '</div>';
     return out;
   }
   function stopPoll() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
@@ -782,7 +814,7 @@
         if (upd.messages) o.messages = upd.messages;
         lsSet(LT + o.id, o);
         paintThread(o);
-        toast('وصلنا، بنتأكد من التحويل ونبدأ');
+        toast('وصلنا. بنبلغ الاستوديو يراجع التحويل');
       }).catch(function (err) {
         pb.disabled = false; pb.textContent = 'حوّلت المبلغ';
         failToast(err);
@@ -894,7 +926,7 @@
         .catch(function (err) {
           if (err.message === 'closed') {
             ta.value = text; saveDraft(id, text);
-            toast('الطلب دا اتسلم واتقفل. لو محتاج حاجة جديدة، افتح محادثة جديدة وأحنا جاهزين.', true);
+            toast('الطلب دا اتسلم واتقفل. لو محتاج حاجة تانية اكتب هنا.', true);
             return;
           }
           if (fixable(err)) { ta.value = text; saveDraft(id, text); failToast(err); return; }
@@ -952,10 +984,13 @@
       }
       var d = q[i++];
       var req = d.id ? api('/msg', { id: d.id, token: d.token, text: d.text })
-                     : api('/chat', { text: d.text || d.details || '', clientKey: clientKey() });
+              : (d.order ? api('/order', d.order)
+                         : api('/chat', { text: d.text || d.details || '', clientKey: clientKey() }));
       req.then(function (j) {
         if (d.id) {
           if (j.order) { lsSet(LT + d.id, j.order); patchOrder(d.id, { status: j.order.status, last: lastText(j.order) }); }
+        } else if (d.order) {
+          saveOrder({ id: j.id, token: j.token, service: d.order.service || '', name: d.order.name || '', phone: d.order.phone || '', status: 'new', createdAt: Date.now(), last: (d.order.service || '').slice(0, 90), lastAt: Date.now() });
         } else {
           saveOrder({ id: j.id, token: j.token, service: '', name: '', phone: '', status: 'new', createdAt: Date.now(), last: (d.text || '').slice(0, 90), lastAt: Date.now() });
         }
@@ -1050,8 +1085,8 @@
       var pre = qs.s ? SERVICES.filter(function (x) { return x.id === qs.s; })[0] : null;
       var list0 = orders();
       if (!pre && !qs.t && list0.length) { go('#/t/' + list0[0].id, true); return; }
-      view.innerHTML = chatView(pre, qs.t);
-      bindChat();
+      view.innerHTML = intakeView(pre, qs.t);
+      bindIntake();
     }
     else if (route.indexOf('#/t/') === 0) {
       var id = route.slice(4);

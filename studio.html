@@ -240,7 +240,8 @@ details summary{cursor:pointer;font-size:13px;color:var(--gold);margin-top:6px}
     var h = (location.hash || '').replace(/^#/, '');
     if (h.indexOf('setup=') === 0) nonce = h.slice(6);
     api('/studio/state').then(function (j) {
-      if (!j.setup) { authScreen(nonce ? 'setup' : 'login', nonce); if (!nonce) show('اللوحة لسه ما اتظبطتش.'); return; }
+      if (nonce) { authScreen('setup', nonce); return; }
+      if (!j.setup) { authScreen('login'); show('اللوحة لسه ما اتظبطتش. اطلب رابط الإعداد.'); return; }
       if (tok) { boot(); return; }
       authScreen('login');
     }).catch(function (e) { authScreen('login'); show('ما قدرنا نوصل للسيرفر: ' + e.message); });
