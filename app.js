@@ -118,11 +118,19 @@
     if (n > 0) { el.textContent = n > 9 ? '٩+' : String(n); el.hidden = false; }
     else { el.hidden = true; el.textContent = ''; }
   }
+  var refreshing = false;
   function refreshCaches() {
+    if (refreshing) return;
     var list = orders().slice(0, 8), i = 0;
     if (!list.length) { paintBadge(); return; }
+    refreshing = true;
     (function next() {
-      if (i >= list.length) { paintBadge(); return; }
+      if (i >= list.length) {
+        refreshing = false;
+        paintBadge();
+        if (currentRoute === '#/orders') { try { view.innerHTML = ordersView(); } catch (e) {} }
+        return;
+      }
       var o = list[i++];
       if (!o.token) return next();
       api('/thread?id=' + encodeURIComponent(o.id) + '&token=' + encodeURIComponent(o.token))
