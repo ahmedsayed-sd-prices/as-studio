@@ -14,7 +14,8 @@
       var img = shot.querySelector('img');
       var poster = img ? img.getAttribute('src') : '';
       var v = document.createElement('video');
-      v.className = 'snd';
+      v.className = 'sampvid';
+      v.style.cssText = 'display:block;width:100%;height:auto;max-height:560px;border-radius:14px;background:#000;margin:0 auto';
       v.controls = true;
       v.playsInline = true;
       v.preload = 'metadata';
