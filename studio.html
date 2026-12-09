@@ -37,7 +37,7 @@ button.confirm{min-width:150px}
 <div id="app" hidden>
   <div class="top">
     <h1>تأكيد الدفع</h1>
-    <button class="gear" type="button" id="gear">إعدادات</button>
+    <span><button class="gear" type="button" id="gear">إعدادات</button> <button class="gear" type="button" id="refresh">تحديث</button></span>
   </div>
   <p class="sub">الطلبات اللي العميل بيقول إنه حوّل. راجع التحويل، وبعدها اضغط «تأكيد الدفع».</p>
   <div id="settings" class="card">
@@ -146,6 +146,7 @@ button.confirm{min-width:150px}
 
   function boot() { el('app').hidden = false; loadRecv(); load(); }
 
+  el('refresh').addEventListener('click', function () { show(''); load(); });
   el('gear').addEventListener('click', function () {
     var s = el('settings');
     s.style.display = s.style.display === 'block' ? 'none' : 'block';
