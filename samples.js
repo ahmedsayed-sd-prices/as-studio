@@ -3,6 +3,7 @@
     'سيرتايتل على الفيديو': [['sample-transcribe.srt','⬇ نزّل ملف SRT']],
     'مقال منسّق': [['sample-article.docx','⬇ نزّل ملف المقال']],
     'شاشة المخزون والتوزيع': [['sample-stock.xlsx','⬇ نزّل ملف المخزون']],
+    'ثامبنيل ١٢٨٠×٧٢٠': [['sample-thumb.png','⬇ نزّل الثامبنيل PNG']],
     'ملف الهوية': [['brand-identity.pdf','⬇ نزّل ملف الهوية (PDF)'],['brand-identity.svg','⬇ نسخة SVG']]
   };
   function add(){
