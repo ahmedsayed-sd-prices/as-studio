@@ -350,9 +350,27 @@
     return null;
   }
 
+  var RECV = null, recvTried = false;
+  function loadRecv(then) {
+    if (RECV || recvTried) { if (then) then(); return; }
+    recvTried = true;
+    api('/payinfo').then(function (j) {
+      RECV = (j && j.recv) || { set: false };
+      if (then) then();
+    }).catch(function () { RECV = { set: false }; if (then) then(); });
+  }
+  function recvHtml() {
+    if (!RECV || !RECV.set) return '';
+    return '<div class="recv">' +
+      '<div class="rrow"><span>البنك / المحفظة</span><b>' + esc(RECV.bank) + '</b></div>' +
+      '<div class="rrow"><span>رقم الحساب</span><b dir="ltr">' + esc(RECV.acct) + '</b></div>' +
+      (RECV.holder ? '<div class="rrow"><span>باسم</span><b>' + esc(RECV.holder) + '</b></div>' : '') +
+      '</div>';
+  }
   function statusLabel(s) {
     if (s === 'answered') return 'تم الرد عليك';
     if (s === 'quoted') return 'محتاج دفع عشان نبدأ';
+    if (s === 'payclaim') return 'بنراجع تحويلك';
     if (s === 'paid') return 'بنشتغل على طلبك';
     if (s === 'delivered') return 'جاهز لمراجعتك';
     if (s === 'revision') return 'بنعدل ملاحظاتك';
@@ -568,6 +586,7 @@
   }
   function stageIndex(status) {
     if (status === 'quoted') return 2;
+    if (status === 'payclaim') return 2;
     if (status === 'paid') return 3;
     if (status === 'delivered' || status === 'revision') return 4;
     if (status === 'done' || status === 'closed') return 5;
@@ -584,10 +603,21 @@
   function actionCard(o) {
     var st = o.status || 'new';
     if (st === 'quoted') {
+      var payBtns = (RECV && RECV.set)
+        ? '<button class="btn" type="button" id="payBtn">حوّلت المبلغ</button>' +
+          '<p class="fine">بعد ما تحوّل، اضغط الزر ده. بنتأكد من التحويل ونبدأ على طول.</p>'
+        : '<p class="fine">بنبعتلك بيانات التحويل هنا في المحادثة، وأول ما تحوّل اضغط «حوّلت المبلغ».</p>' +
+          '<button class="btn ghost" type="button" id="payBtn">حوّلت المبلغ</button>';
       return '<div class="actcard pay"><b>الخطوة الجاية: الدفع عشان نبدأ</b>' +
         (o.price ? '<div class="amount">' + esc(o.price) + '</div>' : '') +
-        '<p>الدفع بيتم عبر بنكك أو محفظة إلكترونية أو USDT. ابعت لينا إيصال الدفع هنا، وأول ما نتأكد بنبدأ على طول.</p>' +
-        '<p class="fine">بنبدأ الشغل بعد الدفع، عشان حقك وحقنا محفوظ.</p></div>';
+        '<p>الدفع عبر بنكك أو محفظة إلكترونية. حوّل المبلغ على البيانات دي:</p>' +
+        recvHtml() + payBtns +
+        '<p class="fine">بنبدأ الشغل بعد ما نتأكد من التحويل، عشان حقك وحقنا محفوظ.</p></div>';
+    }
+    if (st === 'payclaim') {
+      return '<div class="actcard ok"><b>وصلنا إنك حوّلت المبلغ</b>' +
+        (o.price ? '<div class="amount">' + esc(o.price) + '</div>' : '') +
+        '<p>بنتأكد من التحويل دلوقتي، وأول ما يتأكد بنبدأ على طول ونكتب لك هنا.</p></div>';
     }
     if (st === 'paid') {
       return '<div class="actcard ok"><b>استلمنا الدفع، وبدأنا الشغل</b>' +
@@ -661,6 +691,14 @@
   }
   function threadView(id) {
     var o = findOrder(id);
+    if (o && (o.status === 'quoted' || o.status === 'payclaim') && !RECV) {
+      loadRecv(function () {
+        var root = document.getElementById('threadRoot');
+        if (root) { var st = document.getElementById('msgs'); if (st) st.innerHTML = ''; }
+        var cur = findOrder(id);
+        if (cur) { var box = document.getElementById('msgs'); if (box) { box.removeAttribute('data-sig'); paintThread(cur); } }
+      });
+    }
     if (!o) return '<div class="fade"><div class="empty">المحادثة دي مش محفوظة على الجهاز ده.<br>افتحها من «محادثاتي» أو ابدأ محادثة جديدة.</div><a class="btn" href="#/chat">ابدأ محادثة</a></div>';
     return '<div class="fade" id="threadRoot" data-id="' + esc(id) + '">' +
       '<div class="ordline"><b>محادثتك</b><span class="id">#' + esc(id) + '</span><span class="status ' + esc(o.status || 'new') + '" id="stPill">' + statusLabel(o.status) + '</span></div>' +
@@ -736,6 +774,21 @@
     startCountdown();
     var cf0 = document.getElementById('cf');
     if (cf0) cf0.style.display = (o.status === 'done' || o.status === 'closed') ? 'none' : '';
+    var pb = document.getElementById('payBtn');
+    if (pb) pb.addEventListener('click', function () {
+      pb.disabled = true; pb.textContent = 'بنبعت…';
+      api('/payclaim', { id: o.id, token: o.token }).then(function (j) {
+        var upd = (j && j.order) || {};
+        if (upd.status) o.status = upd.status;
+        if (upd.messages) o.messages = upd.messages;
+        lsSet(LT + o.id, o);
+        paintThread(o);
+        toast('وصلنا، بنتأكد من التحويل ونبدأ');
+      }).catch(function (err) {
+        pb.disabled = false; pb.textContent = 'حوّلت المبلغ';
+        failToast(err);
+      });
+    });
     var rb = document.getElementById('revBtn');
     if (rb) rb.addEventListener('click', function () {
       var ta0 = document.getElementById('cm');

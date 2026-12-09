@@ -293,3 +293,10 @@ body{
 
 .samp-shot .shot img{max-height:400px;object-fit:contain;background:#0a1430}
 .samp-shot .samp-vid{display:block;text-align:center;padding:9px 0 0;color:var(--gold);font-size:13px;font-weight:700;text-decoration:none}
+
+/* بيانات استلام المبلغ */
+.recv{margin:8px 0 10px;border:1px solid rgba(255,255,255,.14);border-radius:12px;background:rgba(0,0,0,.18);padding:8px 10px}
+.recv .rrow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.recv .rrow:last-child{border-bottom:0}
+.recv .rrow span{color:var(--muted)}
+.recv .rrow b{color:#fff;font-weight:700;letter-spacing:.3px}
