@@ -47,7 +47,15 @@
     { id: 'social',  name: 'تصميم بوستات وستوري (باقة ٥)', from: '25$', sdg: '123,000 ج.س', d: 'خمسة تصاميم سوشيال بهوية واحدة، بوستات أو ستوري بمقاس المنصة، جاهزة للنشر.',
       sample: { t: 'بوست عرض', s: 'نموذج من الاستوديو: بوست عرض بهوية موحدة', img: 'sample-social.jpg' } },
     { id: 'ad',      name: 'إعلان منتج (ريل قصير)',    from: '10$',  sdg: '49,000 ج.س', d: 'إعلان قصير لمنتجك بترجمة عربية وموسيقى، جاهز للنشر على السوشيال.',
-      sample: { t: 'إعلان منتج ١٨ ثانية', s: 'نموذج من الاستوديو: إعلان ريل بترجمة وموسيقى', img: 'sample-ad.jpg', vid: 'https://ahmedsayed-sd-prices.github.io/studio/ad/' } }
+      sample: { t: 'إعلان منتج ١٨ ثانية', s: 'نموذج من الاستوديو: إعلان ريل بترجمة وموسيقى', img: 'sample-ad.jpg', vid: 'https://ahmedsayed-sd-prices.github.io/studio/ad/' } },
+    { id: 'store',   name: 'متجر إلكتروني (بيع أونلاين)', from: '70$', sdg: '343,000 ج.س', d: 'متجر بيع أونلاين: منتجات، سلة، وإتمام الطلب، وبيوصلك الطلب في مكان واحد.',
+      sample: { t: 'صفحة المتجر', s: 'نموذج من الاستوديو: منتجات وسلة وإتمام طلب', img: 'sample-store.svg' } },
+    { id: 'deck',    name: 'عرض تقديمي (سلايدات)',     from: '20$',  sdg: '98,000 ج.س', d: 'عرض تقديمي مرتب بالعربي: شرائح واضحة، أرقام، وخلاصة، جاهز للاجتماع أو العرض.',
+      sample: { t: 'شرائح العرض', s: 'نموذج من الاستوديو: شرائح وأرقام وخلاصة', img: 'sample-deck.svg' } },
+    { id: 'data',    name: 'إدخال وتنظيم بيانات',      from: '10$',  sdg: '49,000 ج.س', d: 'إدخال بياناتك في ملف مرتب: توحيد الأرقام، ترتيب الصفوف، وملخص في الآخر.',
+      sample: { t: 'ملف بيانات منظّم', s: 'نموذج من الاستوديو: صفوف وملخص', img: 'sample-data.svg' } },
+    { id: 'research',name: 'بحث وتجميع معلومات',        from: '10$',  sdg: '49,000 ج.س', d: 'بحث مرتب بمصادره: تجميع المعلومات، ترتيبها، وخلاصة تقرأها في دقيقة.',
+      sample: { t: 'تقرير بحث', s: 'نموذج من الاستوديو: نتائج ومصادر وخلاصة', img: 'sample-research.svg' } }
   ];
 
 
@@ -77,7 +85,11 @@
     edit:    { get: ['مونتاج مرتب وانتقالات نظيفة', 'تايبوغرافي ومزج صوت', 'ملف جاهز للنشر بمقاس المنصة'], need: ['اللقطات الخام', 'المدة والمنصة', 'ستايل أو أمثلة بتحبها'] },
     ui:      { get: ['شاشات مرتبة بألوان وخطوط واضحة', 'بتشوفها قبل التنفيذ', 'ملفات جاهزة للمبرمج'], need: ['فكرة التطبيق ووظائفه', 'الشاشات المطلوبة', 'الاسم والألوان لو موجودة'] },
     social:  { get: ['خمسة تصاميم بهوية واحدة', 'بوست أو ستوري بمقاس المنصة', 'ملفات جاهزة للنشر'], need: ['اسم النشاط والعرض', 'الألوان واللوجو لو موجودين', 'المنصة والمقاس'] },
-    ad:      { get: ['إعلان قصير لمنتجك', 'ترجمة عربية وموسيقى', 'جاهز للنشر على السوشيال'], need: ['صور أو فيديو المنتج', 'اسم المنتج والميزة الأساسية', 'المنصة والمدة'] }
+    ad:      { get: ['إعلان قصير لمنتجك', 'ترجمة عربية وموسيقى', 'جاهز للنشر على السوشيال'], need: ['صور أو فيديو المنتج', 'اسم المنتج والميزة الأساسية', 'المنصة والمدة'] },
+    store:   { get: ['صفحة منتجات وسلة وإتمام طلب', 'تشتغل على الموبايل', 'بتشوفها قبل التسليم'], need: ['المنتجات والأسعار', 'طريقة الدفع والتوصيل', 'الاسم والألوان لو موجودة'] },
+    deck:    { get: ['شرائح مرتبة بالعربي', 'أرقام ورسوم واضحة', 'ملف جاهز للعرض'], need: ['الموضوع والهدف من العرض', 'الأرقام أو البيانات اللي تعرضها', 'عدد الشرائح التقريبي'] },
+    data:    { get: ['ملف مرتب بدون تكرار', 'توحيد الأرقام والتواريخ', 'ملخص وإجماليات في الآخر'], need: ['البيانات أو الصور اللي عندك', 'الأعمدة المطلوبة', 'أي ترتيب أو تصفية تحبها'] },
+    research:{ get: ['معلومات مجمعة ومرتبة', 'مصادر مذكورة مع كل معلومة', 'خلاصة قصيرة تقرأها بسرعة'], need: ['الموضوع أو السؤال', 'اللغة والعمق المطلوب', 'الشكل النهائي (ملف أو نص)'] }
   };
   var SVC_GROUPS = { reel: ['فيديو'], design: ['تصميم وإعلان'], site: ['بوتات', 'صفحات تنزيل'], app: ['بوتات', 'صفحات تنزيل'], logo: ['تصميم وإعلان'], ident: ['تصميم وإعلان'], trans: ['ترجمة وسيرتايتل'], subs: ['ترجمة وسيرتايتل'], write: ['تصميم وإعلان'], thumb: ['تصميم وإعلان'], landing: ['صفحات تنزيل'], bot: ['بوتات'] };
   var BRIEF = 'نوع الشغل: \nالمقاس أو المنصة: \nالموعد اللي محتاجه: \nالميزانية التقريبية: \nأمثلة أو ستايل بتحبه: ';
@@ -108,7 +120,11 @@
     edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M3 10h18M3 14h18M8 6v12M16 6v12"/></svg>',
     ui: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M9.5 6.5h5M9.5 10h5M9.5 13.5h5M9.5 17h3"/></svg>',
     social: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="13" height="13" rx="2.5"/><path d="M8 21h10a3 3 0 0 0 3-3V8"/><path d="M6.5 12l2.5-3 2 2.5 1.5-1.5"/></svg>',
-    ad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4a2 2 0 0 0 2 2h2l6 4V4L8 8H6a2 2 0 0 0-2 2z"/><path d="M18 9.5a4 4 0 0 1 0 5"/></svg>'
+    ad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4a2 2 0 0 0 2 2h2l6 4V4L8 8H6a2 2 0 0 0-2 2z"/><path d="M18 9.5a4 4 0 0 1 0 5"/></svg>',
+    store: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3h2.2l2.6 12h12l2.2-8.5H6"/></svg>',
+    deck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2.5"/><path d="M12 16v4M8 20h8"/><path d="M7 12l3-3 2.5 2.5L16 8"/></svg>',
+    data: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M3 15h18M9 9.5V20"/></svg>',
+    research:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 11h5M11 8.5v5"/></svg>'
   };
 
   var SAMPLES = [
