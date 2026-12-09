@@ -38,16 +38,17 @@
 <div id="toast" class="toast" hidden></div>
 <script>
 (function(){
-  try {
-    var cold = !location.hash || location.hash === '#' || location.hash === '#/';
-    if (cold) {
-      localStorage.removeItem('as_orders_v1');
-      location.replace(location.pathname + '?h=1#/home');
-    }
-  } catch (e) {}
+  var BAD = '44L5WY';
+  var auto = true;
+  setTimeout(function(){ auto = false; }, 4000);
+  window.addEventListener('click', function(){ auto = false; }, true);
+  window.addEventListener('touchstart', function(){ auto = false; }, true);
+  function guard(){
+    if (auto && location.hash === '#/t/' + BAD) location.hash = '#/home';
+  }
+  window.addEventListener('hashchange', guard);
 })();
 </script>
-<script src="resume-fix.js"></script>
 <script src="app.js?v=39"></script>
 <script src="clip.js" defer></script>
 <script src="samples.js" defer></script>
