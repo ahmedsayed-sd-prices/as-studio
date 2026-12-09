@@ -623,7 +623,7 @@
     }
     if (st === 'delivered') {
       var end = (o.deliveredAt || Date.now()) + 3600000;
-      var reBtn = '<a class="btn ghost" href="#/chat?re=' + esc(o.id) + '" style="margin-top:8px">اطلب تاني</a>';
+      var reBtn = '<a class="btn ghost" href="#/t/' + esc(o.id) + '" style="margin-top:8px">اطلب تاني</a>';
       return '<div class="actcard review"><b>الشغل جاهز، شوفه على راحتك</b>' +
         '<p>عندك ساعة كاملة من وقت التسليم. اكتب ملاحظاتك كلها في رسالة واحدة، وأحنا بنعدلها ونرجع نسلمك.</p>' +
         '<div class="countdown on" id="revTimer" data-end="' + end + '"></div>' +
@@ -635,7 +635,7 @@
     if (st === 'done' || st === 'closed') {
       return '<div class="actcard done"><b>تم تسليم طلبك، شكراً ليك</b>' +
         '<p>المحادثة دي بتفضل مفتوحة. لو محتاج شغل تاني، ابدأ من هنا وبنكمل في نفس المحادثة.</p>' +
-        '<a class="btn" href="#/chat?re=' + esc(o.id) + '">اطلب تاني</a></div>';
+        '<a class="btn" href="#/t/' + esc(o.id) + '">اطلب تاني</a></div>';
     }
     return '';
   }
@@ -670,60 +670,67 @@
     if (!open) return '';
     return '<a class="btn ghost" href="#/t/' + esc(open.id) + '" style="margin:6px 0 10px">كمّل محادثتك الأخيرة</a>';
   }
-  function intakeView(pre, text, prev) {
-    var sel = pre ? pre.id : '';
-    var pv = prev || {};
-    var svcVal = pre ? pre.name : (pv.service || '');
+  function chatStartView(pre, text) {
+    var prefill = pre ? 'عايز خدمة: ' + pre.name + ' — ' + pre.from + ' / ' + pre.sdg : (text || '');
     return '<div class="fade" id="chatRoot">' +
-      '<div class="ordline"><b>طلب جديد</b><span class="status new">خطوة واحدة</span></div>' +
-      '<p class="sub">اكتب بياناتك مرة واحدة، وبنرد عليك في نفس المحادثة. لو عندك محادثة قديمة، بترجع لها من «محادثاتي».</p>' +
-      '<div class="intake">' +
-        '<label>اسمك</label><input id="iName" type="text" autocomplete="name" placeholder="الاسم" value="' + esc(pv.name || '') + '">' +
-        '<label>رقم الواتساب</label><input id="iPhone" type="tel" inputmode="tel" dir="ltr" placeholder="09xxxxxxxx" value="' + esc(pv.phone || '') + '">' +
-        '<label>الخدمة</label><select id="iSvc">' +
-          '<option value="">اختار الخدمة</option>' +
-          SERVICES.map(function (x) { return '<option value="' + esc(x.name) + '"' + ((x.id === sel) || (x.name === svcVal) ? ' selected' : '') + '>' + esc(x.name) + ' — ' + esc(x.from) + '</option>'; }).join('') +
-        '</select>' +
-        '<label>عايز إيه بالتفصيل؟</label><textarea id="iDetails" rows="4" placeholder="اكتب الشغل المطلوب: المقاس، المدة، النبرة، أي حاجة محتاجها">' + esc(text || pv.details || '') + '</textarea>' +
-        '<label>الميزانية أو الميعاد (اختياري)</label><input id="iBudget" type="text" placeholder="مثال: خلال ٣ أيام" value="' + esc(pv.budget || '') + '">' +
-        '<button class="btn" id="iSend" type="button">ابعت الطلب</button>' +
-        '<p class="note">لو النت قطع، ما تشيل هم: بنحفظ الطلب وبيتبعت لوحده أول ما يرجع.</p>' +
+      '<div class="ordline"><b>محادثة الاستوديو</b><span class="status new">ابدأ هنا</span></div>' +
+      '<div class="thread" id="msgs">' +
+        '<div class="bub studio">أهلاً وسهلاً بيك في استوديو A.S. الرقمي.<br>اكتب لنا اللي محتاجه: نوع الشغل، واسمك، ورقم الواتساب، والتفاصيل (المقاس أو المدة، والميعاد أو الميزانية لو في).<br>بنرد عليك هنا في نفس المحادثة.' +
+        '<time>الآن</time></div>' +
       '</div>' +
+      chipsHtml() +
+      resumeHtml() +
+      '<form class="composer" id="cf"><textarea id="cm" rows="2" placeholder="اكتب رسالتك هنا…">' + esc(prefill || getDraft('new')) + '</textarea>' +
+        '<button class="btn" type="submit" id="sendBtn">إرسال</button></form>' +
+      '<p class="note">لو النت قطع، ما تشيل هم: رسالتك بتتحفظ وبتتبعت لوحدها أول ما يرجع.</p>' +
       pricesHtml() +
       '</div>';
   }
-  function bindIntake() {
-    var btn = document.getElementById('iSend');
-    if (!btn) return;
-    btn.addEventListener('click', function () {
-      var nm = (document.getElementById('iName').value || '').trim();
-      var ph = (document.getElementById('iPhone').value || '').trim();
-      var sv = (document.getElementById('iSvc').value || '').trim();
-      var dt = (document.getElementById('iDetails').value || '').trim();
-      var bg = (document.getElementById('iBudget').value || '').trim();
-      if (nm.length < 2) { toast('اكتب اسمك', true); return; }
-      if (ph.replace(/[^0-9]/g, '').length < 7) { toast('اكتب رقم واتساب صحيح', true); return; }
-      if (!sv) { toast('اختار الخدمة', true); return; }
-      if (dt.length < 5) { toast('اكتب تفاصيل الشغل', true); return; }
-      btn.disabled = true; btn.textContent = 'بنبعت…';
-      api('/order', { name: nm, phone: ph, service: sv, details: dt, budget: bg, clientKey: clientKey() }).then(function (j) {
-        var o = j.order || {};
-        saveOrder({ id: j.id, token: j.token, service: sv, name: nm, phone: ph, status: o.status || 'new', createdAt: o.createdAt || Date.now(), last: sv, lastAt: Date.now() });
-        lsSet(LT + j.id, o);
-        lsSet(SK + j.id, studioLast(o) || 0);
+  function bindChatStart() {
+    var form = document.getElementById('cf');
+    if (!form) return;
+    Array.prototype.forEach.call(document.querySelectorAll('.chip[data-svc]'), function (c) {
+      c.addEventListener('click', function () {
+        var x = SERVICES.filter(function (y) { return y.id === c.getAttribute('data-svc'); })[0];
+        var ta0 = document.getElementById('cm');
+        if (!x || !ta0) return;
+        ta0.value = 'عايز خدمة: ' + x.name + ' — ' + x.from + ' / ' + x.sdg + '. ';
+        saveDraft('new', ta0.value);
+        try { ta0.focus(); } catch (e) {}
+      });
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var ta = document.getElementById('cm');
+      var text = (ta.value || '').trim();
+      if (text.length < 2) { toast('اكتب رسالتك الأول، وأحنا معاك', true); ta.focus(); return; }
+      var btn = document.getElementById('sendBtn');
+      btn.disabled = true; btn.textContent = 'جارٍ الإرسال…';
+      saveDraft('new', text);
+      sendWithRetry(function () { return api('/chat', { text: text, clientKey: clientKey() }); }, 3).then(function (j) {
+        saveOrder({ id: j.id, token: j.token, service: '', name: '', phone: '', status: 'new', createdAt: Date.now(), last: text.slice(0, 90), lastAt: Date.now() });
+        lsSet(LT + j.id, j.order);
+        lsSet(SK + j.id, studioLast(j.order) || 0);
+        saveDraft('new', '');
         go('#/t/' + j.id, true);
       }).catch(function (err) {
-        btn.disabled = false; btn.textContent = 'ابعت الطلب';
+        btn.disabled = false; btn.textContent = 'إرسال';
+        saveDraft('new', text);
+        if (err && err.message === 'phone') {
+          var box = document.getElementById('msgs');
+          if (box) box.innerHTML += '<div class="bub studio">عشان نفتح لك محادثة، اكتب رقم الواتساب مع رسالتك في نفس المرة.<br>مثال: عايز تصميم بوست، اسمي …، رقمي 09xxxxxxxx<time>الآن</time></div>';
+          toast('اكتب رقم الواتساب مع رسالتك', true);
+          return;
+        }
         if (fixable(err)) { failToast(err); return; }
         var q = lsGet(LQ, []);
-        q.push({ order: { name: nm, phone: ph, service: sv, details: dt, budget: bg } });
+        q.push({ text: text });
         lsSet(LQ, q);
         failToast(err);
         netBar();
       });
     });
-  }
-  function threadView(id) {
+  }  function threadView(id) {
     var o = findOrder(id);
     if (o && (o.status === 'quoted' || o.status === 'payclaim') && !RECV) {
       loadRecv(function () {
@@ -1087,11 +1094,10 @@
     else if (route === '#/work') view.innerHTML = workView();
     else if (route === '#/chat' || route === '#/order') {
       var pre = qs.s ? SERVICES.filter(function (x) { return x.id === qs.s; })[0] : null;
-      var prevOrder = qs.re ? (findOrder(qs.re) || null) : null;
       var list0 = orders();
-      if (!pre && !qs.t && !prevOrder && list0.length) { go('#/t/' + list0[0].id, true); return; }
-      view.innerHTML = intakeView(pre, qs.t, prevOrder);
-      bindIntake();
+      if (!pre && !qs.t && list0.length) { go('#/t/' + list0[0].id, true); return; }
+      view.innerHTML = chatStartView(pre, qs.t);
+      bindChatStart();
     }
     else if (route.indexOf('#/t/') === 0) {
       var id = route.slice(4);
@@ -1103,7 +1109,14 @@
       ordersSig = orders().map(function (x) { return x.id + '|' + x.status + '|' + (x.lastAt || 0) + '|' + (x.last || ''); }).join('~');
       refreshCaches();
     }
-    else view.innerHTML = home();
+    else {
+      var listH = orders();
+      if (!route || route === '#/' || route === '#/home') {
+        if (listH.length) { go('#/t/' + listH[0].id, true); return; }
+        go('#/chat', true); return;
+      }
+      view.innerHTML = home();
+    }
 
     var tab = (route === '#/services' || route.indexOf('#/s/') === 0) ? 'services' : route === '#/work' ? 'work' :
       (route === '#/orders' || route.indexOf('#/t/') === 0 || route === '#/chat') ? 'orders' : 'home';
