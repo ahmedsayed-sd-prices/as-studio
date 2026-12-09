@@ -47,9 +47,9 @@
     { id: 'calc',    name: 'حاسبة تفاعلية',           from: '25$',  sdg: '123,000 ج.س', d: 'حاسبة بتحسب النتيجة على طول حسب الأرقام اللي تدخلها، مع شرح بسيط لكل خطوة.',
       sample: { t: 'شاشة الحاسبة', s: 'نموذج توضيحي للمدخلات والنتيجة', img: 'sample-calc.svg', live: 'https://ahmedsayed-sd-prices.github.io/solar/' } },
     { id: 'motion',  name: 'موشن جرافيك',             from: '20$',  sdg: '98,000 ج.س', d: 'موشن قصير بعربي واضح، مناسب للإعلان أو التعريف بالخدمة.',
-      sample: { t: 'ستوري بورد موشن', s: 'نموذج توضيحي للقطات والتوقيت', img: 'sample-motion.svg' } },
+      sample: { t: 'موشن جرافيك', s: 'نموذج من الاستوديو: فيديو حقيقي من شغلنا، شغّله هنا', img: 'sample-motion.svg', video: 'clip-v2.mp4' } },
     { id: 'walk',    name: 'عرض شاشات تطبيق (فيديو)', from: '20$',  sdg: '98,000 ج.س', d: 'فيديو قصير بيوري شاشات تطبيقك واحدة واحدة، جاهز للمتجر أو السوشيال.',
-      sample: { t: 'عرض شاشات تطبيق', s: 'نموذج توضيحي لثلاث شاشات في فيديو', img: 'sample-walk.svg' } },
+      sample: { t: 'عرض شاشات تطبيق', s: 'نموذج من الاستوديو: فيديو حقيقي من شغلنا، شغّله هنا', img: 'sample-walk.svg', video: 'clip-v2.mp4' } },
     { id: 'logo',    name: 'لوجو وهوية',              from: '12$',  sdg: '59,000 ج.س',  d: 'لوجو بألوان وخطوط تناسب شغلك، وملفات جاهزة للاستخدام.',
       sample: { t: 'شعار ونسخ', s: 'نموذج من الاستوديو: الشعار ونسخه والألوان', img: 'sample-logo.svg' } },
     { id: 'ident',   name: 'هوية بصرية كاملة',         from: '35$',  sdg: '172,000 ج.س', d: 'لوجو وألوان وخطوط، مع تطبيق الهوية على البطاقة والسوشيال.',
@@ -552,6 +552,12 @@
         '<div class="body"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></div>' +
         '<audio class="snd" controls preload="metadata" src="' + esc(it.audio) + '"></audio>' +
         (it.tr ? '<div class="tr"><div class="tr-h">النص اللي طلع من التسجيل</div><p>' + esc(it.tr) + '</p></div>' : '') +
+        '<a class="samp-cta" href="#/chat?t=' + encodeURIComponent('عايز شغل زي: ' + it.t) + '">عايز زي ده</a></div>';
+    }
+    if (it.video) {
+      return '<div class="samp samp-shot samp-sound">' +
+        '<div class="body"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></div>' +
+        '<video class="snd" controls playsinline preload="metadata" poster="' + esc(it.img || '') + '" src="' + esc(it.video) + '"></video>' +
         '<a class="samp-cta" href="#/chat?t=' + encodeURIComponent('عايز شغل زي: ' + it.t) + '">عايز زي ده</a></div>';
     }
     if (it.img) {
