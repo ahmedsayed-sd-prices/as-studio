@@ -3,7 +3,6 @@
   'use strict';
 
   var API = 'https://studio-orders.n0otnam0e.workers.dev';
-  var WA = '249993400058';
   var LS = 'as_orders_v1', LQ = 'as_queue_v1', LT = 'as_thread_';
   var POLL = 25000;
 
@@ -103,9 +102,6 @@
     return null;
   }
 
-  function waLink(text) {
-    return 'https://wa.me/' + WA + (text ? '?text=' + encodeURIComponent(text) : '');
-  }
   function statusLabel(s) {
     if (s === 'answered') return 'تم الرد';
     if (s === 'closed') return 'مغلق';
@@ -136,9 +132,9 @@
       '<section class="hero">' +
         '<span class="kicker">استوديو A.S. الرقمي</span>' +
         '<h1>شغلك الرقمي جاهز: فيديو، تصميم، موقع، أو بوت</h1>' +
-        '<p>اطلب من داخل التطبيق، وتابع طلبك هنا. الرد عليك بيوصلك في نفس الصفحة، ولو احتجت أي حاجة تكتب لينا مباشرة.</p>' +
+        '<p>كلّمنا هنا جوه التطبيق. اكتب اللي محتاجه، والرد بيوصلك في نفس المحادثة — بدون فورمات ولا إيميلات.</p>' +
         '<div class="stack">' +
-          '<a class="btn" href="#/order">اطلب شغلك دلوقتي</a>' +
+          '<a class="btn" href="#/chat">ابدأ محادثة</a>' +
           '<div class="btn-row">' +
             '<a class="btn ghost" href="#/work">شوف نماذج شغلنا</a>' +
             '<a class="btn ghost" href="#/services">الخدمات والأسعار</a>' +
@@ -154,10 +150,10 @@
   }
 
   function serviceCard(s) {
-    return '<a class="card" href="#/order?s=' + s.id + '">' +
+    return '<a class="card" href="#/chat?s=' + s.id + '">' +
       '<div class="svc"><div class="ico">' + (ICONS[s.id] || '') + '</div>' +
       '<div class="body"><div class="row"><h3>' + esc(s.name) + '</h3><span class="price">' + esc(s.from) + '</span></div>' +
-      '<p>' + esc(s.d) + '</p><span class="go">اطلب الخدمة ←</span></div></div></a>';
+      '<p>' + esc(s.d) + '</p><span class="go">كلّمنا عنها ←</span></div></div></a>';
   }
 
   function servicesView() {
@@ -178,62 +174,49 @@
       });
     });
     out += '<p class="note">النماذج دي من شغلنا الخاص. شغل الزباين ما بنعرضه بدون إذن.</p>' +
-      '<a class="btn" href="#/order" style="margin-top:12px">عايز شغل زي ده؟ اطلب</a></div>';
+      '<a class="btn" href="#/chat" style="margin-top:12px">عايز شغل زي ده؟ كلّمنا</a></div>';
     return out;
   }
 
-  function orderForm(preselect) {
-    var opts = SERVICES.map(function (s) {
-      return '<option value="' + esc(s.name) + '"' + (preselect === s.id ? ' selected' : '') + '>' + esc(s.name) + ' — ' + esc(s.from) + '</option>';
-    }).join('');
-    return '<div class="fade"><h2 class="h1">اطلب شغلك</h2>' +
-      '<p class="sub">املأ الخانات دي وبس. بعد الإرسال بيظهر ليك طلب برقم، والرد بيجيك هنا في نفس الصفحة.</p>' +
-      '<form id="of" novalidate>' +
-        '<label for="f-name">الاسم <span class="opt">(اللي نناديك بيه)</span></label>' +
-        '<input id="f-name" name="name" autocomplete="name" placeholder="مثال: محمد" required>' +
-        '<label for="f-phone">رقم الواتساب أو التلفون</label>' +
-        '<input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="0912345678" required>' +
-        '<label for="f-service">الخدمة</label>' +
-        '<select id="f-service" name="service" required><option value="">اختار الخدمة</option>' + opts +
-          '<option value="خدمة تانية">خدمة تانية (اكتبها تحت)</option></select>' +
-        '<label for="f-details">عايز شنو بالضبط؟</label>' +
-        '<textarea id="f-details" name="details" placeholder="اكتب باختصار: نوع الشغل، الطول، الأسلوب اللي بتحبه، وأي تفاصيل مهمة." required></textarea>' +
-        '<label for="f-link">رابط <span class="opt">(اختياري)</span></label>' +
-        '<input id="f-link" name="link" type="url" inputmode="url" placeholder="لينك درايف أو يوتيوب أو صفحة عندك">' +
-        '<label for="f-budget">الميزانية <span class="opt">(اختياري)</span></label>' +
-        '<select id="f-budget" name="budget"><option value="">ما حددت — اقترحوا عليّ</option>' +
-          '<option>أقل من 15$</option><option>15–50$</option><option>50–100$</option><option>100–300$</option><option>أكثر من 300$</option></select>' +
-        '<p class="hint">لو عندك ملف على الموبايل (فيديو، صور، مستند)، ابعته على الواتس بعد إرسال الطلب واذكر رقم الطلب.</p>' +
-        '<button class="btn" type="submit" id="sendBtn" style="margin-top:14px">إرسال الطلب</button>' +
-        '<p class="fine">بإرسالك الطلب، بنستخدم رقمك عشان نرد عليك على الواتس أو هنا. ما بنشاركه مع حد.</p>' +
-      '</form></div>';
+  function chatView(pre) {
+    var prefill = pre ? 'عايز خدمة: ' + pre.name + ' (' + pre.from + ')' : '';
+    return '<div class="fade" id="chatRoot">' +
+      '<div class="ordline"><b>محادثة الاستوديو</b><span class="status new" id="stPill">محادثة</span></div>' +
+      '<p class="sub">اكتب اللي محتاجه هنا. بنرد عليك في نفس الصفحة، والمحادثة بتفضل محفوظة على جهازك.</p>' +
+      '<div class="thread" id="msgs">' +
+        '<div class="bub studio">أهلاً بك في استوديو A.S. الرقمي.<br>قول لنا: عايز شنو بالضبط، واسمك ورقم الواتساب عشان نوصلك بسرعة.' +
+        '<time>الآن</time></div>' +
+      '</div>' +
+      '<form class="composer" id="cf"><textarea id="cm" rows="2" placeholder="اكتب رسالتك…">' + esc(prefill) + '</textarea>' +
+        '<button class="btn" type="submit" id="sendBtn">إرسال</button></form>' +
+      '<p class="note">لو الشبكة ضعيفة، الرسالة بتتبعت أول ما النت يرجع.</p>' +
+      '</div>';
   }
 
   function threadView(id) {
     var o = findOrder(id);
     if (!o) return '<div class="fade"><div class="empty">الطلب ده مش محفوظ على الجهاز ده.<br>افتحه من «طلباتي» أو ابدأ طلب جديد.</div><a class="btn" href="#/order">اطلب جديد</a></div>';
     return '<div class="fade" id="threadRoot" data-id="' + esc(id) + '">' +
-      '<div class="ordline"><b>طلبك</b><span class="id">#' + esc(id) + '</span><span class="status ' + esc(o.status || 'new') + '" id="stPill">' + statusLabel(o.status) + '</span></div>' +
+      '<div class="ordline"><b>محادثتك</b><span class="id">#' + esc(id) + '</span><span class="status ' + esc(o.status || 'new') + '" id="stPill">' + statusLabel(o.status) + '</span></div>' +
       '<p class="sub" id="stLine">' + esc(o.service || '') + '</p>' +
       '<div class="thread" id="msgs"><div class="empty">جارٍ تحميل المحادثة…</div></div>' +
       '<form class="composer" id="cf"><textarea id="cm" placeholder="اكتب رسالة للاستوديو…" rows="1"></textarea>' +
         '<button class="btn" type="submit">إرسال</button></form>' +
-      '<div style="margin-top:14px"><a class="btn wa" href="' + waLink('مرحبا، عندي طلب رقم #' + id) + '" target="_blank" rel="noopener">كلّمنا على واتساب</a></div>' +
-      '<p class="note">الردود بتظهر هنا أول ما تنزل. لو الشبكة ضعيفة، سيب الصفحة مفتوحة وهي بتحدّث لوحدها.</p>' +
+      '<p class="note">الردود بتظهر هنا أول ما تنزل. المحادثة محفوظة على جهازك، ولو الشبكة ضعيفة سيب الصفحة مفتوحة وهي بتحدّث لوحدها.</p>' +
       '</div>';
   }
 
   function ordersView() {
     var list = orders();
-    if (!list.length) return '<div class="fade"><div class="empty">ما في طلبات على الجهاز ده لسه.</div><a class="btn" href="#/order">اطلب أول شغل</a></div>';
-    var out = '<div class="fade"><h2 class="h1">طلباتي</h2><p class="sub">كل طلب فتحته من الجهاز ده، وتقدر تتابع الرد جواه.</p>';
+    if (!list.length) return '<div class="fade"><div class="empty">ما في محادثات على الجهاز ده لسه.</div><a class="btn" href="#/chat">ابدأ محادثة</a></div>';
+    var out = '<div class="fade"><h2 class="h1">محادثاتي</h2><p class="sub">كل محادثة فتحتها من الجهاز ده، والرد بيجي جواها.</p>';
     list.forEach(function (o) {
       out += '<a class="card" href="#/t/' + esc(o.id) + '"><div class="row">' +
-        '<div><h3>#' + esc(o.id) + ' · ' + esc(o.service || 'طلب') + '</h3>' +
-        '<p>' + esc(o.last || 'افتح الطلب تشوف الرد') + '</p></div>' +
+        '<div><h3>' + esc(o.service || 'محادثة') + ' <span class="id">#' + esc(o.id) + '</span></h3>' +
+        '<p>' + esc(o.last || 'افتح المحادثة تشوف الرد') + '</p></div>' +
         '<span class="status ' + esc(o.status || 'new') + '">' + statusLabel(o.status) + '</span></div></a>';
     });
-    out += '<a class="btn ghost" href="#/order" style="margin-top:4px">طلب جديد</a></div>';
+    out += '<a class="btn ghost" href="#/chat" style="margin-top:4px">محادثة جديدة</a></div>';
     return out;
   }
 
@@ -248,7 +231,7 @@
     var msgs = o.messages || [];
     var html = '';
     if (o.details) {
-      html += '<div class="bub client"><b style="font-size:12px;color:#cfe0ff">طلبك</b><br>' + esc(o.details) +
+      html += '<div class="bub client"><b style="font-size:12px;color:#cfe0ff">رسالتك</b><br>' + esc(o.details) +
         (o.budget ? '<br><span style="font-size:12px;color:#cfe0ff">الميزانية: ' + esc(o.budget) + '</span>' : '') +
         '<time>' + esc(fmtTime(o.createdAt)) + '</time></div>';
     }
@@ -258,7 +241,7 @@
     });
     var studioSaid = msgs.some(function (m) { return m.from === 'studio'; });
     if (!studioSaid) {
-      html += '<div class="bub studio">وصلنا طلبك.<br>بنقرأ التفاصيل وبنجيك هنا بأول رد. لو مستعجل، اضغط زرار الواتساب تحت.' +
+      html += '<div class="bub studio">وصلتنا رسالتك.<br>بنقرأها وبنجيك هنا بأول رد.' +
         '<time>' + esc(fmtTime(o.createdAt)) + '</time></div>';
     }
     box.innerHTML = html;
@@ -304,50 +287,28 @@
         .then(function (j) { paintThread(j.order); })
         .catch(function (err) {
           ta.value = text;
-          toast(err.message === 'closed' ? 'الطلب ده مغلق — كلّمنا على واتساب' : 'ما قدرنا نرسل — جرّب تاني', true);
+          toast(err.message === 'closed' ? 'المحادثة دي مقفولة — ابدأ محادثة جديدة من «محادثاتي»' : 'ما قدرنا نرسل — جرّب تاني', true);
         });
     });
   }
 
-  /* ---------- order submit ---------- */
-  function submitOrder(form) {
+  /* ---------- chat start ---------- */
+  function startChat(form) {
+    var ta = document.getElementById('cm');
+    var text = (ta.value || '').trim();
+    if (text.length < 2) { toast('اكتب رسالتك الأول', true); ta.focus(); return; }
     var btn = document.getElementById('sendBtn');
-    var data = {
-      name: form.name.value.trim(),
-      phone: form.phone.value.trim(),
-      service: form.service.value,
-      details: form.details.value.trim(),
-      link: form.link.value.trim(),
-      budget: form.budget.value
-    };
-    var bad = null;
-    ['name', 'phone', 'service', 'details'].forEach(function (k) {
-      var el = form[k];
-      var ok = data[k] && data[k].length >= (k === 'details' ? 5 : 2);
-      if (k === 'phone') ok = (data.phone.replace(/[^0-9]/g, '').length >= 7);
-      el.classList.toggle('err', !ok);
-      if (!ok && !bad) bad = k;
-    });
-    if (bad) {
-      toast('كمّل الخانات المعلّمة بالأحمر', true);
-      form[bad].focus();
-      return;
-    }
-    btn.disabled = true;
-    btn.textContent = 'جارٍ الإرسال…';
-
-    api('/order', data).then(function (j) {
-      saveOrder({ id: j.id, token: j.token, service: data.service, name: data.name, phone: data.phone, status: 'new', createdAt: Date.now(), last: '' });
-      lsSet(LT + j.id, { id: j.id, status: 'new', service: data.service, createdAt: Date.now(), messages: [] });
+    btn.disabled = true; btn.textContent = 'جارٍ الإرسال…';
+    api('/chat', { text: text }).then(function (j) {
+      saveOrder({ id: j.id, token: j.token, service: j.order && j.order.service || '', name: '', phone: '', status: 'new', createdAt: Date.now(), last: text.slice(0, 90) });
+      lsSet(LT + j.id, j.order);
       location.hash = '#/t/' + j.id;
-      toast('وصلنا طلبك — رقم #' + j.id);
     }).catch(function () {
       var q = lsGet(LQ, []);
-      q.push(data);
+      q.push({ text: text });
       lsSet(LQ, q);
-      btn.disabled = false;
-      btn.textContent = 'إرسال الطلب';
-      toast('الشبكة ضعيفة — طلبك اتحفظ على الجهاز وبيتبعت أول ما يرجع النت', true);
+      btn.disabled = false; btn.textContent = 'إرسال';
+      toast('الشبكة ضعيفة — رسالتك اتحفظت على الجهاز وبتتبعت أول ما يرجع النت', true);
     });
   }
 
@@ -359,15 +320,23 @@
     (function next() {
       if (i >= q.length) {
         lsSet(LQ, rest);
-        if (rest.length === 0) toast('اتبعث الطلب اللي كان محفوظ ✅');
+        if (rest.length === 0) toast('اتبعثت رسالتك اللي كانت محفوظة');
         return;
       }
       var d = q[i++];
-      api('/order', d).then(function (j) {
-        saveOrder({ id: j.id, token: j.token, service: d.service, name: d.name, phone: d.phone, status: 'new', createdAt: Date.now(), last: '' });
+      api('/chat', { text: d.text || d.details || '' }).then(function (j) {
+        saveOrder({ id: j.id, token: j.token, service: '', name: '', phone: '', status: 'new', createdAt: Date.now(), last: (d.text || '').slice(0, 90) });
         next();
       }).catch(function () { rest = q.slice(i - 1); lsSet(LQ, rest); });
     })();
+  }
+
+  function bindChat() {
+    stopPoll();
+    var form = document.getElementById('cf');
+    if (form) form.addEventListener('submit', function (e) { e.preventDefault(); startChat(form); });
+    var ta = document.getElementById('cm');
+    if (ta) { try { ta.focus(); } catch (e) {} }
   }
 
   /* ---------- router ---------- */
@@ -383,7 +352,13 @@
 
     if (route === '#/services') view.innerHTML = servicesView();
     else if (route === '#/work') view.innerHTML = workView();
-    else if (route === '#/order') { view.innerHTML = orderForm(qs.s); }
+    else if (route === '#/chat' || route === '#/order') {
+      var pre = qs.s ? SERVICES.filter(function (x) { return x.id === qs.s; })[0] : null;
+      var list0 = orders();
+      if (!pre && list0.length) { location.hash = '#/t/' + list0[0].id; return; }
+      view.innerHTML = chatView(pre);
+      bindChat();
+    }
     else if (route.indexOf('#/t/') === 0) {
       var id = route.slice(4);
       view.innerHTML = threadView(id);
@@ -393,20 +368,15 @@
     else view.innerHTML = home();
 
     var tab = route === '#/services' ? 'services' : route === '#/work' ? 'work' :
-      (route === '#/orders' || route.indexOf('#/t/') === 0) ? 'orders' : 'home';
+      (route === '#/orders' || route.indexOf('#/t/') === 0 || route === '#/chat') ? 'orders' : 'home';
     Array.prototype.forEach.call(document.querySelectorAll('.tabs a'), function (a) {
       a.classList.toggle('on', a.getAttribute('data-tab') === tab);
     });
     window.scrollTo(0, 0);
 
     var f = document.getElementById('of');
-    if (f) f.addEventListener('submit', function (e) { e.preventDefault(); submitOrder(f); });
+    if (f) f.addEventListener('submit', function (e) { e.preventDefault(); startChat(f); });
   }
-
-  document.querySelectorAll('[data-wa]').forEach(function (a) {
-    a.href = waLink('مرحبا، جاي من تطبيق الاستوديو');
-    a.target = '_blank'; a.rel = 'noopener';
-  });
 
   window.addEventListener('hashchange', render);
   window.addEventListener('online', function () { flushQueue(); if (currentRoute.indexOf('#/t/') === 0) loadThread(currentRoute.slice(4), true); });
