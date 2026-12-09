@@ -38,6 +38,7 @@
 <div id="toast" class="toast" hidden></div>
 <script>
 (function(){
+  var FLAG = 'as_home_guard';
   var auto = true;
   setTimeout(function(){ auto = false; }, 3000);
   window.addEventListener('click', function(){ auto = false; }, true);
@@ -49,7 +50,14 @@
     }
   } catch (e) {}
   function guard(){
-    if (auto && location.hash.indexOf('#/t/') === 0) location.hash = '#/home';
+    if (!auto) return;
+    if (location.hash.indexOf('#/t/') !== 0) return;
+    var seen = false;
+    try { seen = sessionStorage.getItem(FLAG) === '1'; } catch (e) {}
+    if (seen) { location.hash = '#/home'; return; }
+    try { sessionStorage.setItem(FLAG, '1'); } catch (e) {}
+    location.hash = '#/home';
+    setTimeout(function(){ location.reload(); }, 60);
   }
   window.addEventListener('hashchange', guard);
   window.addEventListener('load', guard);
