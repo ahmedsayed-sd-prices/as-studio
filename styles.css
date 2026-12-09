@@ -258,3 +258,20 @@ body{
 .status{font-size:11.5px;font-weight:700;letter-spacing:.2px}
 .group-title{font-size:12px;font-weight:700;letter-spacing:.3px;color:var(--muted);margin:18px 2px 8px}
 .note{line-height:1.7}
+
+/* ===== مراحل الطلب: عرض، دفع، تنفيذ، مراجعة، تسليم ===== */
+.status.quoted{background:#8a5b00;color:#ffe9b0}
+.status.paid{background:#1d5b8a;color:#cfe9ff}
+.status.delivered{background:#5b3d8a;color:#f0d9ff}
+.status.revision{background:#7a4a12;color:#ffe3bd}
+.status.done{background:#1d6b3a;color:#c9f5d9}
+.actcard{margin:12px 0;padding:14px;border-radius:16px;background:#122b4d;border:1px solid rgba(255,255,255,.08)}
+.actcard b{display:block;font-size:15px;margin-bottom:6px}
+.actcard p{margin:0 0 8px;font-size:13px;color:#cfdcf3;line-height:1.65}
+.actcard p.fine{color:var(--muted);font-size:12px;margin-bottom:0}
+.actcard.pay{border-color:rgba(233,185,60,.45);background:linear-gradient(180deg,rgba(233,185,60,.14),rgba(18,43,77,.92))}
+.actcard .amount{font-size:22px;font-weight:800;color:var(--gold);margin:2px 0 8px}
+.actcard.ok{border-color:rgba(53,168,107,.45)}
+.actcard.review{border-color:rgba(150,120,220,.45)}
+.actcard.done{border-color:rgba(53,168,107,.45);text-align:center}
+.actcard .btn{margin-top:8px}
