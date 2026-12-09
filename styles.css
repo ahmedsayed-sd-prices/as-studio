@@ -160,3 +160,52 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(245,197,66,.5);ou
 .jump{position:fixed;inset-inline-end:14px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:35;
   background:#1d3b6f;border:1px solid #2f568f;color:#eaf1ff;border-radius:999px;padding:10px 14px;
   font-size:13px;font-family:inherit;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer}
+
+/* ===== تحسينات التحويل والثقة ===== */
+.resume{font-size:13px;font-weight:700;color:var(--gold);border:1px solid rgba(245,197,66,.45);
+  border-radius:999px;padding:7px 13px;flex:0 0 auto}
+.cta-space{height:66px}
+.cta-bar{position:fixed;inset-inline:14px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:34;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--gold);color:var(--gold-ink);font-weight:800;font-size:15px;
+  border-radius:14px;padding:13px 18px;box-shadow:0 10px 26px rgba(0,0,0,.45);min-height:50px}
+.cta-bar span{font-size:17px}
+.back{display:inline-block;font-size:13px;color:var(--muted);margin-bottom:8px}
+.svchead{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.svchead .ico{width:44px;height:44px;flex:0 0 44px;border-radius:12px;background:#1b3563;display:grid;place-items:center;color:var(--gold)}
+.svchead .ico svg{width:24px;height:24px}
+.svchead h2{margin:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.panel h3{margin:0 0 8px;font-size:14px;color:var(--gold)}
+.ticks{list-style:none;margin:0;padding:0}
+.ticks li{position:relative;padding-inline-start:20px;font-size:13.5px;color:#dbe6fb;margin-bottom:6px;line-height:1.55}
+.ticks li::before{content:"✓";position:absolute;inset-inline-start:0;color:#5fd08a;font-weight:700}
+.ticks.need li::before{content:"•";color:var(--gold)}
+.steps{list-style:none;margin:0 0 14px;padding:0}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.steps li b{font-size:14.5px}
+.steps li p{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.6}
+.faq{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+.faq summary{padding:12px 14px;padding-inline-end:32px;font-size:14px;font-weight:700;cursor:pointer;list-style:none;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;inset-inline-end:14px;color:var(--gold);font-weight:800}
+.faq[open] summary::after{content:"–"}
+.faq p{margin:0;padding:0 14px 12px;font-size:13px;color:var(--muted);line-height:1.65}
+.search{width:100%;background:#0c1c39;border:1px solid var(--line);border-radius:11px;color:var(--ink);
+  padding:11px 12px;font-size:15px;font-family:inherit;min-height:44px;margin-bottom:10px}
+.samp{padding:0;align-items:stretch}
+.samp-main{display:flex;align-items:center;gap:12px;padding:12px;flex:1;min-width:0}
+.samp-cta{flex:0 0 auto;display:flex;align-items:center;padding:0 12px;font-size:12.5px;font-weight:700;
+  color:var(--gold);border-inline-start:1px solid var(--line)}
+.brief{width:100%;background:transparent;border:1px dashed rgba(245,197,66,.5);color:var(--gold);
+  border-radius:11px;padding:10px;font-size:13.5px;font-family:inherit;margin-bottom:10px;min-height:44px;cursor:pointer}
+.prog{display:flex;gap:6px;margin:10px 0 6px}
+.pstep{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);text-align:center}
+.pstep i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;
+  background:#1b3563;color:#9fb0d0;border:1px solid var(--line)}
+.pstep.done i{background:#1d6b3a;color:#c9f5d9;border-color:#1d6b3a}
+.pstep.now i{background:var(--gold);color:#241a00;border-color:var(--gold);font-weight:800}
+.pstep.now span{color:var(--ink);font-weight:700}
+.pstep.done span{color:#c9f5d9}
+.install{width:100%;background:transparent;border:1px dashed rgba(245,197,66,.5);color:var(--gold);
+  border-radius:12px;padding:11px;font-size:14px;font-family:inherit;margin-bottom:12px;min-height:46px;cursor:pointer}
