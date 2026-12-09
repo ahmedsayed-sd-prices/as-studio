@@ -200,6 +200,11 @@
 
   function statusLabel(s) {
     if (s === 'answered') return 'تم الرد';
+    if (s === 'quoted') return 'محتاج دفع لبدء التنفيذ';
+    if (s === 'paid') return 'بننفذ طلبك';
+    if (s === 'delivered') return 'جاهز للمراجعة';
+    if (s === 'revision') return 'بنعدل ملاحظاتك';
+    if (s === 'done') return 'تم التسليم';
     if (s === 'closed') return 'مكتمل';
     return 'بنقرأ رسالتك';
   }
@@ -349,13 +354,47 @@
       qs.map(function (q) { return '<details class="faq"><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>'; }).join('') +
       '<a class="btn" href="#/chat" style="margin-top:12px">ابدأ محادثة</a>' + ctaBar() + '</div>';
   }
+  function stageIndex(status) {
+    if (status === 'quoted') return 2;
+    if (status === 'paid') return 3;
+    if (status === 'delivered' || status === 'revision') return 4;
+    if (status === 'done' || status === 'closed') return 5;
+    return 1;
+  }
   function progressInner(status) {
-    var idx = status === 'closed' ? 3 : (status === 'answered' ? 2 : 1);
-    var labels = ['وصلت رسالتك', 'تم الرد', 'مكتمل'];
+    var idx = stageIndex(status);
+    var labels = ['التفاصيل', 'الدفع', 'التنفيذ', 'المراجعة', 'التسليم'];
     return labels.map(function (l, i) {
       var st = (i + 1) < idx ? 'done' : ((i + 1) === idx ? 'now' : '');
       return '<div class="pstep ' + st + '"><i>' + (i + 1) + '</i><span>' + l + '</span></div>';
     }).join('');
+  }
+  function actionCard(o) {
+    var st = o.status || 'new';
+    if (st === 'quoted') {
+      return '<div class="actcard pay"><b>الخطوة الجاية: الدفع لبدء التنفيذ</b>' +
+        (o.price ? '<div class="amount">' + esc(o.price) + '</div>' : '') +
+        '<p>الدفع عبر بنكك أو محفظة إلكترونية أو USDT. ابعت إيصال الدفع هنا، وأول ما نتأكد بنبدأ فوراً.</p>' +
+        '<p class="fine">ما بنبدأش تنفيذ قبل الدفع.</p></div>';
+    }
+    if (st === 'paid') {
+      return '<div class="actcard ok"><b>وصل الدفع، بدأنا التنفيذ</b>' +
+        '<p>الشغل بياخد ساعات حسب نوع الطلب، وأقصى مدة ٢٤ ساعة. أول ما يخلص بيوصلك هنا للمراجعة.</p></div>';
+    }
+    if (st === 'delivered') {
+      return '<div class="actcard review"><b>الشغل جاهز — راجعه دلوقتي</b>' +
+        '<p>عندك ساعة من وقت التسليم. اكتب ملاحظاتك كلها مرة واحدة في رسالة واحدة، وبنعدلها ونرجع نسلمك الطلب.</p>' +
+        '<button class="btn" type="button" id="revBtn">اكتب ملاحظاتي</button></div>';
+    }
+    if (st === 'revision') {
+      return '<div class="actcard"><b>وصلتنا ملاحظاتك</b><p>بنعدلها دلوقتي ونرجع نسلمك الطلب في نفس المحادثة.</p></div>';
+    }
+    if (st === 'done' || st === 'closed') {
+      return '<div class="actcard done"><b>تم تسليم طلبك — شكراً ليك 🙏</b>' +
+        '<p>سعدنا بالشغل معاك. لو محتاج حاجة تانية، ابدأ محادثة جديدة وأحنا جاهزين.</p>' +
+        '<a class="btn ghost" href="#/chat">محادثة جديدة</a></div>';
+    }
+    return '';
   }
   function installHtml() {
     return deferredPrompt ? '<button class="install" id="installBtn" type="button">ثبّت التطبيق على الشاشة الرئيسية</button>' : '';
@@ -469,12 +508,22 @@
       html += '<div class="bub studio">وصلتنا رسالتك.<br>بنقرأها وبنجيك هنا بأول رد.' +
         '<time>' + esc(fmtTime(o.createdAt)) + '</time></div>';
     }
+    html += actionCard(o);
     var lastM = msgs.length ? msgs[msgs.length - 1] : null;
     if (lastM && lastM.from === 'client') {
       var seenAt = studioLast(o);
       html += '<div class="seen">' + (seenAt >= lastM.at ? 'تم الاطلاع على رسالتك' : 'وصلت — في انتظار الرد') + '</div>';
     }
     box.innerHTML = html;
+    var cf0 = document.getElementById('cf');
+    if (cf0) cf0.style.display = (o.status === 'done' || o.status === 'closed') ? 'none' : '';
+    var rb = document.getElementById('revBtn');
+    if (rb) rb.addEventListener('click', function () {
+      var ta0 = document.getElementById('cm');
+      if (!ta0) return;
+      ta0.value = 'ملاحظاتي: '; saveDraft(o.id, ta0.value);
+      try { ta0.focus(); } catch (e) {}
+    });
     var last = lastM ? lastM.text : '';
     patchOrder(o.id, { status: o.status, last: String(last).slice(0, 90), service: o.service,
       createdAt: o.createdAt, lastAt: o.lastAt || o.createdAt });
@@ -546,7 +595,7 @@
         .catch(function (err) {
           if (err.message === 'closed') {
             ta.value = text; saveDraft(id, text);
-            toast('المحادثة دي مقفولة — ابدأ محادثة جديدة من «محادثاتي»', true);
+            toast('الطلب ده اتسلم واتقفل — لو محتاج حاجة جديدة ابدأ محادثة جديدة', true);
             return;
           }
           var q = lsGet(LQ, []);
