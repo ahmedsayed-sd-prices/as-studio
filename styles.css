@@ -86,7 +86,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(245,197,66,.5);ou
 .fine{font-size:12px;color:var(--muted);margin-top:12px}
 
 /* thread */
-.status{font-size:12px;border-radius:999px;padding:3px 10px;display:inline-block}
+.status{font-size:12px;border-radius:999px;padding:3px 10px;display:inline-block;white-space:nowrap;flex:0 0 auto}
 .status.new{background:#8a5b00;color:#ffe9b0}
 .status.answered{background:#1d6b3a;color:#c9f5d9}
 .status.closed{background:#3a4358;color:#cfd8ea}
