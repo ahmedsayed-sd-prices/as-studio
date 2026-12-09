@@ -6,14 +6,14 @@
 <meta name="robots" content="noindex, nofollow">
 <title>لوحة الاستوديو</title>
 <style>
-:root{--bg:#0d1b3d;--card:#152a52;--line:#24406f;--muted:#9aa6c4;--gold:#e9b93c;--ok:#35a86b;--bad:#c0503f;--ink:#eef2fb}
+:root{--bg:#0d1b3d;--card:#152a52;--line:#24406f;--muted:#9aa6c4;--gold:#e9b93c;--ink:#eef2fb}
 *{box-sizing:border-box}
 body{margin:0;padding:14px;font-family:system-ui,Tahoma,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
 h1{font-size:18px;margin:0 0 4px}
+h2{font-size:15px;margin:14px 0 6px}
 p.sub{margin:0 0 12px;color:var(--muted);font-size:13px}
-.key{display:flex;gap:8px;margin-bottom:12px}
 input,textarea,button{font:inherit;color:inherit}
-input[type=password],textarea{width:100%;background:#0f2144;border:1px solid var(--line);border-radius:10px;padding:10px}
+input[type=password],input[type=text],textarea{width:100%;background:#0f2144;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
 textarea{min-height:64px;resize:vertical}
 button{background:var(--gold);color:#17233f;border:0;border-radius:10px;padding:9px 14px;font-weight:700}
 button.ghost{background:#1d3560;color:var(--ink);font-weight:600}
@@ -23,7 +23,8 @@ button:disabled{opacity:.55}
 .meta{color:var(--muted);font-size:12.5px;margin-top:2px}
 .b{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;background:#24406f;white-space:nowrap}
 .b.new{background:#8a5b00}.b.answered{background:#1d6b3a}.b.closed{background:#444}
-.b.payclaim{background:#7a4a00;color:#ffe6a8}.b.paid{background:#1d6b3a}.b.quoted{background:#6b4a8a}.b.delivered{background:#1d6b3a}.b.revision{background:#6b4a8a}
+.b.payclaim{background:#7a4a00;color:#ffe6a8}.b.paid{background:#1d6b3a}.b.quoted{background:#6b4a8a}
+.b.delivered{background:#1d6b3a}.b.revision{background:#6b4a8a}
 .msgs{margin:10px 0;border-top:1px solid var(--line);padding-top:8px}
 .m{font-size:13.5px;line-height:1.6;margin:0 0 6px;white-space:pre-wrap}
 .m b{font-size:12px;color:var(--gold)}
@@ -32,38 +33,44 @@ button:disabled{opacity:.55}
 .err{color:#ffb3a7;font-size:13px;margin:6px 0}
 .okmsg{color:#a8f0c6;font-size:13px;margin:6px 0}
 details summary{cursor:pointer;font-size:13px;color:var(--gold);margin-top:6px}
+.hint{font-size:12px;color:var(--muted);margin-top:-2px}
 </style>
 </head>
 <body>
 <h1>لوحة الاستوديو</h1>
-<p class="sub">المحادثات والطلبات اللي جاية من التطبيق. المفتاح بيتحفظ على الجهاز ده بس.</p>
+<p class="sub">المحادثات والطلبات اللي جاية من التطبيق.</p>
 
-<div class="key" id="keyBox">
-  <input id="k" type="password" placeholder="مفتاح الإدارة" autocomplete="current-password">
-  <button id="kbtn" type="button">دخول</button>
+<div id="auth"></div>
+<div id="msg" hidden></div>
+<div id="app" hidden>
+  <div class="card">
+    <div class="row"><b>بيانات استلام المبلغ</b><button class="ghost" type="button" id="logout">خروج</button></div>
+    <p class="hint">دي اللي بتظهر للعميل في خطوة الدفع. لو فاضية، التطبيق ما بيعرضش بيانات.</p>
+    <input type="text" id="rbank" placeholder="البنك أو المحفظة (مثال: بنكك)">
+    <input type="text" id="racct" placeholder="رقم الحساب" dir="ltr">
+    <input type="text" id="rholder" placeholder="اسم صاحب الحساب">
+    <button type="button" id="rsave">حفظ البيانات</button>
+  </div>
+  <h2>المحادثات المفتوحة</h2>
+  <div id="list"></div>
 </div>
-
-<div id="msg" class="err" hidden></div>
-<div id="list"></div>
 
 <script>
 (function () {
-  var API = 'https://studio-orders.n0otnam0e.workers.dev';
-  var KKEY = 'as_admin_key_v1';
-  var key = '';
-  try { key = localStorage.getItem(KKEY) || ''; } catch (e) {}
+  var API = 'https://as-studio-api.pages.dev';
+  var TKEY = 'as_studio_tok_v1';
+  var tok = '';
+  try { tok = localStorage.getItem(TKEY) || ''; } catch (e) {}
   var el = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
   function show(t, ok) { var m = el('msg'); m.hidden = !t; m.textContent = t || ''; m.className = ok ? 'okmsg' : 'err'; }
   function when(ts) { try { return new Date(ts).toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }); } catch (e) { return ''; } }
+  var LABEL = { 'new': 'رسالة جديدة', 'answered': 'اترد عليه', 'quoted': 'عرض سعر', 'payclaim': 'بيقول حوّل', 'paid': 'مدفوع ومؤكد', 'delivered': 'اتسلّم', 'revision': 'تعديلات', 'done': 'تم', 'closed': 'مقفول' };
 
-  var LABEL = {
-    'new': 'رسالة جديدة', 'answered': 'اترد عليه', 'quoted': 'عرض سعر', 'payclaim': 'بيقول حوّل',
-    'paid': 'مدفوع ومؤكد', 'delivered': 'اتسلّم', 'revision': 'تعديلات', 'done': 'تم', 'closed': 'مقفول'
-  };
-
-  function api(path, body) {
-    var o = { method: body ? 'POST' : 'GET', headers: { 'x-admin-key': key } };
+  function api(path, body, extra) {
+    var o = { method: body ? 'POST' : 'GET', headers: {} };
+    if (tok) o.headers['x-studio-token'] = tok;
+    if (extra) { for (var k in extra) o.headers[k] = extra[k]; }
     if (body) { o.headers['content-type'] = 'application/json'; o.body = JSON.stringify(body); }
     return fetch(API + path, o).then(function (r) {
       return r.json().then(function (j) {
@@ -73,29 +80,60 @@ details summary{cursor:pointer;font-size:13px;color:var(--gold);margin-top:6px}
     });
   }
 
-  function load() {
-    if (!key) { el('keyBox').hidden = false; return; }
-    el('keyBox').hidden = true;
-    show('');
-    el('list').innerHTML = '<p class="sub">بنحمّل الطلبات…</p>';
-    api('/admin/orders?status=open').then(function (j) {
-      var rows = j.orders || [];
-      if (!rows.length) { el('list').innerHTML = '<div class="card">ما في طلبات مفتوحة دلوقتي.</div>'; return; }
-      el('list').innerHTML = rows.map(card).join('');
-      bind(rows);
-    }).catch(function (e) {
-      el('list').innerHTML = '';
-      show(e.message === 'denied' ? 'المفتاح غلط. جرّب تاني.' : ('ما قدرنا نجيب الطلبات: ' + e.message));
-      el('keyBox').hidden = false;
+  function saveTok(t) { tok = t || ''; try { t ? localStorage.setItem(TKEY, t) : localStorage.removeItem(TKEY); } catch (e) {} }
+
+  function authScreen(mode, nonce) {
+    el('app').hidden = true;
+    if (mode === 'setup') {
+      el('auth').innerHTML = '<div class="card"><b>أول تشغيل: اختار كلمة سر للوحة</b>' +
+        '<p class="hint">كلمة السر دي بتتخزن مشفّرة، وما بتظهرش لأي حد. اكتبها واحفظها في مكان آمن.</p>' +
+        '<input type="password" id="p1" placeholder="كلمة السر (٦ حروف أو أكثر)">' +
+        '<input type="password" id="p2" placeholder="أعد كتابتها">' +
+        '<button type="button" id="go">حفظ ودخول</button></div>';
+      el('go').addEventListener('click', function () {
+        var a = el('p1').value, b = el('p2').value;
+        if (a.length < 6) { show('كلمة السر قصيرة، ٦ حروف على الأقل.'); return; }
+        if (a !== b) { show('الكلمتين مش زي بعض.'); return; }
+        el('go').disabled = true;
+        api('/studio/setup', { nonce: nonce, pass: a }).then(function (j) {
+          saveTok(j.token); show('تم. دخلت اللوحة.', true); boot();
+        }).catch(function (e) {
+          el('go').disabled = false;
+          show(e.message === 'setup-closed' ? 'رابط الإعداد انتهى. اطلب رابط جديد.' : ('ما اتحفظ: ' + e.message));
+        });
+      });
+      return;
+    }
+    el('auth').innerHTML = '<div class="card"><b>دخول اللوحة</b>' +
+      '<input type="password" id="p1" placeholder="كلمة السر">' +
+      '<button type="button" id="go">دخول</button></div>';
+    el('go').addEventListener('click', function () {
+      var a = el('p1').value;
+      if (!a) return;
+      el('go').disabled = true;
+      api('/studio/login', { pass: a }).then(function (j) {
+        saveTok(j.token); el('auth').innerHTML = ''; show(''); boot();
+      }).catch(function (e) {
+        el('go').disabled = false;
+        show(e.message === 'denied' ? 'كلمة السر غلط.' : ('ما قدرنا ندخل: ' + e.message));
+      });
     });
+    el('p1').addEventListener('keydown', function (e) { if (e.key === 'Enter') el('go').click(); });
+  }
+
+  function loadRecv() {
+    api('/admin/recv').then(function (j) {
+      var r = (j && j.recv) || {};
+      el('rbank').value = r.bank || '';
+      el('racct').value = r.acct || '';
+      el('rholder').value = r.holder || '';
+    }).catch(function () {});
   }
 
   function card(o) {
     var st = o.status || 'new';
-    var paidBtn = (st === 'payclaim' || st === 'quoted')
-      ? '<button type="button" data-act="paid" data-id="' + esc(o.id) + '">تم تأكيد التحويل</button>' : '';
-    var quoteBtn = (st === 'new' || st === 'answered')
-      ? '<button type="button" class="ghost" data-act="quote" data-id="' + esc(o.id) + '">ابعت عرض سعر</button>' : '';
+    var paidBtn = (st === 'payclaim' || st === 'quoted') ? '<button type="button" data-act="paid" data-id="' + esc(o.id) + '">تم تأكيد التحويل</button>' : '';
+    var quoteBtn = (st === 'new' || st === 'answered') ? '<button type="button" class="ghost" data-act="quote" data-id="' + esc(o.id) + '">ابعت عرض سعر</button>' : '';
     return '<div class="card" data-id="' + esc(o.id) + '">' +
       '<div class="row"><div><b>#' + esc(o.id) + '</b> <span class="meta">' + esc(o.name || 'من غير اسم') + '</span>' +
       (o.phone ? '<div class="meta" dir="ltr">' + esc(o.phone) + '</div>' : '') + '</div>' +
@@ -105,17 +143,14 @@ details summary{cursor:pointer;font-size:13px;color:var(--gold);margin-top:6px}
       '<details><summary>افتح المحادثة وأرسل</summary>' +
         '<div id="th-' + esc(o.id) + '" class="msgs"><p class="sub">بنحمّل…</p></div>' +
         '<textarea id="t-' + esc(o.id) + '" placeholder="اكتب ردك للعميل…"></textarea>' +
-        '<div class="acts">' +
-          '<button type="button" data-act="reply" data-id="' + esc(o.id) + '">إرسال الرد</button>' +
+        '<div class="acts"><button type="button" data-act="reply" data-id="' + esc(o.id) + '">إرسال الرد</button>' +
           quoteBtn + paidBtn +
-          '<button type="button" class="ghost" data-act="close" data-id="' + esc(o.id) + '">اقفل الطلب</button>' +
-        '</div>' +
-        '<p class="meta" style="margin-top:6px">«ابعت عرض سعر» بيبعت رسالتك مع سعر، و«تم تأكيد التحويل» بيعلّم الطلب مدفوع ويبدأ الشغل.</p>' +
+          '<button type="button" class="ghost" data-act="close" data-id="' + esc(o.id) + '">اقفل الطلب</button></div>' +
       '</details></div>';
   }
 
-  function bind(rows) {
-    document.querySelectorAll('details').forEach(function (d) {
+  function bind() {
+    document.querySelectorAll('#list details').forEach(function (d) {
       d.addEventListener('toggle', function () {
         if (!d.open) return;
         var id = d.closest('.card').getAttribute('data-id');
@@ -123,15 +158,14 @@ details summary{cursor:pointer;font-size:13px;color:var(--gold);margin-top:6px}
         if (!box || box.getAttribute('data-loaded')) return;
         box.setAttribute('data-loaded', '1');
         api('/admin/order?id=' + encodeURIComponent(id)).then(function (j) {
-          var o = j.order || {};
-          var msgs = o.messagesFull || [];
+          var msgs = (j.order || {}).messagesFull || [];
           box.innerHTML = msgs.length ? msgs.map(function (m) {
             return '<p class="m"><b>' + (m.from === 'studio' ? 'الاستوديو' : 'العميل') + ':</b> ' + esc(m.text) + '</p>';
           }).join('') : '<p class="sub">ما في رسائل.</p>';
         }).catch(function (e) { box.innerHTML = '<p class="err">' + esc(e.message) + '</p>'; });
       });
     });
-    document.querySelectorAll('button[data-act]').forEach(function (b) {
+    document.querySelectorAll('#list button[data-act]').forEach(function (b) {
       b.addEventListener('click', function () {
         var id = b.getAttribute('data-id');
         var act = b.getAttribute('data-act');
@@ -167,14 +201,51 @@ details summary{cursor:pointer;font-size:13px;color:var(--gold);margin-top:6px}
     });
   }
 
-  el('kbtn').addEventListener('click', function () {
-    key = (el('k').value || '').trim();
-    if (!key) return;
-    try { localStorage.setItem(KKEY, key); } catch (e) {}
+  function load() {
+    el('list').innerHTML = '<p class="sub">بنحمّل الطلبات…</p>';
+    api('/admin/orders?status=open').then(function (j) {
+      var rows = j.orders || [];
+      el('list').innerHTML = rows.length ? rows.map(card).join('') : '<div class="card">ما في طلبات مفتوحة دلوقتي.</div>';
+      bind();
+    }).catch(function (e) {
+      if (e.message === 'denied') { saveTok(''); authScreen('login'); show('الجلسة انتهت، دخل تاني.'); return; }
+      el('list').innerHTML = '';
+      show('ما قدرنا نجيب الطلبات: ' + e.message);
+    });
+  }
+
+  function boot() {
+    el('auth').innerHTML = '';
+    el('app').hidden = false;
+    loadRecv();
     load();
+  }
+
+  el('rsave').addEventListener('click', function () {
+    el('rsave').disabled = true;
+    api('/admin/recv', { bank: el('rbank').value.trim(), acct: el('racct').value.trim(), holder: el('rholder').value.trim() })
+      .then(function (j) {
+        el('rsave').disabled = false;
+        var r = (j && j.recv) || {};
+        show(r.set ? 'اتحفظت. العميل هيلاقيها في خطوة الدفع.' : 'اتحفظت، بس ناقص رقم الحساب أو اسم البنك.', r.set);
+      }).catch(function (e) { el('rsave').disabled = false; show('ما اتحفظت: ' + e.message); });
   });
-  el('k').addEventListener('keydown', function (e) { if (e.key === 'Enter') el('kbtn').click(); });
-  load();
+  el('logout').addEventListener('click', function () {
+    api('/studio/logout', { token: tok }).catch(function () {});
+    saveTok(''); authScreen('login'); show('');
+  });
+
+  function start() {
+    var nonce = '';
+    var h = (location.hash || '').replace(/^#/, '');
+    if (h.indexOf('setup=') === 0) nonce = h.slice(6);
+    api('/studio/state').then(function (j) {
+      if (!j.setup) { authScreen(nonce ? 'setup' : 'login', nonce); if (!nonce) show('اللوحة لسه ما اتظبطتش.'); return; }
+      if (tok) { boot(); return; }
+      authScreen('login');
+    }).catch(function (e) { authScreen('login'); show('ما قدرنا نوصل للسيرفر: ' + e.message); });
+  }
+  start();
 })();
 </script>
 </body>
