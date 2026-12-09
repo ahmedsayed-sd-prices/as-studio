@@ -1,5 +1,5 @@
-/* استوديو A.S. — كاش بسيط: التطبيق يفتح بدون نت */
-var CACHE = 'as-studio-v2';
+/* استوديو A.S. — كاش بسيط: التطبيق يفتح بدون نت، والمحتوى الجديد يوصل أول ما النت يشتغل */
+var CACHE = 'as-studio-v3';
 var FILES = ['./', './index.html', './styles.css?v=2', './app.js?v=2', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
@@ -14,11 +14,15 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (url.origin !== location.origin) return;
-  if (req.mode === 'navigate') {
+  var isPage = req.mode === 'navigate' || /\.(html|js|css)$/.test(url.pathname) || url.pathname === '/as-studio/';
+  if (isPage) {
+    /* الشبكة الأول: أي تعديل في المحتوى يظهر فوراً، والكاش بس لو النت وقع */
     e.respondWith(fetch(req).then(function (r) {
-      var copy = r.clone(); caches.open(CACHE).then(function (c) { c.put('./index.html', copy); });
+      var copy = r.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); });
       return r;
-    }).catch(function () { return caches.match('./index.html'); }));
+    }).catch(function () {
+      return caches.match(req).then(function (hit) { return hit || caches.match('./index.html'); });
+    }));
     return;
   }
   e.respondWith(caches.match(req).then(function (hit) {
