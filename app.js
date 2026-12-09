@@ -3,8 +3,6 @@
   'use strict';
 
   var API = 'https://studio-orders.n0otnam0e.workers.dev';
-  var APK_URL = API + '/app.apk';
-  var SHOW_APK = true; /* يتحول true بعد موافقة أحمد على الأسعار */
   var WA = '249993400058';
   var LS = 'as_orders_v1', LQ = 'as_queue_v1', LT = 'as_thread_';
   var POLL = 25000;
@@ -147,8 +145,6 @@
           '</div>' +
         '</div>' +
         '<div class="trust"><span>رد عليك داخل التطبيق</span><span>أسعار معلنة من البداية</span><span>معاينة قبل التسليم</span></div>' +
-        (SHOW_APK ? '<a class="apk" href="' + APK_URL + '" download rel="noopener">' +
-          '<span>نزّل التطبيق على أندرويد</span><small>APK — نفس المحتوى من غير متصفح</small></a>' : '') +
       '</section>' +
       '<h2 class="h1">أشهر الخدمات</h2>' +
       SERVICES.slice(0, 4).map(serviceCard).join('') +
