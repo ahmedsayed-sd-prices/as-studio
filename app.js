@@ -87,6 +87,44 @@
   var pollTimer = null;
   var currentRoute = '';
 
+  /* ---------- تنقّل: الرجوع يرجّع خطوة واحدة للأعلى، وما بيكدّسش الزيارات ---------- */
+  function parentOf(route) {
+    if (route.indexOf('#/s/') === 0) return '#/services';
+    if (route.indexOf('#/t/') === 0) return '#/orders';
+    if (route === '#/home') return '';
+    return '#/home';
+  }
+  function isTabRoute(r) { return r === '#/home' || r === '#/services' || r === '#/work' || r === '#/orders'; }
+  function go(hash, replace) {
+    if (hash === (location.hash || '#/home')) { render(); return; }
+    try {
+      if (replace) history.replaceState(null, '', hash); else history.pushState(null, '', hash);
+    } catch (e) { location.hash = hash; return; }
+    render();
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target;
+    while (a && a !== document && !(a.tagName && a.tagName.toLowerCase() === 'a')) a = a.parentNode;
+    if (!a || a === document) return;
+    if (a.getAttribute('data-ext')) {
+      if (navigator.onLine === false) {
+        e.preventDefault();
+        toast('النماذج بتحتاج نت عشان تفتح — جرّبها بعد ما يرجع الاتصال');
+      }
+      return;
+    }
+    var href = a.getAttribute('href') || '';
+    if (href.indexOf('#/') !== 0) return;
+    e.preventDefault();
+    var target = href.split('?')[0];
+    var cur = (location.hash || '#/home').split('?')[0];
+    var replace;
+    if (target === parentOf(cur)) replace = true;
+    else if (isTabRoute(target) && isTabRoute(cur) && cur !== '#/home') replace = true;
+    else replace = false;
+    go(href, replace);
+  }, false);
+
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -247,8 +285,8 @@
     });
   }
   function failToast() {
-    if (navigator.onLine === false) toast('مفيش نت دلوقتي — رسالتك اتحفظت وبتتبعت لوحدها أول ما يرجع', true);
-    else toast('ما قدرنا نرسل دلوقتي — رسالتك اتحفظت وبنعيد المحاولة', true);
+    if (navigator.onLine === false) toast('النت واقف دلوقتي — رسالتك محفوظة وهتتبعت لوحدها أول ما يرجع', true);
+    else toast('ما قدرناش نبعت دلوقتي — رسالتك محفوظة وبنحاول تاني', true);
   }
 
   /* ---------- قطع مساعدة ---------- */
@@ -272,8 +310,8 @@
     return '<div class="fade">' +
       '<section class="hero">' +
         '<span class="kicker">استوديو A.S. الرقمي</span>' +
-        '<h1>شغلك الرقمي جاهز: فيديو، تصميم، موقع، أو بوت</h1>' +
-        '<p>كلّمنا هنا جوه التطبيق. اكتب اللي محتاجه، والرد بيوصلك في نفس المحادثة — بدون فورمات ولا إيميلات.</p>' +
+        '<h1>خدمات رقمية كاملة: تصميم، فيديو، مواقع وتطبيقات، وبوتات</h1>' +
+        '<p>من بوست واحد لتطبيق كامل على الموبايل — الاستوديو بيعمل اللي محتاجه شغلك. اكتب طلبك هنا، والرد بيوصلك في نفس المحادثة.</p>' +
         '<div class="stack">' +
           '<a class="btn" href="#/chat">ابدأ محادثة</a>' +
           '<div class="btn-row">' +
@@ -302,9 +340,8 @@
   function priceHtml(x) {
     return '<div class="pricebox"><span class="price">' + esc(x.from) + '</span><span class="sdg">' + esc(x.sdg) + '</span></div>';
   }
-  function ctaBar() { return '<div class="cta-space"></div><a class="cta-bar" href="#/chat"><b>ابدأ محادثة</b><span>←</span></a>'; }
   function sampCard(it) {
-    return '<div class="samp"><a class="samp-main" href="' + esc(it.u) + '" target="_blank" rel="noopener">' +
+    return '<div class="samp"><a class="samp-main" data-ext="1" href="' + esc(it.u) + '" target="_blank" rel="noopener">' +
       '<span class="play">▶</span><span class="body"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span></a>' +
       '<a class="samp-cta" href="#/chat?t=' + encodeURIComponent('عايز شغل زي: ' + it.t) + '">عايز زي ده</a></div>';
   }
@@ -323,36 +360,37 @@
 
       (rel.length ? '<div class="group-title">نماذج قريبة من الخدمة دي</div>' + rel.map(sampCard).join('') : '') +
       '<a class="btn" href="#/chat?s=' + s.id + '" style="margin-top:12px">اطلب ' + esc(s.name) + '</a>' +
-      '<p class="note">السعر نهائي زي ما هو معلن. ابعت تفاصيل شغلك في المحادثة، وبنبدأ بعد الدفع، وبتشوف الشغل قبل التسليم.</p>' + ctaBar() + '</div>';
+      '<p class="note">السعر نهائي زي ما هو معلن. ابعت تفاصيل شغلك في المحادثة، وبنبدأ بعد الدفع، وبتشوف الشغل قبل التسليم.</p>' + '</div>';
   }
   function howView() {
     var steps = [
       ['تكتب طلبك هنا', 'افتح محادثة واكتب اللي محتاجه: نوع الشغل، المقاس، والموعد اللي في دماغك.'],
       ['بنرد ونحدد السعر النهائي', 'بنقرأ الطلب ونرد عليك في نفس المحادثة بسعر نهائي واضح قبل أي شغل.'],
-      ['بتشوف معاينة', 'بنشتغل ونوريك معاينة، وبنظبط اللي تحبه قبل التسليم.'],
+      ['بتشوف معاينة', 'بنشتغل ونوريك معاينة، وبنظبط معاك اللي تحبه قبل التسليم.'],
       ['الدفع ثم التنفيذ', 'بعد ما نفهم تفاصيلك بنوجهك للدفع. التنفيذ بياخد ساعات حسب الطلب، وأقصى حاجة ٢٤ ساعة.'],
-      ['مراجعة ساعة', 'بيوصلك الشغل وتراجعه ساعة، وتبعت ملاحظاتك كلها مرة واحدة، وبنرجع نسلمك الطلب.']
+      ['مراجعة ساعة', 'بيوصلك الشغل وتقعد تراجعه ساعة كاملة، تبعت ملاحظاتك كلها مرة واحدة، ونظبطها ونسلمك الطلب.']
     ];
     return '<div class="fade"><a class="back" href="#/home">→ الرئيسية</a><h2 class="h1">إزاي بنشتغل</h2>' +
-      '<p class="sub">أربع خطوات واضحة من أول رسالة لحد التسليم.</p>' +
+      '<p class="sub">خمس خطوات واضحة، من أول رسالة لحد التسليم.</p>' +
       '<ol class="steps">' + steps.map(function (st, i) {
         return '<li><b>' + (i + 1) + '. ' + esc(st[0]) + '</b><p>' + esc(st[1]) + '</p></li>';
       }).join('') + '</ol>' +
-      '<a class="btn" href="#/chat">ابدأ محادثة</a>' + ctaBar() + '</div>';
+      '<a class="btn" href="#/chat">ابدأ محادثة</a>' + '</div>';
   }
   function faqView() {
     var qs = [
-      ['إزاي بيتحدد السعر؟', 'كل خدمة لها سعر نهائي معلن في التطبيق، ومكتوب جنبه بالجنيه السوداني. السعر ما بيتغيرش بعد ما توافق.'],
-      ['أدفع إمتى؟', 'الدفع قبل بدء التنفيذ، عبر بنكك أو محفظة إلكترونية أو USDT. التنفيذ يبدأ بعد الدفع.'],
-      ['أشوف الشغل قبل ما أستلم؟', 'أيوه، بعد التنفيذ بيوصلك الشغل وتراجعه لمدة ساعة، وتبعت ملاحظاتك كلها مرة واحدة.'],
-      ['مين اللي بيرد عليّ؟', 'الاستوديو نفسه، في نفس المحادثة اللي بتفتحها من التطبيق. مفيش فورمات ولا إيميلات.'],
-      ['إيه اللي بيحصل لرسالتي ورقمي؟', 'بيوصلوا للاستوديو بس عشان يرد عليك، وما بيتشاركوش مع حد تاني.'],
-      ['ينفع أطلب حاجة مش في القائمة؟', 'اكتبها في المحادثة. لو نقدر نعملها هنقولك السعر، ولو مش شغلنا هنقولك كده.']
+      ['السعر بيتحدد إزاي؟', 'كل خدمة سعرها مكتوب قدامها في التطبيق، بالدولار وجنبه بالجنيه. السعر اللي بتشوفه هو النهائي، وبيتفق عليه قبل بدء الشغل — مفيش أي إضافة بعد كده.'],
+      ['أدفع إمتى؟', 'بعد ما نتكلم ونفهم طلبك بالكامل، بنبعتلك تفاصيل الدفع. وأول ما نتأكد من الدفعة بنبدأ الشغل على طول.'],
+      ['أقدر أشوف الشغل قبل ما أستلمه؟', 'طبعاً. بنسلمك الشغل وتقعد تراجعه ساعة كاملة، وتبعتلنا ملاحظاتك كلها مرة واحدة، ونظبطها معاك على راحتك.'],
+      ['مين اللي بيرد عليّ؟', 'أحنا الاستوديو نفسه، وبنرد عليك في نفس المحادثة اللي فتحتها من التطبيق. مفيش فورمات ولا إيميلات ولا وسطاء.'],
+      ['رسالتي ورقمي بيروحوا فين؟', 'بيوصلوا للاستوديو بس، عشان نقدر نرد عليك وننفذ طلبك، وما بنشاركهم مع أي حد تاني.'],
+      ['لو طلبي مش موجود في القائمة؟', 'اكتبه في المحادثة وأحنا نقراه. لو نقدر نعمله بنقولك السعر، ولو مش شغلنا بنقولك بصراحة ونوجهك للأفضل.'],
+      ['ولو الشغل محتاج تعديل؟', 'بنعدل معاك حسب ملاحظاتك في ساعة المراجعة، وهدفنا إنك تطلع راضي عن الشغل قبل ما نسلمك.']
     ];
     return '<div class="fade"><a class="back" href="#/home">→ الرئيسية</a><h2 class="h1">أسئلة شائعة</h2>' +
-      '<p class="sub">إجابات مختصرة على اللي بيتسأل قبل الطلب.</p>' +
+      '<p class="sub">إجابات بسيطة على الأسئلة اللي بتتكرر قبل الطلب — ولو عندك سؤال تاني، اكتبه في المحادثة وأحنا بنجاوبك.</p>' +
       qs.map(function (q) { return '<details class="faq"><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>'; }).join('') +
-      '<a class="btn" href="#/chat" style="margin-top:12px">ابدأ محادثة</a>' + ctaBar() + '</div>';
+      '<a class="btn" href="#/chat" style="margin-top:12px">ابدأ محادثة</a>' + '</div>';
   }
   function stageIndex(status) {
     if (status === 'quoted') return 2;
@@ -372,18 +410,20 @@
   function actionCard(o) {
     var st = o.status || 'new';
     if (st === 'quoted') {
-      return '<div class="actcard pay"><b>الخطوة الجاية: الدفع لبدء التنفيذ</b>' +
+      return '<div class="actcard pay"><b>الخطوة الجاية: الدفع عشان نبدأ التنفيذ</b>' +
         (o.price ? '<div class="amount">' + esc(o.price) + '</div>' : '') +
         '<p>الدفع عبر بنكك أو محفظة إلكترونية أو USDT. ابعت إيصال الدفع هنا، وأول ما نتأكد بنبدأ فوراً.</p>' +
         '<p class="fine">ما بنبدأش تنفيذ قبل الدفع.</p></div>';
     }
     if (st === 'paid') {
-      return '<div class="actcard ok"><b>وصل الدفع، بدأنا التنفيذ</b>' +
-        '<p>الشغل بياخد ساعات حسب نوع الطلب، وأقصى مدة ٢٤ ساعة. أول ما يخلص بيوصلك هنا للمراجعة.</p></div>';
+      return '<div class="actcard ok"><b>استلمنا الدفع — بدأنا التنفيذ</b>' +
+        '<p>الشغل بياخد ساعات حسب نوع الطلب، وأقصى مدة ٢٤ ساعة. وأول ما يخلص بيوصلك هنا للمراجعة.</p></div>';
     }
     if (st === 'delivered') {
+      var end = (o.deliveredAt || Date.now()) + 3600000;
       return '<div class="actcard review"><b>الشغل جاهز — راجعه دلوقتي</b>' +
-        '<p>عندك ساعة من وقت التسليم. اكتب ملاحظاتك كلها مرة واحدة في رسالة واحدة، وبنعدلها ونرجع نسلمك الطلب.</p>' +
+        '<p>ساعة المراجعة بتبدأ من لحظة التسليم. اكتب ملاحظاتك كلها في رسالة واحدة، وبنعدلها ونرجع نسلمك الطلب.</p>' +
+        '<div class="countdown on" id="revTimer" data-end="' + end + '"></div>' +
         '<button class="btn" type="button" id="revBtn">اكتب ملاحظاتي</button></div>';
     }
     if (st === 'revision') {
@@ -391,7 +431,7 @@
     }
     if (st === 'done' || st === 'closed') {
       return '<div class="actcard done"><b>تم تسليم طلبك — شكراً ليك 🙏</b>' +
-        '<p>سعدنا بالشغل معاك. لو محتاج حاجة تانية، ابدأ محادثة جديدة وأحنا جاهزين.</p>' +
+        '<p>سعدنا بالشغل معاك. لو احتجت حاجة تانية، افتح محادثة جديدة وأحنا جاهزين.</p>' +
         '<a class="btn ghost" href="#/chat">محادثة جديدة</a></div>';
     }
     return '';
@@ -405,7 +445,7 @@
       '<p class="sub">اختار الخدمة اللي محتاجها واطلبها على طول.</p>' +
       '<input id="svcSearch" class="search" type="search" placeholder="دور على خدمة…" autocomplete="off">' +
       '<div id="svcList">' + SERVICES.map(serviceCard).join('') + '</div>' +
-      '<p class="note">الأسعار نهائية لكل خدمة. بالجنيه حسب سعر السوق الموازي ' + RATE.sdg.toLocaleString('en-US') + ' جنيه للدولار (' + RATE.date + '). الدفع عبر بنكك أو محفظة إلكترونية أو USDT.</p>' + ctaBar() + '</div>';
+      '<p class="note">الأسعار نهائية لكل خدمة. بالجنيه حسب سعر السوق الموازي ' + RATE.sdg.toLocaleString('en-US') + ' جنيه للدولار (' + RATE.date + '). الدفع عبر بنكك أو محفظة إلكترونية أو USDT.</p>' + '</div>';
   }
 
   function workView() {
@@ -416,7 +456,7 @@
       grp.items.forEach(function (it) { out += sampCard(it); });
     });
     out += '<p class="note">النماذج دي من شغلنا الخاص. شغل الزباين ما بنعرضه بدون إذن.</p>' +
-      '<a class="btn" href="#/chat" style="margin-top:12px">عايز شغل زي ده؟ كلّمنا</a>' + ctaBar() + '</div>';
+      '<a class="btn" href="#/chat" style="margin-top:12px">عايز شغل زي ده؟ كلّمنا</a>' + '</div>';
     return out;
   }
 
@@ -426,7 +466,7 @@
       '<div class="ordline"><b>محادثة الاستوديو</b><span class="status new" id="stPill">محادثة</span></div>' +
       '<p class="sub">اكتب اللي محتاجه هنا. بنرد عليك في نفس الصفحة، والمحادثة بتفضل محفوظة على جهازك.</p>' +
       '<div class="thread" id="msgs">' +
-        '<div class="bub studio">أهلاً بك في استوديو A.S. الرقمي.<br>قول لنا: عايز شنو بالضبط، واسمك ورقم الواتساب عشان نوصلك بسرعة.' +
+        '<div class="bub studio">أهلاً بيك في استوديو A.S. الرقمي.<br>عشان نساعدك بسرعة، اكتب نوع الشغل اللي محتاجه، واسمك ورقم واتساب للتواصل.' +
         '<time>الآن</time></div>' +
       '</div>' +
       chipsHtml() +
@@ -515,6 +555,7 @@
       html += '<div class="seen">' + (seenAt >= lastM.at ? 'تم الاطلاع على رسالتك' : 'وصلت — في انتظار الرد') + '</div>';
     }
     box.innerHTML = html;
+    startCountdown();
     var cf0 = document.getElementById('cf');
     if (cf0) cf0.style.display = (o.status === 'done' || o.status === 'closed') ? 'none' : '';
     var rb = document.getElementById('revBtn');
@@ -531,6 +572,30 @@
     markSeen(o);
     paintBadge();
     if (threadFirstPaint || wasNear) { scrollBottom(true); threadFirstPaint = false; }
+  }
+
+  var cdTimer = null;
+  function stopCountdown() { if (cdTimer) { clearInterval(cdTimer); cdTimer = null; } }
+  function startCountdown() {
+    stopCountdown();
+    var el = document.getElementById('revTimer');
+    if (!el) return;
+    var end = Number(el.getAttribute('data-end')) || 0;
+    function tick() {
+      var e2 = document.getElementById('revTimer');
+      if (!e2) { stopCountdown(); return; }
+      var left = end - Date.now();
+      if (left > 0) {
+        var m = Math.floor(left / 60000), sec = Math.floor((left % 60000) / 1000);
+        e2.className = 'countdown on';
+        e2.innerHTML = '<b>فاضل ' + m + ':' + (sec < 10 ? '0' + sec : sec) + '</b><span>من ساعة المراجعة</span>';
+      } else {
+        e2.className = 'countdown over';
+        e2.innerHTML = '<b>خلصت ساعة المراجعة</b><span>لو عندك ملاحظات لسه، ابعتها وأحنا بنكملها معاك</span>';
+      }
+    }
+    tick();
+    cdTimer = setInterval(tick, 1000);
   }
 
   var threadFirstPaint = true, scrollRef = null;
@@ -564,7 +629,7 @@
       .catch(function (e) {
         if (!quiet && !cached) {
           var box = document.getElementById('msgs');
-          if (box) box.innerHTML = '<div class="empty">تعذّر التحميل — الشبكة ضعيفة. بنحاول تاني…</div>';
+          if (box) box.innerHTML = '<div class="empty">مش قادرين نحمّل المحادثة دلوقتي. بنحاول تاني، واللي مكتوب عندك محفوظ.</div>';
         }
       });
   }
@@ -626,7 +691,7 @@
       saveOrder({ id: j.id, token: j.token, service: j.order && j.order.service || '', name: '', phone: '', status: 'new', createdAt: Date.now(), last: text.slice(0, 90), lastAt: Date.now() });
       lsSet(LT + j.id, j.order);
       lsSet(SK + j.id, studioLast(j.order) || 0);
-      location.hash = '#/t/' + j.id;
+      go('#/t/' + j.id, true);
     }).catch(function () {
       var q = lsGet(LQ, []);
       q.push({ text: text });
@@ -716,6 +781,7 @@
 
   /* ---------- router ---------- */
   function render() {
+    stopCountdown();
     var h = location.hash || '#/home';
     var route = h.split('?')[0];
     var qs = {};
@@ -738,7 +804,7 @@
     else if (route === '#/chat' || route === '#/order') {
       var pre = qs.s ? SERVICES.filter(function (x) { return x.id === qs.s; })[0] : null;
       var list0 = orders();
-      if (!pre && !qs.t && list0.length) { location.hash = '#/t/' + list0[0].id; return; }
+      if (!pre && !qs.t && list0.length) { go('#/t/' + list0[0].id, true); return; }
       view.innerHTML = chatView(pre, qs.t);
       bindChat();
     }
@@ -763,7 +829,8 @@
       var showBack = route !== '#/home';
       bb2.hidden = !showBack;
       bb2.onclick = function () {
-        if (history.length > 1) history.back(); else location.hash = '#/home';
+        var up = parentOf(route);
+        go(up || '#/home', true);
       };
     }
     var rc = document.getElementById('resumeChip');
@@ -782,6 +849,7 @@
     if (f) f.addEventListener('submit', function (e) { e.preventDefault(); startChat(f); });
   }
 
+  window.addEventListener('popstate', render);
   window.addEventListener('hashchange', render);
   window.addEventListener('online', function () {
     netBar(); flushQueue(); refreshCaches();
