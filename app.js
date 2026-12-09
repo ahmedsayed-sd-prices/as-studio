@@ -603,15 +603,13 @@
   function actionCard(o) {
     var st = o.status || 'new';
     if (st === 'quoted') {
-      var payBtns = (RECV && RECV.set)
-        ? '<button class="btn" type="button" id="payBtn">حوّلت المبلغ</button>' +
-          '<p class="fine">بعد ما تحوّل، اضغط الزر ده. بنتأكد من التحويل ونبدأ على طول.</p>'
-        : '<p class="fine">بنبعتلك بيانات التحويل هنا في المحادثة، وأول ما تحوّل اضغط «حوّلت المبلغ».</p>' +
-          '<button class="btn ghost" type="button" id="payBtn">حوّلت المبلغ</button>';
+      var payLine = (RECV && RECV.set)
+        ? '<p>الدفع عبر بنكك أو محفظة إلكترونية. حوّل المبلغ على البيانات دي:</p>'
+        : '<p>الدفع عبر بنكك أو محفظة إلكترونية. بنبعتلك بيانات التحويل هنا في المحادثة، وأول ما تحوّل اضغط الزر ده.</p>';
       return '<div class="actcard pay"><b>الخطوة الجاية: الدفع عشان نبدأ</b>' +
         (o.price ? '<div class="amount">' + esc(o.price) + '</div>' : '') +
-        '<p>الدفع عبر بنكك أو محفظة إلكترونية. حوّل المبلغ على البيانات دي:</p>' +
-        recvHtml() + payBtns +
+        payLine + recvHtml() +
+        '<button class="btn" type="button" id="payBtn">حوّلت المبلغ</button>' +
         '<p class="fine">بنبدأ الشغل بعد ما نتأكد من التحويل، عشان حقك وحقنا محفوظ.</p></div>';
     }
     if (st === 'payclaim') {
