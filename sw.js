@@ -1,6 +1,6 @@
 /* استوديو A.S. — كاش بسيط: التطبيق يفتح بدون نت */
 var CACHE = 'as-studio-v1';
-var FILES = ['./', './index.html', './styles.css?v=1', './app.js?v=1', './manifest.webmanifest', './icon.svg', './icon-192.png'];
+var FILES = ['./', './index.html', './styles.css?v=1', './app.js?v=1', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
 });
