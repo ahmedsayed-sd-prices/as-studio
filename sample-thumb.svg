@@ -6,7 +6,7 @@
   <path d="M22 168h176" stroke="#e9c46a" stroke-width="10" stroke-linecap="round"/>
   <path d="M110 52a64 64 0 0 1 64 64H46a64 64 0 0 1 64-64z" fill="#e9c46a"/>
 </g>
-<text x="1160" y="300" font-size="96" font-weight="700" fill="#f6f1e4" text-anchor="end">٥ خطوات</text>
+<text x="1160" y="300" font-size="96" font-weight="700" fill="#f6f1e4" text-anchor="end">خمس خطوات</text>
 <text x="1160" y="420" font-size="96" font-weight="700" fill="#f6f1e4" text-anchor="end">تختار بها اسم مشروعك</text>
 <text x="1160" y="530" font-size="40" fill="#e9c46a" text-anchor="end">نموذج من الاستوديو</text>
 <text x="1160" y="650" font-size="34" fill="#f6f1e4" opacity="0.75" text-anchor="end">A.S استوديو رقمي</text>
