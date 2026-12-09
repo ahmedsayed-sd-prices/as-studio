@@ -13,25 +13,25 @@
     { id: 'site',    name: 'موقع أو تطبيق ويب بسيط',  from: '30$',  sdg: '147,000 ج.س', d: 'صفحة أو تطبيق بسيط يشتغل على الموبايل، وبتشوفه قبل التسليم.' },
     { id: 'app',     name: 'تطبيق معقّد (نظام كامل)', from: '90$',  sdg: '440,000 ج.س', d: 'نظام كامل: شاشات متعددة، تسجيل دخول، لوحة تحكم، وقاعدة بيانات، وبتشوفه قبل التسليم.' },
     { id: 'android', name: 'تطبيق أندرويد (ملف APK)', from: '45$',  sdg: '220,000 ج.س', d: 'تطبيق أندرويد بيتثبت من ملف واحد، بيشتغل من غير نت، وبتستلم الملف جاهز للتوزيع.',
-      sample: { t: 'دليلك الحكومي — تطبيق أندرويد', s: 'صفحة تنزيل فيها فيديو وزر تنزيل الملف', u: 'https://ahmedsayed-sd-prices.github.io/downloads/dalilak/' } },
+      sample: { t: 'شاشات تطبيق جاهز', s: 'نموذج توضيحي لشاشات التطبيق اللي بتستلمه', img: 'sample-android.svg' } },
     { id: 'pwa',     name: 'تطبيق ويب يشتغل بدون نت', from: '35$',  sdg: '172,000 ج.س', d: 'تطبيق بيفتح من المتصفح وبيتثبت على الشاشة الرئيسية، وبيشتغل حتى لو النت قطع.',
-      sample: { t: 'أسعار اليوم — تطبيق ويب', s: 'بيانات حية وبيشتغل بدون نت', u: 'https://ahmedsayed-sd-prices.github.io/sudan-prices/' } },
+      sample: { t: 'تطبيق ويب بدون نت', s: 'نموذج توضيحي لواجهة بتشتغل بدون إنترنت', img: 'sample-pwa.svg' } },
     { id: 'shop',    name: 'نظام إدارة دكان أو متجر', from: '70$',  sdg: '343,000 ج.س', d: 'بيع وشراء ومخزون وحسابات الدكان في مكان واحد، بواجهة عربية بسيطة.',
-      sample: { t: 'دكاني — إدارة الدكان', s: 'نظام إدارة دكان كامل', u: 'https://ahmedsayed-sd-prices.github.io/dukkani/' } },
+      sample: { t: 'لوحة إدارة الدكان', s: 'نموذج توضيحي للمبيعات والمخزون', img: 'sample-shop.svg' } },
     { id: 'stock',   name: 'نظام مخزون وتوزيع',       from: '85$',  sdg: '416,000 ج.س', d: 'تسجيل الأصناف والكميات وحركة التوزيع، وتقارير بتوريك وين رايح شغلك.',
-      sample: { t: 'إيكو — نظام توزيع الأدوية', s: 'نظام إدارة وتوزيع', u: 'https://ahmedsayed-sd-prices.github.io/eco-pharma/' } },
+      sample: { t: 'شاشة المخزون والتوزيع', s: 'نموذج توضيحي لجدول الأصناف والنواقص', img: 'sample-stock.svg' } },
     { id: 'cash',    name: 'نظام حسابات وخزنة',       from: '85$',  sdg: '416,000 ج.س', d: 'دخل ومصروف ورصيد، وكل حركة مسجلة، مع ملخص واضح لآخر الشهر.',
-      sample: { t: 'خزنة', s: 'نظام حسابات وخزنة', u: 'https://ahmedsayed-sd-prices.github.io/khazna/' } },
+      sample: { t: 'شاشة الحسابات والخزنة', s: 'نموذج توضيحي للرصيد والحركات', img: 'sample-cash.svg' } },
     { id: 'guide',   name: 'دليل مدن وخدمات',         from: '30$',  sdg: '147,000 ج.س', d: 'محتوى مرتب في دليل سهل التصفح، بيشتغل على الموبايل وبدون تعقيد.',
-      sample: { t: 'دليل السفر بين المدن', s: 'دليل محتوى منظم', u: 'https://ahmedsayed-sd-prices.github.io/safar/' } },
+      sample: { t: 'واجهة دليل المدن', s: 'نموذج توضيحي لصفحات الدليل والبحث', img: 'sample-guide.svg' } },
     { id: 'jobs',    name: 'موقع وظائف وفرص',         from: '30$',  sdg: '147,000 ج.س', d: 'صفحة وظائف بتعرض الفرص وتستقبل الطلبات، وبتتحدث بسهولة.',
-      sample: { t: 'فرص عمل السودان', s: 'موقع وظائف وفرص', u: 'https://ahmedsayed-sd-prices.github.io/sudan-jobs/' } },
+      sample: { t: 'واجهة موقع الوظائف', s: 'نموذج توضيحي لبطاقات الفرص والتقديم', img: 'sample-jobs.svg' } },
     { id: 'calc',    name: 'حاسبة تفاعلية',           from: '25$',  sdg: '123,000 ج.س', d: 'حاسبة بتحسب النتيجة على طول حسب الأرقام اللي تدخلها، مع شرح بسيط لكل خطوة.',
-      sample: { t: 'حاسبة الطاقة الشمسية', s: 'حاسبة تفاعلية على الويب', u: 'https://ahmedsayed-sd-prices.github.io/solar/' } },
+      sample: { t: 'شاشة الحاسبة', s: 'نموذج توضيحي للمدخلات والنتيجة', img: 'sample-calc.svg' } },
     { id: 'motion',  name: 'موشن جرافيك',             from: '20$',  sdg: '98,000 ج.س', d: 'موشن قصير بعربي واضح، مناسب للإعلان أو التعريف بالخدمة.',
-      sample: { t: 'موشن جرافيك ٢٥ ثانية', s: 'موشن عمودي بتعليق عربي وموسيقى', u: 'https://ahmedsayed-sd-prices.github.io/studio/' } },
+      sample: { t: 'ستوري بورد موشن', s: 'نموذج توضيحي للقطات والتوقيت', img: 'sample-motion.svg' } },
     { id: 'walk',    name: 'عرض شاشات تطبيق (فيديو)', from: '20$',  sdg: '98,000 ج.س', d: 'فيديو قصير بيوري شاشات تطبيقك واحدة واحدة، جاهز للمتجر أو السوشيال.',
-      sample: { t: 'عرض شاشات تطبيق ٢٤ ثانية', s: 'جولة داخل تطبيق بتعليق عربي', u: 'https://ahmedsayed-sd-prices.github.io/studio/walkthrough/' } },
+      sample: { t: 'عرض شاشات تطبيق', s: 'نموذج توضيحي لثلاث شاشات في فيديو', img: 'sample-walk.svg' } },
     { id: 'logo',    name: 'لوجو وهوية',              from: '12$',  sdg: '59,000 ج.س',  d: 'لوجو بألوان وخطوط تناسب شغلك، وملفات جاهزة للاستخدام.' },
     { id: 'ident',   name: 'هوية بصرية كاملة',         from: '35$',  sdg: '172,000 ج.س', d: 'لوجو وألوان وخطوط، مع تطبيق الهوية على البطاقة والسوشيال.' },
     { id: 'trans',   name: 'ترجمة عربي / إنجليزي',     from: '5$',   sdg: '25,000 ج.س',  d: 'ترجمة نص أو فيديو، وبنراجعها معاك قبل التسليم.' },
@@ -396,6 +396,12 @@
     return '<div class="pricebox"><span class="price">' + esc(x.from) + '</span><span class="sdg">' + esc(x.sdg) + '</span></div>';
   }
   function sampCard(it) {
+    if (it.img) {
+      return '<div class="samp samp-shot">' +
+        '<div class="shot"><img src="' + esc(it.img) + '" alt="' + esc(it.t) + ' — نموذج توضيحي" loading="lazy" width="1200" height="800"></div>' +
+        '<div class="body"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></div>' +
+        '<a class="samp-cta" href="#/chat?t=' + encodeURIComponent('عايز شغل زي: ' + it.t) + '">عايز زي ده</a></div>';
+    }
     return '<div class="samp"><a class="samp-main" data-ext="1" href="' + esc(it.u) + '" target="_blank" rel="noopener">' +
       '<span class="play">▶</span><span class="body"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span></a>' +
       '<a class="samp-cta" href="#/chat?t=' + encodeURIComponent('عايز شغل زي: ' + it.t) + '">عايز زي ده</a></div>';

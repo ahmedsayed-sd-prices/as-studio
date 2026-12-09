@@ -283,3 +283,10 @@ body{
 .countdown span{font-size:11.5px;color:#c9bde6}
 .countdown.over{background:rgba(233,185,60,.10);border-color:rgba(233,185,60,.35)}
 .countdown.over b{color:#ffe9b0;font-size:13.5px}
+
+/* sample image cards (A.S. showcase pieces) */
+.samp.samp-shot{display:block;padding:10px}
+.samp-shot .shot{border-radius:11px;overflow:hidden;border:1px solid var(--line);background:#0a1430;line-height:0}
+.samp-shot .shot img{display:block;width:100%;height:auto}
+.samp-shot .body{padding:10px 4px 2px}
+.samp-shot .samp-cta{border:0;border-top:1px solid var(--line);justify-content:center;padding:9px 0 2px;margin-top:8px}
