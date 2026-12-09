@@ -21,6 +21,22 @@
   ];
 
 
+  var EXTRA = {
+    reel:    { get: ['ريل عمودي ٣٠–٦٠ ثانية جاهز للنشر', 'قص ونصوص على الشاشة وموسيقى', 'تصدير بمقاس المنصة اللي تختارها'], need: ['اللقطات أو الفيديو الخام', 'الهدف من الريل والمنصة', 'أي ستايل أو أمثلة بتحبها'] },
+    design:  { get: ['تصميم بمقاس المنصة', 'ملف جاهز للنشر', 'ضبط الألوان والخطوط على النسخة النهائية'], need: ['المقاس والمنصة', 'النص أو العرض المطلوب', 'اللوجو أو الألوان لو موجودة'] },
+    site:    { get: ['صفحة أو تطبيق ويب شغّال على الموبايل', 'معاينة حية قبل التسليم', 'تصميم عربي متوافق مع الموبايل'], need: ['فكرة الموقع والهدف منه', 'المحتوى أو الخدمات اللي تعرضها', 'أي أمثلة لمواقع بتحبها'] },
+    logo:    { get: ['لوجو بألوان وخطوط', 'ملفات جاهزة للاستخدام', 'نسخة فاتحة ونسخة غامقة'], need: ['اسم النشاط ووصفه', 'الاستخدام الأساسي (سوشيال، لافتة، موقع)', 'ألوان أو ستايل بتحبه'] },
+    ident:   { get: ['لوجو + ألوان + خطوط', 'تطبيقات الهوية على البطاقة والسوشيال', 'ملفات مرتبة للاستخدام'], need: ['اسم النشاط ووصفه', 'الاستخدام الأساسي', 'أمثلة هويات بتحبها'] },
+    trans:   { get: ['ترجمة عربي / إنجليزي', 'مراجعة قبل التسليم', 'ملف نصي منسق'], need: ['النص أو الملف', 'اتجاه الترجمة', 'أي مصطلحات لازم تفضل زي ما هي'] },
+    subs:    { get: ['تفريغ الكلام وترجمته', 'سيرتايتل محروق على الفيديو', 'ملف الفيديو النهائي'], need: ['الفيديو', 'اللغة المطلوبة', 'لو فيه أسماء أو مصطلحات مهمة'] },
+    write:   { get: ['نص عربي واضح', 'منشورات أو وصف خدمة', 'مراجعة قبل التسليم'], need: ['الموضوع والهدف', 'الجمهور المستهدف', 'النبرة اللي تحبها'] },
+    thumb:   { get: ['صورة مصغّرة بمقاس يوتيوب', 'خط واضح وصورة معبّرة', 'ملف جاهز للرفع'], need: ['عنوان الفيديو', 'صورة أو لقطة تفضلها', 'ألوان القناة لو موجودة'] },
+    landing: { get: ['صفحة تعريف بخدمة أو منتج', 'زرار تواصل مباشر', 'معاينة حية قبل التسليم'], need: ['الخدمة أو المنتج', 'العرض الأساسي', 'طريقة التواصل اللي تحبها'] },
+    bot:     { get: ['بوت تليجرام يرد على العملاء', 'يستقبل الطلبات ويجمع البيانات', 'تشغيل على حسابك'], need: ['نوع الأسئلة اللي يرد عليها', 'البيانات اللي تجمعها من العميل', 'اسم البوت المطلوب'] }
+  };
+  var SVC_GROUPS = { reel: ['فيديو'], design: ['تصميم وإعلان'], site: ['بوتات', 'صفحات تنزيل'], logo: ['تصميم وإعلان'], ident: ['تصميم وإعلان'], trans: ['ترجمة وسيرتايتل'], subs: ['ترجمة وسيرتايتل'], write: ['تصميم وإعلان'], thumb: ['تصميم وإعلان'], landing: ['صفحات تنزيل'], bot: ['بوتات'] };
+  var BRIEF = 'نوع الشغل: \nالمقاس أو المنصة: \nالموعد اللي محتاجه: \nالميزانية التقريبية: \nأمثلة أو ستايل بتحبه: ';
+
   var ICONS = {
     reel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" stroke="none"/></svg>',
     design: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="12" height="12" rx="2.5"/><path d="M9 21h9a3 3 0 0 0 3-3V9"/></svg>',
@@ -59,6 +75,11 @@
     ]}
   ];
 
+  var deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferredPrompt = e;
+    if (currentRoute === '#/home') { try { render(); } catch (err) {} }
+  });
   var view = document.getElementById('view');
   var toastEl = document.getElementById('toast');
   var toastTimer = null;
@@ -244,6 +265,8 @@
         '</div>' +
         '<div class="trust"><span>رد عليك داخل التطبيق</span><span>أسعار معلنة من البداية</span><span>معاينة قبل التسليم</span></div>' +
       '</section>' +
+      '<div class="btn-row" style="margin-bottom:12px"><a class="btn ghost" href="#/how">إزاي بنشتغل</a><a class="btn ghost" href="#/faq">أسئلة شائعة</a></div>' +
+      installHtml() +
       '<h2 class="h1">أشهر الخدمات</h2>' +
       SERVICES.slice(0, 4).map(serviceCard).join('') +
       '<a class="btn ghost" href="#/services" style="margin-top:2px">كل الخدمات</a>' +
@@ -252,17 +275,81 @@
   }
 
   function serviceCard(s) {
-    return '<a class="card" href="#/chat?s=' + s.id + '">' +
+    return '<a class="card" href="#/s/' + s.id + '">' +
       '<div class="svc"><div class="ico">' + (ICONS[s.id] || '') + '</div>' +
       '<div class="body"><div class="row"><h3>' + esc(s.name) + '</h3><span class="price">' + esc(s.from) + '</span></div>' +
-      '<p>' + esc(s.d) + '</p><span class="go">كلّمنا عنها ←</span></div></div></a>';
+      '<p>' + esc(s.d) + '</p><span class="go">التفاصيل والسعر ←</span></div></div></a>';
+  }
+
+  function ctaBar() { return '<a class="cta-bar" href="#/chat"><b>ابدأ محادثة</b><span>←</span></a>'; }
+  function sampCard(it) {
+    return '<div class="samp"><a class="samp-main" href="' + esc(it.u) + '" target="_blank" rel="noopener">' +
+      '<span class="play">▶</span><span class="body"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span></a>' +
+      '<a class="samp-cta" href="#/chat?t=' + encodeURIComponent('عايز شغل زي: ' + it.t) + '">عايز زي ده</a></div>';
+  }
+  function samplesFor(id) {
+    var groups = SVC_GROUPS[id] || [], out = [];
+    SAMPLES.forEach(function (g) { if (groups.indexOf(g.g) >= 0) out = out.concat(g.items); });
+    return out.slice(0, 3);
+  }
+  function serviceView(s) {
+    var x = EXTRA[s.id] || { get: [], need: [] }, rel = samplesFor(s.id);
+    return '<div class="fade"><a class="back" href="#/services">→ كل الخدمات</a>' +
+      '<div class="svchead"><div class="ico">' + (ICONS[s.id] || '') + '</div>' +
+      '<div><h2 class="h1">' + esc(s.name) + '</h2><span class="price">' + esc(s.from) + '</span></div></div>' +
+      '<p class="sub">' + esc(s.d) + '</p>' +
+      '<div class="panel"><h3>اللي بتاخده</h3><ul class="ticks">' + x.get.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
+      '<div class="panel"><h3>اللي محتاجينه منك</h3><ul class="ticks need">' + x.need.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
+      (rel.length ? '<div class="group-title">نماذج قريبة من الخدمة دي</div>' + rel.map(sampCard).join('') : '') +
+      '<a class="btn" href="#/chat?s=' + s.id + '" style="margin-top:12px">اطلب ' + esc(s.name) + '</a>' +
+      '<p class="note">السعر «من» — السعر النهائي بيتفق عليه قبل بدء الشغل، وبتشوف معاينة قبل التسليم.</p>' + ctaBar() + '</div>';
+  }
+  function howView() {
+    var steps = [
+      ['تكتب طلبك هنا', 'افتح محادثة واكتب اللي محتاجه: نوع الشغل، المقاس، والموعد اللي في دماغك.'],
+      ['بنرد ونحدد السعر النهائي', 'بنقرأ الطلب ونرد عليك في نفس المحادثة بسعر نهائي واضح قبل أي شغل.'],
+      ['بتشوف معاينة', 'بنشتغل ونوريك معاينة، وبنظبط اللي تحبه قبل التسليم.'],
+      ['تستلم الشغل', 'بناخد ٥٠٪ قبل البدء والباقي عند التسليم، والملفات بتوصلك جاهزة للاستخدام.']
+    ];
+    return '<div class="fade"><a class="back" href="#/home">→ الرئيسية</a><h2 class="h1">إزاي بنشتغل</h2>' +
+      '<p class="sub">أربع خطوات واضحة من أول رسالة لحد التسليم.</p>' +
+      '<ol class="steps">' + steps.map(function (st, i) {
+        return '<li><b>' + (i + 1) + '. ' + esc(st[0]) + '</b><p>' + esc(st[1]) + '</p></li>';
+      }).join('') + '</ol>' +
+      '<a class="btn" href="#/chat">ابدأ محادثة</a>' + ctaBar() + '</div>';
+  }
+  function faqView() {
+    var qs = [
+      ['إزاي بيتحدد السعر؟', 'كل خدمة لها سعر «من» معلن في التطبيق. السعر النهائي بيتحدد حسب حجم الشغل، وبنتفق عليه في المحادثة قبل ما نبدأ.'],
+      ['أدفع إمتى؟', '٥٠٪ قبل البدء والباقي عند التسليم. الدفع عبر بنكك أو محفظة إلكترونية أو USDT.'],
+      ['أشوف الشغل قبل ما أدفع الباقي؟', 'أيوه، بتشوف معاينة قبل التسليم، والباقي بيتدفع عند التسليم.'],
+      ['مين اللي بيرد عليّ؟', 'الاستوديو نفسه، في نفس المحادثة اللي بتفتحها من التطبيق. مفيش فورمات ولا إيميلات.'],
+      ['إيه اللي بيحصل لرسالتي ورقمي؟', 'بيوصلوا للاستوديو بس عشان يرد عليك، وما بيتشاركوش مع حد تاني.'],
+      ['ينفع أطلب حاجة مش في القائمة؟', 'اكتبها في المحادثة. لو نقدر نعملها هنقولك السعر، ولو مش شغلنا هنقولك كده.']
+    ];
+    return '<div class="fade"><a class="back" href="#/home">→ الرئيسية</a><h2 class="h1">أسئلة شائعة</h2>' +
+      '<p class="sub">إجابات مختصرة على اللي بيتسأل قبل الطلب.</p>' +
+      qs.map(function (q) { return '<details class="faq"><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>'; }).join('') +
+      '<a class="btn" href="#/chat" style="margin-top:12px">ابدأ محادثة</a>' + ctaBar() + '</div>';
+  }
+  function progressInner(status) {
+    var idx = status === 'closed' ? 3 : (status === 'answered' ? 2 : 1);
+    var labels = ['وصلت رسالتك', 'تم الرد', 'مكتمل'];
+    return labels.map(function (l, i) {
+      var st = (i + 1) < idx ? 'done' : ((i + 1) === idx ? 'now' : '');
+      return '<div class="pstep ' + st + '"><i>' + (i + 1) + '</i><span>' + l + '</span></div>';
+    }).join('');
+  }
+  function installHtml() {
+    return deferredPrompt ? '<button class="install" id="installBtn" type="button">ثبّت التطبيق على الشاشة الرئيسية</button>' : '';
   }
 
   function servicesView() {
     return '<div class="fade"><h2 class="h1">الخدمات</h2>' +
       '<p class="sub">اختار الخدمة اللي محتاجها واطلبها على طول.</p>' +
-      SERVICES.map(serviceCard).join('') +
-      '<p class="note">الأسعار «من» وبتتحدد نهائي حسب حجم الشغل. الدفع ٥٠٪ قبل البدء والباقي عند التسليم، عبر بنكك أو محفظة إلكترونية أو USDT.</p></div>';
+      '<input id="svcSearch" class="search" type="search" placeholder="دور على خدمة…" autocomplete="off">' +
+      '<div id="svcList">' + SERVICES.map(serviceCard).join('') + '</div>' +
+      '<p class="note">الأسعار «من» وبتتحدد نهائي حسب حجم الشغل. الدفع ٥٠٪ قبل البدء والباقي عند التسليم، عبر بنكك أو محفظة إلكترونية أو USDT.</p>' + ctaBar() + '</div>';
   }
 
   function workView() {
@@ -270,18 +357,15 @@
       '<p class="sub">دي نماذج من صنع الاستوديو — كلها تفتح وتشتغل من هنا.</p>';
     SAMPLES.forEach(function (grp) {
       out += '<div class="group-title">' + esc(grp.g) + '</div>';
-      grp.items.forEach(function (it) {
-        out += '<a class="samp" href="' + esc(it.u) + '" target="_blank" rel="noopener">' +
-          '<span class="play">▶</span><span class="body"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span></a>';
-      });
+      grp.items.forEach(function (it) { out += sampCard(it); });
     });
     out += '<p class="note">النماذج دي من شغلنا الخاص. شغل الزباين ما بنعرضه بدون إذن.</p>' +
-      '<a class="btn" href="#/chat" style="margin-top:12px">عايز شغل زي ده؟ كلّمنا</a></div>';
+      '<a class="btn" href="#/chat" style="margin-top:12px">عايز شغل زي ده؟ كلّمنا</a>' + ctaBar() + '</div>';
     return out;
   }
 
-  function chatView(pre) {
-    var prefill = pre ? 'عايز خدمة: ' + pre.name + ' (' + pre.from + ')' : '';
+  function chatView(pre, text) {
+    var prefill = pre ? 'عايز خدمة: ' + pre.name + ' (' + pre.from + ')' : (text || '');
     return '<div class="fade" id="chatRoot">' +
       '<div class="ordline"><b>محادثة الاستوديو</b><span class="status new" id="stPill">محادثة</span></div>' +
       '<p class="sub">اكتب اللي محتاجه هنا. بنرد عليك في نفس الصفحة، والمحادثة بتفضل محفوظة على جهازك.</p>' +
@@ -290,6 +374,7 @@
         '<time>الآن</time></div>' +
       '</div>' +
       chipsHtml() +
+      '<button class="brief" id="briefBtn" type="button">جهّز طلبك في ٥ سطور</button>' +
       '<form class="composer" id="cf"><textarea id="cm" rows="2" placeholder="اكتب رسالتك…">' + esc(prefill || getDraft('new')) + '</textarea>' +
         '<button class="btn" type="submit" id="sendBtn">إرسال</button></form>' +
       '<p class="note">لو الشبكة ضعيفة، الرسالة بتتبعت أول ما النت يرجع.</p>' +
@@ -303,6 +388,7 @@
     return '<div class="fade" id="threadRoot" data-id="' + esc(id) + '">' +
       '<div class="ordline"><b>محادثتك</b><span class="id">#' + esc(id) + '</span><span class="status ' + esc(o.status || 'new') + '" id="stPill">' + statusLabel(o.status) + '</span></div>' +
       '<p class="sub" id="stLine">' + esc(o.service || '') + '</p>' +
+      '<div class="prog" id="prog">' + progressInner(o.status) + '</div>' +
       '<div class="thread" id="msgs"><div class="empty">جارٍ تحميل المحادثة…</div></div>' +
       '<form class="composer" id="cf"><textarea id="cm" placeholder="اكتب رسالة للاستوديو…" rows="1">' + esc(getDraft(id)) + '</textarea>' +
         '<button class="btn" type="submit">إرسال</button></form>' +
@@ -339,6 +425,8 @@
     var wasNear = nearBottom();
     var pill = document.getElementById('stPill');
     if (pill) { pill.className = 'status ' + (o.status || 'new'); pill.textContent = statusLabel(o.status); }
+    var pg = document.getElementById('prog');
+    if (pg) pg.innerHTML = progressInner(o.status);
     var msgs = o.messages || [];
     var html = '';
     if (o.details) {
@@ -500,6 +588,31 @@
     })();
   }
 
+  function bindServices() {
+    var inp = document.getElementById('svcSearch');
+    var list = document.getElementById('svcList');
+    if (!inp || !list) return;
+    inp.addEventListener('input', function () {
+      var q = (inp.value || '').trim().toLowerCase();
+      var shown = 0;
+      Array.prototype.forEach.call(list.children, function (card, i) {
+        var sv = SERVICES[i] || {};
+        var hay = (sv.name + ' ' + sv.d + ' ' + sv.from).toLowerCase();
+        var ok = !q || hay.indexOf(q) >= 0;
+        card.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      });
+      var empty = document.getElementById('svcEmpty');
+      if (!empty) {
+        empty = document.createElement('div');
+        empty.id = 'svcEmpty'; empty.className = 'empty';
+        empty.textContent = 'مفيش خدمة بالاسم ده — اكتب طلبك في المحادثة وأحنا نقولك.';
+        list.parentNode.insertBefore(empty, list.nextSibling);
+      }
+      empty.hidden = shown > 0;
+    });
+  }
+
   function bindChat() {
     stopPoll();
     var form = document.getElementById('cf');
@@ -509,6 +622,12 @@
       ta.addEventListener('input', function () { saveDraft('new', ta.value); });
       if (!ta.value) { try { ta.focus(); } catch (e) {} }
     }
+    var bb = document.getElementById('briefBtn');
+    if (bb) bb.addEventListener('click', function () {
+      if (!ta) return;
+      ta.value = BRIEF; saveDraft('new', ta.value);
+      try { ta.focus(); } catch (e) {}
+    });
     Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (b) {
       b.addEventListener('click', function () {
         var x = SERVICES.filter(function (y) { return y.id === b.getAttribute('data-svc'); })[0];
@@ -531,13 +650,21 @@
     stopPoll();
     currentRoute = route;
 
-    if (route === '#/services') view.innerHTML = servicesView();
+    if (route === '#/services') { view.innerHTML = servicesView(); bindServices(); }
+    else if (route.indexOf('#/s/') === 0) {
+      var sid = route.slice(4);
+      var svc = SERVICES.filter(function (x) { return x.id === sid; })[0];
+      view.innerHTML = svc ? serviceView(svc) : servicesView();
+      if (!svc) bindServices();
+    }
+    else if (route === '#/how') view.innerHTML = howView();
+    else if (route === '#/faq') view.innerHTML = faqView();
     else if (route === '#/work') view.innerHTML = workView();
     else if (route === '#/chat' || route === '#/order') {
       var pre = qs.s ? SERVICES.filter(function (x) { return x.id === qs.s; })[0] : null;
       var list0 = orders();
-      if (!pre && list0.length) { location.hash = '#/t/' + list0[0].id; return; }
-      view.innerHTML = chatView(pre);
+      if (!pre && !qs.t && list0.length) { location.hash = '#/t/' + list0[0].id; return; }
+      view.innerHTML = chatView(pre, qs.t);
       bindChat();
     }
     else if (route.indexOf('#/t/') === 0) {
@@ -548,7 +675,7 @@
     else if (route === '#/orders') { view.innerHTML = ordersView(); refreshCaches(); }
     else view.innerHTML = home();
 
-    var tab = route === '#/services' ? 'services' : route === '#/work' ? 'work' :
+    var tab = (route === '#/services' || route.indexOf('#/s/') === 0) ? 'services' : route === '#/work' ? 'work' :
       (route === '#/orders' || route.indexOf('#/t/') === 0 || route === '#/chat') ? 'orders' : 'home';
     Array.prototype.forEach.call(document.querySelectorAll('.tabs a'), function (a) {
       a.classList.toggle('on', a.getAttribute('data-tab') === tab);
@@ -556,6 +683,17 @@
     window.scrollTo(0, 0);
     paintBadge();
     netBar();
+    var rc = document.getElementById('resumeChip');
+    if (rc) {
+      var lo = orders()[0];
+      if (lo) { rc.href = '#/t/' + lo.id; rc.hidden = false; } else { rc.hidden = true; }
+    }
+    var ib = document.getElementById('installBtn');
+    if (ib) ib.addEventListener('click', function () {
+      if (!deferredPrompt) return;
+      try { deferredPrompt.prompt(); } catch (e) {}
+      deferredPrompt = null; ib.hidden = true;
+    });
 
     var f = document.getElementById('of');
     if (f) f.addEventListener('submit', function (e) { e.preventDefault(); startChat(f); });
