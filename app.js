@@ -181,7 +181,7 @@
     if (n > 0) { el.textContent = n > 9 ? '٩+' : String(n); el.hidden = false; }
     else { el.hidden = true; el.textContent = ''; }
   }
-  var refreshing = false;
+  var refreshing = false, ordersSig = '';
   function refreshCaches() {
     if (refreshing) return;
     var list = orders().slice(0, 8), i = 0;
@@ -191,7 +191,10 @@
       if (i >= list.length) {
         refreshing = false;
         paintBadge();
-        if (currentRoute === '#/orders') { try { view.innerHTML = ordersView(); } catch (e) {} }
+        if (currentRoute === '#/orders') {
+          var sig = orders().map(function (x) { return x.id + '|' + x.status + '|' + (x.lastAt || 0) + '|' + (x.last || ''); }).join('~');
+          if (sig !== ordersSig) { ordersSig = sig; try { view.innerHTML = ordersView(); } catch (e) {} }
+        }
         return;
       }
       var o = list[i++];
@@ -594,7 +597,7 @@
     cdTimer = setInterval(tick, 1000);
   }
 
-  var threadFirstPaint = true, scrollRef = null;
+  var threadFirstPaint = true, scrollRef = null, visHandler = null;
   function nearBottom() {
     var y = window.pageYOffset || document.documentElement.scrollTop || 0;
     return (document.body.scrollHeight - (y + window.innerHeight)) < 160;
@@ -636,11 +639,15 @@
     bindJump();
     loadThread(id);
     pollTimer = setInterval(function () { loadThread(id, true); }, POLL);
-    document.addEventListener('visibilitychange', function onVis() {
-      if (document.hidden) { stopPoll(); }
-      else if (location.hash.indexOf('#/t/' + id) === 0) { loadThread(id, true); }
-      document.removeEventListener('visibilitychange', onVis);
-    });
+    if (visHandler) document.removeEventListener('visibilitychange', visHandler);
+    visHandler = function () {
+      if (document.hidden) { stopPoll(); return; }
+      if (location.hash.indexOf('#/t/' + id) === 0) {
+        loadThread(id, true);
+        if (!pollTimer) pollTimer = setInterval(function () { loadThread(id, true); }, POLL);
+      }
+    };
+    document.addEventListener('visibilitychange', visHandler);
     var form = document.getElementById('cf');
     if (form) form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -720,7 +727,16 @@
           saveOrder({ id: j.id, token: j.token, service: '', name: '', phone: '', status: 'new', createdAt: Date.now(), last: (d.text || '').slice(0, 90), lastAt: Date.now() });
         }
         next();
-      }).catch(function () { rest = q.slice(i - 1); lsSet(LQ, rest); netBar(); });
+      }).catch(function (err) {
+        var hard = err && /^(closed|not-found|denied|empty|too-many)$/.test(err.message);
+        if (hard) {
+          lsSet(LQ, rest.concat(q.slice(i)));
+          toast('رسالة كانت محفوظة ما بقت تنفع في المحادثة دي — اكتبها من جديد لو لسه محتاجها', true);
+          netBar();
+          return;
+        }
+        rest = q.slice(i - 1); lsSet(LQ, rest); netBar();
+      });
     })();
   }
 
@@ -809,7 +825,11 @@
       view.innerHTML = threadView(id);
       bindThread(id);
     }
-    else if (route === '#/orders') { view.innerHTML = ordersView(); refreshCaches(); }
+    else if (route === '#/orders') {
+      view.innerHTML = ordersView();
+      ordersSig = orders().map(function (x) { return x.id + '|' + x.status + '|' + (x.lastAt || 0) + '|' + (x.last || ''); }).join('~');
+      refreshCaches();
+    }
     else view.innerHTML = home();
 
     var tab = (route === '#/services' || route.indexOf('#/s/') === 0) ? 'services' : route === '#/work' ? 'work' :
@@ -832,7 +852,7 @@
     var rc = document.getElementById('resumeChip');
     if (rc) {
       var lo = orders()[0];
-      if (lo) { rc.href = '#/t/' + lo.id; rc.hidden = false; } else { rc.hidden = true; }
+      if (lo && route !== '#/t/' + lo.id) { rc.href = '#/t/' + lo.id; rc.hidden = false; } else { rc.hidden = true; }
     }
     var ib = document.getElementById('installBtn');
     if (ib) ib.addEventListener('click', function () {
