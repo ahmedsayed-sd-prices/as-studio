@@ -23,7 +23,7 @@
   var RATE = { sdg: 4886, date: '٩ ديسمبر ٢٠٢٦', src: 'وسيط أسعار ١١ بنكاً' };
   var SERVICES = [
     { id: 'reel',    name: 'مونتاج ريلز',            from: '10$',  sdg: '49,000 ج.س',  d: 'ريل عمودي ٣٠–٦٠ ثانية، مقصوص ومنسّق، مع نصوص على الشاشة وموسيقى، وجاهز للنشر على طول.',
-      sample: { t: 'ريل عمودي جاهز', s: 'نموذج من الاستوديو: قص ومقاسات وخط زمن', img: 'sample-reel.svg' } },
+      sample: { t: 'ريل عمودي جاهز', s: 'نموذج من الاستوديو: ريل منشور فعلاً — شغّله هنا', img: 'sample-reel.svg', live: 'https://www.youtube.com/embed/t-BFtpChLHI?rel=0', hint: 'فيديو حقيقي من شغلنا، شغّله وشوفه' } },
     { id: 'design',  name: 'تصميم جرافيك',            from: '5$',   sdg: '25,000 ج.س',  d: 'بوست أو ستوري أو بنر بمقاس المنصة، جاهز للنشر زي ما هو.',
       sample: { t: 'بوست وستوري', s: 'نموذج من الاستوديو: تصاميم بمقاسات المنصة', img: 'sample-design.svg' } },
     { id: 'site',    name: 'موقع أو تطبيق ويب بسيط',  from: '30$',  sdg: '147,000 ج.س', d: 'صفحة أو تطبيق بسيط يشتغل على الموبايل، وبتشوفه قبل التسليم.',
@@ -224,7 +224,7 @@
     if (lb) {
       var box = lb.parentNode;
       var src = box.getAttribute('data-live') || '';
-      if (src) box.innerHTML = '<iframe class="liveframe" src="' + esc(src) + '" loading="lazy" title="نموذج من الاستوديو"></iframe>';
+      if (src) box.innerHTML = '<iframe class="liveframe" src="' + esc(src) + '" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="نموذج من الاستوديو"></iframe>';
       return;
     }
     var a = e.target;
@@ -544,7 +544,7 @@
         '<div class="body"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></div>' +
         '<div class="livebox" data-live="' + esc(it.live) + '">' +
         '<button class="btn live-open" type="button">شغّل النموذج الحقيقي</button>' +
-        '<small class="live-hint">تطبيق حقيقي بيشتغل هنا، جرّبه بنفسك</small></div>' +
+        '<small class="live-hint">' + esc(it.hint || 'تطبيق حقيقي بيشتغل هنا، جرّبه بنفسك') + '</small></div>' +
         '<a class="samp-cta" href="#/chat?t=' + encodeURIComponent('عايز شغل زي: ' + it.t) + '">عايز زي ده</a></div>';
     }
     if (it.audio) {
