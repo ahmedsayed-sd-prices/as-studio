@@ -1,0 +1,1209 @@
+/* استوديو A.S. الرقمي — تطبيق العملاء */
+(function () {
+  'use strict';
+
+  var API = 'https://as-studio-api.pages.dev';
+  var API2 = 'https://studio-orders.n0otnam0e.workers.dev';
+  var HOSTKEY = 'as_host_v1';
+  try {
+    if (localStorage.getItem('as_host_v2') !== '1') {
+      localStorage.removeItem(HOSTKEY);
+      localStorage.setItem('as_host_v2', '1');
+    }
+  } catch (e) {}
+  var CKKEY = 'as_client_v1';
+  function clientKey() {
+    var k = lsGet(CKKEY, '');
+    if (!k) { k = 'a:' + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10); lsSet(CKKEY, k); }
+    return k;
+  }
+  var LS = 'as_orders_v1', LQ = 'as_queue_v1', LT = 'as_thread_', SK = 'as_seen_', LD = 'as_draft_';
+  var POLL = 25000;
+
+  var RATE = { sdg: 4886, date: '٩ ديسمبر ٢٠٢٦', src: 'وسيط أسعار ١١ بنكاً' };
+  var SERVICES = [
+    { id: 'reel',    name: 'مونتاج ريلز',            from: '10$',  sdg: '49,000 ج.س',  d: 'ريل عمودي ٣٠–٦٠ ثانية، مقصوص ومنسّق، مع نصوص على الشاشة وموسيقى، وجاهز للنشر على طول.',
+      sample: { t: 'ريل عمودي جاهز', s: 'نموذج من الاستوديو: ريل منشور فعلاً — شغّله هنا', img: 'sample-reel.svg', live: 'https://www.youtube.com/embed/t-BFtpChLHI?rel=0', hint: 'فيديو حقيقي من شغلنا، شغّله وشوفه' } },
+    { id: 'design',  name: 'تصميم جرافيك',            from: '5$',   sdg: '25,000 ج.س',  d: 'بوست أو ستوري أو بنر بمقاس المنصة، جاهز للنشر زي ما هو.',
+      sample: { t: 'بوست وستوري', s: 'نموذج من الاستوديو: تصاميم بمقاسات المنصة', img: 'sample-design.svg' } },
+    { id: 'site',    name: 'موقع أو تطبيق ويب بسيط',  from: '30$',  sdg: '147,000 ج.س', d: 'صفحة أو تطبيق بسيط يشتغل على الموبايل، وبتشوفه قبل التسليم.',
+      sample: { t: 'صفحة سريعة', s: 'نموذج من الاستوديو: صفحة تفتح على الموبايل', img: 'sample-site.svg' } },
+    { id: 'app',     name: 'تطبيق معقّد (نظام كامل)', from: '90$',  sdg: '440,000 ج.س', d: 'نظام كامل: شاشات متعددة، تسجيل دخول، لوحة تحكم، وقاعدة بيانات، وبتشوفه قبل التسليم.',
+      sample: { t: 'لوحة تحكم', s: 'نموذج من الاستوديو: طلبات وصلاحيات وقاعدة بيانات', img: 'sample-app.svg' } },
+    { id: 'android', name: 'تطبيق أندرويد (ملف APK)', from: '45$',  sdg: '220,000 ج.س', d: 'تطبيق أندرويد بيتثبت من ملف واحد، بيشتغل من غير نت، وبتستلم الملف جاهز للتوزيع.',
+      sample: { t: 'شاشات تطبيق جاهز', s: 'نموذج توضيحي لشاشات التطبيق اللي بتستلمه', img: 'sample-android.svg' } },
+    { id: 'pwa',     name: 'تطبيق ويب يشتغل بدون نت', from: '35$',  sdg: '172,000 ج.س', d: 'تطبيق بيفتح من المتصفح وبيتثبت على الشاشة الرئيسية، وبيشتغل حتى لو النت قطع.',
+      sample: { t: 'تطبيق ويب بدون نت', s: 'نموذج توضيحي لواجهة بتشتغل بدون إنترنت', img: 'sample-pwa.svg', live: 'https://ahmedsayed-sd-prices.github.io/sudan-prices/' } },
+    { id: 'shop',    name: 'نظام إدارة دكان أو متجر', from: '70$',  sdg: '343,000 ج.س', d: 'بيع وشراء ومخزون وحسابات الدكان في مكان واحد، بواجهة عربية بسيطة.',
+      sample: { t: 'لوحة إدارة الدكان', s: 'نموذج توضيحي للمبيعات والمخزون', img: 'sample-shop.svg', live: 'https://ahmedsayed-sd-prices.github.io/dukkani/' } },
+    { id: 'stock',   name: 'نظام مخزون وتوزيع',       from: '85$',  sdg: '416,000 ج.س', d: 'تسجيل الأصناف والكميات وحركة التوزيع، وتقارير بتوريك وين رايح شغلك.',
+      sample: { t: 'شاشة المخزون والتوزيع', s: 'نموذج توضيحي لجدول الأصناف والنواقص', img: 'sample-stock.svg' } },
+    { id: 'cash',    name: 'نظام حسابات وخزنة',       from: '85$',  sdg: '416,000 ج.س', d: 'دخل ومصروف ورصيد، وكل حركة مسجلة، مع ملخص واضح لآخر الشهر.',
+      sample: { t: 'شاشة الحسابات والخزنة', s: 'نموذج توضيحي للرصيد والحركات', img: 'sample-cash.svg', live: 'https://ahmedsayed-sd-prices.github.io/khazna/' } },
+    { id: 'guide',   name: 'دليل مدن وخدمات',         from: '30$',  sdg: '147,000 ج.س', d: 'محتوى مرتب في دليل سهل التصفح، بيشتغل على الموبايل وبدون تعقيد.',
+      sample: { t: 'واجهة دليل المدن', s: 'نموذج توضيحي لصفحات الدليل والبحث', img: 'sample-guide.svg', live: 'https://ahmedsayed-sd-prices.github.io/sd-gov-guide/' } },
+    { id: 'jobs',    name: 'موقع وظائف وفرص',         from: '30$',  sdg: '147,000 ج.س', d: 'صفحة وظائف بتعرض الفرص وتستقبل الطلبات، وبتتحدث بسهولة.',
+      sample: { t: 'واجهة موقع الوظائف', s: 'نموذج توضيحي لبطاقات الفرص والتقديم', img: 'sample-jobs.svg', live: 'https://ahmedsayed-sd-prices.github.io/sudan-jobs/' } },
+    { id: 'calc',    name: 'حاسبة تفاعلية',           from: '25$',  sdg: '123,000 ج.س', d: 'حاسبة بتحسب النتيجة على طول حسب الأرقام اللي تدخلها، مع شرح بسيط لكل خطوة.',
+      sample: { t: 'شاشة الحاسبة', s: 'نموذج توضيحي للمدخلات والنتيجة', img: 'sample-calc.svg', live: 'https://ahmedsayed-sd-prices.github.io/solar/' } },
+    { id: 'motion',  name: 'موشن جرافيك',             from: '20$',  sdg: '98,000 ج.س', d: 'موشن قصير بعربي واضح، مناسب للإعلان أو التعريف بالخدمة.',
+      sample: { t: 'موشن جرافيك', s: 'نموذج من الاستوديو: فيديو حقيقي من شغلنا، شغّله هنا', img: 'sample-motion.svg', video: 'clip-v2.mp4' } },
+    { id: 'walk',    name: 'عرض شاشات تطبيق (فيديو)', from: '20$',  sdg: '98,000 ج.س', d: 'فيديو قصير بيوري شاشات تطبيقك واحدة واحدة، جاهز للمتجر أو السوشيال.',
+      sample: { t: 'عرض شاشات تطبيق', s: 'نموذج من الاستوديو: فيديو حقيقي من شغلنا، شغّله هنا', img: 'sample-walk.svg', video: 'clip-v2.mp4' } },
+    { id: 'logo',    name: 'لوجو وهوية',              from: '12$',  sdg: '59,000 ج.س',  d: 'لوجو بألوان وخطوط تناسب شغلك، وملفات جاهزة للاستخدام.',
+      sample: { t: 'شعار ونسخ', s: 'نموذج من الاستوديو: الشعار ونسخه والألوان', img: 'sample-logo.svg' } },
+    { id: 'ident',   name: 'هوية بصرية كاملة',         from: '35$',  sdg: '172,000 ج.س', d: 'لوجو وألوان وخطوط، مع تطبيق الهوية على البطاقة والسوشيال.',
+      sample: { t: 'ملف الهوية', s: 'نموذج من الاستوديو: شعار وألوان وكارت عمل', img: 'sample-ident.svg' } },
+    { id: 'trans',   name: 'ترجمة عربي / إنجليزي',     from: '5$',   sdg: '25,000 ج.س',  d: 'ترجمة نص أو فيديو، وبنراجعها معاك قبل التسليم.',
+      sample: { t: 'نص عربي وإنجليزي', s: 'نموذج من الاستوديو: النص الأصلي والترجمة', img: 'sample-trans.svg' } },
+    { id: 'subs',    name: 'ترجمة وسيرتايتل',          from: '9$',   sdg: '44,000 ج.س',  d: 'بنفرّغ الكلام ونترجمه، ونحرّق السيرتايتل على الفيديو.',
+      sample: { t: 'سيرتايتل على الفيديو', s: 'نموذج من الاستوديو: الترجمة وملف SRT', img: 'sample-subs.svg' } },
+    { id: 'transcribe', name: 'تفريغ صوتي',          from: '5$',   sdg: '25,000 ج.س',  d: 'نفرّغ التسجيل ونكتبه نص عربي مرتب، ونقدر نطلع منه سيرتايتل موقّت.',
+      sample: { t: 'نموذج تفريغ صوتي', s: 'نموذج من الاستوديو: تسجيل حقيقي ١٥ ثانية ← نص عربي مرتب',
+        img: 'sample-transcript.jpg', audio: 'sample-transcribe.mp3',
+        tr: 'حلم رائع. نعم، وأخشى أن يبقى حلماً. ولكن بودي لو كان في استطاعتي أن أصف لك نوعاً من التغيير، شيئاً ما، أي شيء، لأخلصك من هذا الوسط الموحش بعض الوقت.' } },
+    { id: 'write',   name: 'كتابة محتوى عربي',         from: '5$',   sdg: '25,000 ج.س',  d: 'منشورات أو وصف خدمات بكلام واضح يوصّل فكرتك.',
+      sample: { t: 'مقال منسّق', s: 'نموذج من الاستوديو: عنوان وفقرات ونقاط', img: 'sample-write.svg' } },
+    { id: 'thumb',   name: 'ثامبنيل يوتيوب',           from: '6$',   sdg: '30,000 ج.س',  d: 'صورة مصغّرة بخط واضح وصورة معبّرة، ترفع نسبة الضغط.',
+      sample: { t: 'ثامبنيل ١٢٨٠×٧٢٠', s: 'نموذج من الاستوديو: نص كبير يقرأه من الموبايل', img: 'sample-thumb.svg' } },
+    { id: 'landing', name: 'صفحة هبوط',                from: '25$',  sdg: '123,000 ج.س', d: 'صفحة تعريف بخدمة أو منتج، مع زرار تواصل مباشر.',
+      sample: { t: 'صفحة هبوط', s: 'نموذج من الاستوديو: عنوان وزر واضح', img: 'sample-landing.svg' } },
+    { id: 'bot',     name: 'بوت تليجرام',              from: '25$',  sdg: '123,000 ج.س', d: 'بوت تليجرام بيرد على عملائك، ويجاوب على الأسئلة، ويستقبل الطلبات.',
+      sample: { t: 'محادثة البوت', s: 'نموذج من الاستوديو: أزرار وردود جاهزة', img: 'sample-bot.svg' } },
+    { id: 'edit',    name: 'مونتاج فيديو (يوتيوب وقصير)', from: '10$', sdg: '49,000 ج.س', d: 'مونتاج فيديو بانتقالات وتايبوغرافي ومزج صوت، أفقي أو عمودي، وبتستلم الملف جاهز للنشر.',
+      sample: { t: 'مونتاج فيديو', s: 'نموذج من الاستوديو: فيديو منشور فعلاً — شغّله هنا', img: 'sample-edit.jpg', live: 'https://www.youtube.com/embed/m2zQ1wRZmqA?rel=0', hint: 'فيديو حقيقي من شغلنا على قناة تانية، شغّله وشوفه' } },
+    { id: 'ui',      name: 'تصميم واجهة تطبيق',        from: '30$',  sdg: '147,000 ج.س', d: 'شاشات تطبيق مرتبة بألوان وخطوط واضحة، بتشوفها قبل التنفيذ، وبتستلم ملفات جاهزة للمبرمج.',
+      sample: { t: 'واجهة تطبيق', s: 'نموذج من الاستوديو: شاشات بحث وسلة وإضافة', img: 'sample-ui.jpg' } },
+    { id: 'social',  name: 'تصميم بوستات وستوري (باقة ٥)', from: '25$', sdg: '123,000 ج.س', d: 'خمسة تصاميم سوشيال بهوية واحدة، بوستات أو ستوري بمقاس المنصة، جاهزة للنشر.',
+      sample: { t: 'بوست عرض', s: 'نموذج من الاستوديو: بوست عرض بهوية موحدة', img: 'sample-social.jpg' } },
+    { id: 'ad',      name: 'إعلان منتج (ريل قصير)',    from: '10$',  sdg: '49,000 ج.س', d: 'إعلان قصير لمنتجك بترجمة عربية وموسيقى، جاهز للنشر على السوشيال.',
+      sample: { t: 'إعلان منتج ١٨ ثانية', s: 'نموذج من الاستوديو: إعلان ريل بترجمة وموسيقى', img: 'sample-ad.jpg', vid: 'https://ahmedsayed-sd-prices.github.io/studio/ad/' } },
+    { id: 'store',   name: 'متجر إلكتروني (بيع أونلاين)', from: '70$', sdg: '343,000 ج.س', d: 'متجر بيع أونلاين: منتجات، سلة، وإتمام الطلب، وبيوصلك الطلب في مكان واحد.',
+      sample: { t: 'صفحة المتجر', s: 'نموذج من الاستوديو: منتجات وسلة وإتمام طلب', img: 'sample-store.svg' } },
+    { id: 'deck',    name: 'عرض تقديمي (سلايدات)',     from: '20$',  sdg: '98,000 ج.س', d: 'عرض تقديمي مرتب بالعربي: شرائح واضحة، أرقام، وخلاصة، جاهز للاجتماع أو العرض.',
+      sample: { t: 'شرائح العرض', s: 'نموذج من الاستوديو: شرائح وأرقام وخلاصة', img: 'sample-deck.svg' } },
+    { id: 'data',    name: 'إدخال وتنظيم بيانات',      from: '10$',  sdg: '49,000 ج.س', d: 'إدخال بياناتك في ملف مرتب: توحيد الأرقام، ترتيب الصفوف، وملخص في الآخر.',
+      sample: { t: 'ملف بيانات منظّم', s: 'نموذج من الاستوديو: صفوف وملخص', img: 'sample-data.svg' } },
+    { id: 'research',name: 'بحث وتجميع معلومات',        from: '10$',  sdg: '49,000 ج.س', d: 'بحث مرتب بمصادره: تجميع المعلومات، ترتيبها، وخلاصة تقرأها في دقيقة.',
+      sample: { t: 'تقرير بحث', s: 'نموذج من الاستوديو: نتائج ومصادر وخلاصة', img: 'sample-research.svg' } }
+  ];
+
+
+  var EXTRA = {
+    android: { get: ['ملف APK جاهز للتثبيت', 'بيشتغل من غير نت', 'بيتحدث أول ما يرجع الاتصال'], need: ['فكرة التطبيق ومحتواه', 'الشاشات الأساسية', 'الاسم والأيقونة لو عندك'] },
+    pwa:     { get: ['يفتح من المتصفح ويتثبت على الشاشة', 'بيشتغل بدون نت', 'تحديثات تظهر لوحدها'], need: ['المحتوى أو البيانات اللي يعرضها', 'الشاشات المطلوبة', 'الاسم والأيقونة'] },
+    shop:    { get: ['بيع وشراء ومخزون', 'حسابات الدكان وملخص يومي', 'واجهة عربية بسيطة'], need: ['نوع البضاعة والأسعار', 'هل في أكثر من مستخدم', 'أي تقارير محتاجها'] },
+    stock:   { get: ['تسجيل الأصناف والكميات', 'حركة التوزيع والتقارير', 'تنبيهات النقص'], need: ['الأصناف أو الفئات', 'مين اللي بيستخدم النظام', 'طريقة التوزيع الحالية'] },
+    cash:    { get: ['دخل ومصروف ورصيد', 'كل حركة مسجلة بتاريخها', 'ملخص واضح لآخر الشهر'], need: ['أنواع الحركات اللي تسجلها', 'هل في أكثر من خزنة', 'أي تقرير محتاجه'] },
+    guide:   { get: ['محتوى مرتب وسهل التصفح', 'بحث سريع', 'يشتغل على الموبايل'], need: ['نوع المحتوى وأقسامه', 'مصدر البيانات', 'الشعار لو موجود'] },
+    jobs:    { get: ['صفحة وظائف مرتبة', 'استقبال الطلبات', 'تحديث الفرص بسهولة'], need: ['نوع الوظائف', 'طريقة استقبال الطلبات', 'أي فلترة محتاجها'] },
+    calc:    { get: ['نتيجة فورية حسب الأرقام', 'شرح بسيط لكل خطوة', 'يشتغل على الموبايل'], need: ['المعادلة أو طريقة الحساب', 'المدخلات المطلوبة', 'أمثلة على نتائج متوقعة'] },
+    motion:  { get: ['موشن قصير بعربي واضح', 'موسيقى مناسبة', 'مقاس يناسب المنصة'], need: ['الفكرة أو النص', 'المدة التقريبية', 'أي ستايل بتحبه'] },
+    walk:    { get: ['فيديو بيوري شاشات تطبيقك', 'تعليق عربي واضح', 'جاهز للمتجر والسوشيال'], need: ['صور أو لقطات الشاشات', 'الترتيب اللي تحبه', 'اسم التطبيق'] },
+    reel:    { get: ['ريل عمودي ٣٠–٦٠ ثانية جاهز للنشر', 'قص ونصوص على الشاشة وموسيقى', 'تصدير بمقاس المنصة اللي تختارها'], need: ['اللقطات أو الفيديو الخام', 'الهدف من الريل والمنصة', 'أي ستايل أو أمثلة بتحبها'] },
+    design:  { get: ['تصميم بمقاس المنصة', 'ملف جاهز للنشر', 'ضبط الألوان والخطوط على النسخة الأخيرة'], need: ['المقاس والمنصة', 'النص أو العرض المطلوب', 'اللوجو أو الألوان لو موجودة'] },
+    site:    { get: ['صفحة أو تطبيق بسيط يشتغل على الموبايل', 'بتشوفه قبل التسليم', 'تصميم عربي مرتاح على الموبايل'], need: ['فكرة الموقع والهدف منه', 'المحتوى أو الخدمات اللي تعرضها', 'أي أمثلة لمواقع بتحبها'] },
+    app:     { get: ['نظام كامل بعدة شاشات', 'تسجيل دخول ولوحة تحكم', 'قاعدة بيانات، وبتشوفه قبل التسليم'], need: ['فكرة النظام والمشكلة اللي بيحلها', 'الشاشات أو الوظائف الأساسية', 'أمثلة لتطبيقات بتحبها'] },
+    logo:    { get: ['لوجو بألوان وخطوط', 'ملفات جاهزة للاستخدام', 'نسخة فاتحة ونسخة غامقة'], need: ['اسم النشاط ووصفه', 'الاستخدام الأساسي (سوشيال، لافتة، موقع)', 'ألوان أو ستايل بتحبه'] },
+    ident:   { get: ['لوجو وألوان وخطوط', 'تطبيق الهوية على البطاقة والسوشيال', 'ملفات مرتبة للاستخدام'], need: ['اسم النشاط ووصفه', 'الاستخدام الأساسي', 'أمثلة هويات بتحبها'] },
+    trans:   { get: ['ترجمة عربي / إنجليزي', 'مراجعة معاك قبل التسليم', 'ملف نصي منسق'], need: ['النص أو الملف', 'اتجاه الترجمة', 'أي مصطلحات لازم تفضل زي ما هي'] },
+    subs:    { get: ['تفريغ الكلام وترجمته', 'سيرتايتل محروق على الفيديو', 'ملف الفيديو النهائي'], need: ['الفيديو', 'اللغة المطلوبة', 'لو فيه أسماء أو مصطلحات مهمة'] },
+    transcribe: { get: ['نص عربي مرتب وجاهز للنسخ', 'مراجعة معاك قبل التسليم', 'سيرتايتل موقّت لو طلبته'], need: ['التسجيل الصوتي أو ملف الفيديو', 'اللهجة أو اللغة', 'لو فيه أسماء أو مصطلحات مهمة'] },
+    write:   { get: ['نص عربي واضح', 'منشورات أو وصف خدمة', 'مراجعة معاك قبل التسليم'], need: ['الموضوع والهدف', 'الجمهور المستهدف', 'النبرة اللي تحبها'] },
+    thumb:   { get: ['صورة مصغّرة بمقاس يوتيوب', 'خط واضح وصورة معبّرة', 'ملف جاهز للرفع'], need: ['عنوان الفيديو', 'صورة أو لقطة تفضلها', 'ألوان القناة لو موجودة'] },
+    landing: { get: ['صفحة تعريف بخدمة أو منتج', 'زرار تواصل مباشر', 'بتشوفها قبل التسليم'], need: ['الخدمة أو المنتج', 'العرض الأساسي', 'طريقة التواصل اللي تحبها'] },
+    bot:     { get: ['بوت تليجرام بيرد على العملاء', 'يستقبل الطلبات ويجمع البيانات', 'بيشتغل على حسابك'], need: ['نوع الأسئلة اللي يرد عليها', 'البيانات اللي تجمعها من العميل', 'اسم البوت المطلوب'] },
+    edit:    { get: ['مونتاج مرتب وانتقالات نظيفة', 'تايبوغرافي ومزج صوت', 'ملف جاهز للنشر بمقاس المنصة'], need: ['اللقطات الخام', 'المدة والمنصة', 'ستايل أو أمثلة بتحبها'] },
+    ui:      { get: ['شاشات مرتبة بألوان وخطوط واضحة', 'بتشوفها قبل التنفيذ', 'ملفات جاهزة للمبرمج'], need: ['فكرة التطبيق ووظائفه', 'الشاشات المطلوبة', 'الاسم والألوان لو موجودة'] },
+    social:  { get: ['خمسة تصاميم بهوية واحدة', 'بوست أو ستوري بمقاس المنصة', 'ملفات جاهزة للنشر'], need: ['اسم النشاط والعرض', 'الألوان واللوجو لو موجودين', 'المنصة والمقاس'] },
+    ad:      { get: ['إعلان قصير لمنتجك', 'ترجمة عربية وموسيقى', 'جاهز للنشر على السوشيال'], need: ['صور أو فيديو المنتج', 'اسم المنتج والميزة الأساسية', 'المنصة والمدة'] },
+    store:   { get: ['صفحة منتجات وسلة وإتمام طلب', 'تشتغل على الموبايل', 'بتشوفها قبل التسليم'], need: ['المنتجات والأسعار', 'طريقة الدفع والتوصيل', 'الاسم والألوان لو موجودة'] },
+    deck:    { get: ['شرائح مرتبة بالعربي', 'أرقام ورسوم واضحة', 'ملف جاهز للعرض'], need: ['الموضوع والهدف من العرض', 'الأرقام أو البيانات اللي تعرضها', 'عدد الشرائح التقريبي'] },
+    data:    { get: ['ملف مرتب بدون تكرار', 'توحيد الأرقام والتواريخ', 'ملخص وإجماليات في الآخر'], need: ['البيانات أو الصور اللي عندك', 'الأعمدة المطلوبة', 'أي ترتيب أو تصفية تحبها'] },
+    research:{ get: ['معلومات مجمعة ومرتبة', 'مصادر مذكورة مع كل معلومة', 'خلاصة قصيرة تقرأها بسرعة'], need: ['الموضوع أو السؤال', 'اللغة والعمق المطلوب', 'الشكل النهائي (ملف أو نص)'] }
+  };
+  var SVC_GROUPS = { reel: ['فيديو'], design: ['تصميم وإعلان'], site: ['بوتات', 'صفحات تنزيل'], app: ['بوتات', 'صفحات تنزيل'], logo: ['تصميم وإعلان'], ident: ['تصميم وإعلان'], trans: ['ترجمة وسيرتايتل'], subs: ['ترجمة وسيرتايتل'], transcribe: ['ترجمة وسيرتايتل'], write: ['تصميم وإعلان'], thumb: ['تصميم وإعلان'], landing: ['صفحات تنزيل'], bot: ['بوتات'] };
+  var BRIEF = 'نوع الشغل: \nالمقاس أو المنصة: \nالموعد اللي محتاجه: \nالميزانية التقريبية: \nأمثلة أو ستايل بتحبه: ';
+
+  var ICONS = {
+    reel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" stroke="none"/></svg>',
+    design: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="12" height="12" rx="2.5"/><path d="M9 21h9a3 3 0 0 0 3-3V9"/></svg>',
+    site: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg>',
+    logo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6.1.8-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.3 9.4l6.1-.8z"/></svg>',
+    trans: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>',
+    subs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 14h4M13 14h4M7 10.5h10"/></svg>',
+    transcribe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="10" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/></svg>',
+    write: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/></svg>',
+    thumb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.6"/><path d="M4 17l5-4 3.5 3L16 12l4 4"/></svg>',
+    app: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><path d="M9 6h6M9 9.5h6"/></svg>',
+    android: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M9.5 6h5M10.5 18h3"/></svg>',
+    pwa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z"/></svg>',
+    shop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M3 9l1.6-4.2A2 2 0 0 1 6.5 3.5h11a2 2 0 0 1 1.9 1.3L21 9"/><path d="M9 13h6"/></svg>',
+    stock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-5 9 5-9 5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>',
+    cash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="12" cy="12" r="3"/><path d="M6.5 9v6M17.5 9v6"/></svg>',
+    guide: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M8 7.5h7M8 11h5"/></svg>',
+    jobs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12" rx="2.5"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3 13h18"/></svg>',
+    calc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>',
+    motion: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M10.5 9.5v5l4-2.5z" fill="currentColor" stroke="none"/><path d="M17.5 3.5l.8 1.7 1.7.8-1.7.8-.8 1.7-.8-1.7-1.7-.8 1.7-.8z"/></svg>',
+    walk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M9.5 6.5h5M9.5 10h5M9.5 13.5h3"/><path d="M4 8.5l-1.5 1.5L4 11.5"/></svg>',
+    landing: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16V8m0 0l-3.5 3.5M12 8l3.5 3.5"/></svg>',
+    ident: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 0-5H13a2 2 0 0 1 0-4h4a3 3 0 0 0 3-3 5 5 0 0 0-5-5z"/><circle cx="8.5" cy="9" r="1"/><circle cx="12" cy="7" r="1"/><circle cx="7.5" cy="13.5" r="1"/></svg>',
+    bot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="3.5"/><path d="M12 8V4.5M9.5 13h.01M14.5 13h.01M9.5 16.5h5"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M3 10h18M3 14h18M8 6v12M16 6v12"/></svg>',
+    ui: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M9.5 6.5h5M9.5 10h5M9.5 13.5h5M9.5 17h3"/></svg>',
+    social: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="13" height="13" rx="2.5"/><path d="M8 21h10a3 3 0 0 0 3-3V8"/><path d="M6.5 12l2.5-3 2 2.5 1.5-1.5"/></svg>',
+    ad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4a2 2 0 0 0 2 2h2l6 4V4L8 8H6a2 2 0 0 0-2 2z"/><path d="M18 9.5a4 4 0 0 1 0 5"/></svg>',
+    store: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3h2.2l2.6 12h12l2.2-8.5H6"/></svg>',
+    deck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2.5"/><path d="M12 16v4M8 20h8"/><path d="M7 12l3-3 2.5 2.5L16 8"/></svg>',
+    data: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M3 15h18M9 9.5V20"/></svg>',
+    research:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 11h5M11 8.5v5"/></svg>'
+  };
+
+  var SAMPLES = [
+    { g: 'فيديو', items: [
+      { t: 'موشن جرافيك ٢٥ ثانية', s: 'موشن عمودي بتعليق عربي وموسيقى', u: 'https://ahmedsayed-sd-prices.github.io/studio/' },
+      { t: 'مونتاج فيديو ١٦ ثانية', s: 'قص وانتقالات وتصميم صوتي', u: 'https://ahmedsayed-sd-prices.github.io/studio/edit/' },
+      { t: 'ريل عمودي ١٨ ثانية', s: 'ريل جاهز للنشر', u: 'https://ahmedsayed-sd-prices.github.io/studio/reel/' },
+      { t: 'عرض شاشات تطبيق ٢٤ ثانية', s: 'جولة داخل تطبيق بتعليق عربي', u: 'https://ahmedsayed-sd-prices.github.io/studio/walkthrough/' }
+    ]},
+    { g: 'ترجمة وسيرتايتل', items: [
+      { t: 'ترجمة وسيرتايتل', s: 'تفريغ وترجمة وحرق السيرتايتل', u: 'https://ahmedsayed-sd-prices.github.io/studio/subtitles/' },
+      { t: 'ترجمة عربي / إنجليزي', s: 'نموذج ترجمة نص', u: 'https://ahmedsayed-sd-prices.github.io/studio/translation/' }
+    ]},
+    { g: 'تصميم وإعلان', items: [
+      { t: 'إعلان منتج', s: 'نموذج إعلان قصير لمنتج', u: 'https://ahmedsayed-sd-prices.github.io/studio/ad/' }
+    ]},
+    { g: 'بوتات', items: [
+      { t: 'بوت تليجرام', s: 'بوت يرد ويستقبل الطلبات', u: 'https://ahmedsayed-sd-prices.github.io/studio/bot/' }
+    ]},
+    { g: 'أنظمة وتطبيقات', items: [
+      { t: 'دكاني — إدارة الدكان', s: 'نظام إدارة دكان كامل', u: 'https://ahmedsayed-sd-prices.github.io/dukkani/' },
+      { t: 'إيكو — توزيع الأدوية', s: 'نظام إدارة وتوزيع', u: 'https://ahmedsayed-sd-prices.github.io/eco-pharma/' },
+      { t: 'خزنة', s: 'نظام حسابات وخزنة', u: 'https://ahmedsayed-sd-prices.github.io/khazna/' },
+      { t: 'أسعار اليوم', s: 'تطبيق أسعار وبيانات حية', u: 'https://ahmedsayed-sd-prices.github.io/sudan-prices/' },
+      { t: 'دليل السفر بين المدن', s: 'دليل محتوى منظم', u: 'https://ahmedsayed-sd-prices.github.io/safar/' },
+      { t: 'فرص عمل السودان', s: 'موقع وظائف وفرص', u: 'https://ahmedsayed-sd-prices.github.io/sudan-jobs/' },
+      { t: 'حاسبة الطاقة الشمسية', s: 'حاسبة تفاعلية', u: 'https://ahmedsayed-sd-prices.github.io/solar/' },
+      { t: 'دليل الأكواد والخدمات', s: 'دليل USSD للخدمات', u: 'https://ahmedsayed-sd-prices.github.io/ussd/' }
+    ]},
+    { g: 'صفحات تنزيل', items: [
+      { t: 'صفحة تنزيل — دليلك الحكومي', s: 'صفحة تطبيق فيها فيديو وزرار تنزيل', u: 'https://ahmedsayed-sd-prices.github.io/downloads/dalilak/' },
+      { t: 'صفحة تنزيل — أسعار اليوم', s: 'نفس الطريقة لتطبيق أسعار', u: 'https://ahmedsayed-sd-prices.github.io/downloads/asaar-alyoum/' },
+      { t: 'صفحة تنزيل — مدرّس الإنجليزي', s: 'صفحة تطبيق تعليمي', u: 'https://ahmedsayed-sd-prices.github.io/downloads/english-tutor/' }
+    ]}
+  ];
+
+  var deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferredPrompt = e;
+    if (currentRoute === '#/home') { try { render(); } catch (err) {} }
+  });
+  var view = document.getElementById('view');
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+  var pollTimer = null;
+  var currentRoute = '';
+
+  /* ---------- تنقّل: الرجوع يرجّع خطوة واحدة للأعلى، وما بيكدّسش الزيارات ---------- */
+  function parentOf(route) {
+    if (route.indexOf('#/s/') === 0) return '#/services';
+    if (route.indexOf('#/t/') === 0) return '#/orders';
+    if (route === '#/home') return '';
+    return '#/home';
+  }
+  function isTabRoute(r) { return r === '#/home' || r === '#/services' || r === '#/work' || r === '#/orders'; }
+  function go(hash, replace) {
+    if (hash === (location.hash || '#/home')) { render(); return; }
+    try {
+      if (replace) history.replaceState(null, '', hash); else history.pushState(null, '', hash);
+    } catch (e) { location.hash = hash; return; }
+    render();
+  }
+  document.addEventListener('click', function (e) {
+    var lb = e.target && e.target.closest ? e.target.closest('.live-open') : null;
+    if (lb) {
+      var box = lb.parentNode;
+      var src = box.getAttribute('data-live') || '';
+      if (src) box.innerHTML = '<iframe class="liveframe" src="' + esc(src) + '" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="نموذج من الاستوديو"></iframe>';
+      return;
+    }
+    var a = e.target;
+    while (a && a !== document && !(a.tagName && a.tagName.toLowerCase() === 'a')) a = a.parentNode;
+    if (!a || a === document) return;
+    if (a.getAttribute('data-ext')) {
+      if (navigator.onLine === false) {
+        e.preventDefault();
+        toast('النماذج بتحتاج نت عشان تفتح، جرّبها بعد ما يرجع الاتصال');
+      }
+      return;
+    }
+    var href = a.getAttribute('href') || '';
+    if (href.indexOf('#/') !== 0) return;
+    e.preventDefault();
+    var target = href.split('?')[0];
+    var cur = (location.hash || '#/home').split('?')[0];
+    var replace;
+    if (target === parentOf(cur)) replace = true;
+    else if (isTabRoute(target) && isTabRoute(cur) && cur !== '#/home') replace = true;
+    else replace = false;
+    go(href, replace);
+  }, false);
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function toast(msg, bad) {
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    toastEl.className = 'toast' + (bad ? ' bad' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.hidden = true; }, 4200);
+  }
+  function lsGet(k, d) {
+    try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; }
+  }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  /* ---------- وقت نسبي + مؤشر القراءة + شارة المحادثات ---------- */
+  function rel(ts) {
+    if (!ts) return '';
+    var d = Date.now() - ts;
+    if (d < 60000) return 'الآن';
+    if (d < 3600000) return 'قبل ' + Math.floor(d / 60000) + ' دقيقة';
+    if (d < 86400000) return 'قبل ' + Math.floor(d / 3600000) + ' ساعة';
+    if (d < 172800000) return 'امبارح';
+    return fmtTime(ts).split(' · ')[0];
+  }
+  function studioLast(o) {
+    var mx = 0;
+    (o.messages || []).forEach(function (m) { if (m.from === 'studio' && m.at > mx) mx = m.at; });
+    if (o.seenAt && o.seenAt > mx) mx = o.seenAt;
+    return mx;
+  }
+  function markSeen(o) { var mx = studioLast(o); if (mx) lsSet(SK + o.id, mx); }
+  function unreadCount() {
+    var n = 0;
+    orders().forEach(function (o) {
+      var c = lsGet(LT + o.id, null);
+      if (!c || !c.messages) return;
+      var seen = lsGet(SK + o.id, 0);
+      if (c.messages.some(function (m) { return m.from === 'studio' && m.at > seen; })) n++;
+    });
+    return n;
+  }
+  function paintBadge() {
+    var el = document.getElementById('tabBadge');
+    if (!el) return;
+    var n = unreadCount();
+    if (n > 0) { el.textContent = n > 9 ? '٩+' : String(n); el.hidden = false; }
+    else { el.hidden = true; el.textContent = ''; }
+  }
+  var refreshing = false, ordersSig = '';
+  function refreshCaches() {
+    if (refreshing) return;
+    var list = orders().slice(0, 8), i = 0;
+    if (!list.length) { paintBadge(); return; }
+    refreshing = true;
+    (function next() {
+      if (i >= list.length) {
+        refreshing = false;
+        paintBadge();
+        if (currentRoute === '#/orders') {
+          var sig = orders().map(function (x) { return x.id + '|' + x.status + '|' + (x.lastAt || 0) + '|' + (x.last || ''); }).join('~');
+          if (sig !== ordersSig) { ordersSig = sig; try { view.innerHTML = ordersView(); } catch (e) {} }
+        }
+        return;
+      }
+      var o = list[i++];
+      if (!o.token) return next();
+      api('/thread?id=' + encodeURIComponent(o.id) + '&token=' + encodeURIComponent(o.token))
+        .then(function (j) {
+          lsSet(LT + o.id, j.order);
+          patchOrder(o.id, { status: j.order.status, lastAt: j.order.lastAt || j.order.createdAt,
+            last: lastText(j.order), service: j.order.service });
+          next();
+        }).catch(function () { next(); });
+    })();
+  }
+  function lastText(o) {
+    var m = o.messages || [];
+    return m.length ? String(m[m.length - 1].text || '').slice(0, 90) : '';
+  }
+  function saveDraft(id, text) {
+    if (text && text.trim()) lsSet(LD + (id || 'new'), text);
+    else lsDel(LD + (id || 'new'));
+  }
+  function getDraft(id) { return lsGet(LD + (id || 'new'), ''); }
+  function netBar() {
+    var el = document.getElementById('netBar');
+    if (!el) return;
+    if (navigator.onLine === false) el.hidden = false; else el.hidden = true;
+  }
+
+  function orders() { return lsGet(LS, []); }
+  function saveOrder(o) {
+    var list = orders().filter(function (x) { return x.id !== o.id; });
+    list.unshift(o);
+    lsSet(LS, list.slice(0, 40));
+  }
+  function patchOrder(id, patch) {
+    var list = orders();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) {
+      for (var k in patch) list[i][k] = patch[k];
+    }
+    lsSet(LS, list);
+  }
+  function findOrder(id) {
+    var list = orders();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+
+  var RECV = null, recvTried = false;
+  function loadRecv(then) {
+    if (RECV || recvTried) { if (then) then(); return; }
+    recvTried = true;
+    api('/payinfo').then(function (j) {
+      RECV = (j && j.recv) || { set: false };
+      if (then) then();
+    }).catch(function () { RECV = { set: false }; if (then) then(); });
+  }
+  function recvHtml() {
+    if (!RECV || !RECV.set) return '';
+    return '<div class="recv">' +
+      '<div class="rrow"><span>البنك / المحفظة</span><b>' + esc(RECV.bank) + '</b></div>' +
+      '<div class="rrow"><span>رقم الحساب</span><b dir="ltr">' + esc(RECV.acct) + '</b></div>' +
+      (RECV.holder ? '<div class="rrow"><span>باسم</span><b>' + esc(RECV.holder) + '</b></div>' : '') +
+      '</div>';
+  }
+  function statusLabel(s) {
+    if (s === 'answered') return 'تم الرد عليك';
+    if (s === 'quoted') return 'محتاج دفع كامل عشان نبدأ';
+    if (s === 'payclaim') return 'بنراجع تحويلك';
+    if (s === 'paid') return 'بنشتغل على طلبك';
+    if (s === 'delivered') return 'جاهز لمراجعتك';
+    if (s === 'revision') return 'بنعدل ملاحظاتك';
+    if (s === 'done') return 'تم التسليم';
+    if (s === 'closed') return 'تم';
+    return 'وصلتنا رسالتك';
+  }
+  function fmtTime(ts) {
+    try {
+      var d = new Date(ts);
+      return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' }) + ' · ' +
+        d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return ''; }
+  }
+
+  /* ---------- API ---------- */
+  /* لو المتصفح القديم ما فيهوش fetch، بنبعت بـ XMLHttpRequest بدل ما الرسالة تضيع */
+  function xhrSend(url, o) {
+    return new Promise(function (res, rej) {
+      var x = new XMLHttpRequest();
+      x.open(o.method || 'GET', url, true);
+      x.timeout = o.body ? 30000 : 15000;
+      if (o.headers) for (var h in o.headers) { try { x.setRequestHeader(h, o.headers[h]); } catch (e) {} }
+      x.onload = function () {
+        var j = null;
+        try { j = JSON.parse(x.responseText); } catch (e) { j = null; }
+        if (!j) return rej(new Error('bad-response'));
+        if (x.status >= 400 || j.error) return rej(new Error(j.error || ('http-' + x.status)));
+        res(j);
+      };
+      x.onerror = function () { rej(new Error('network')); };
+      x.ontimeout = function () { rej(new Error('timeout')); };
+      x.onabort = function () { rej(new Error('timeout')); };
+      try { x.send(o.body || null); } catch (e) { rej(new Error('network')); }
+    });
+  }
+
+  function baseHost() { return lsGet(HOSTKEY, '') === 'b' ? API2 : API; }
+  function setHost(base) { try { localStorage.setItem(HOSTKEY, base === API2 ? 'b' : 'a'); } catch (e) {} }
+  function netErr(e) {
+    var c = (e && e.message) || '';
+    if (/^(closed|denied|empty|not-found|too-many|bad-json|name|phone|service|details)$/.test(c)) return false;
+    if (c.indexOf('http-4') === 0) return false;
+    return true;
+  }
+  function api(path, body) {
+    var opt = body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {};
+    function once(base) {
+      var o = { method: opt.method || 'GET', headers: opt.headers || {} };
+      if (opt.body) o.body = opt.body;
+      var ctl = null, t = null;
+      if (window.AbortController) {
+        ctl = new AbortController(); o.signal = ctl.signal;
+        t = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, opt.body ? 30000 : 15000);
+      }
+      if (typeof fetch !== 'function') return xhrSend(base + path, o);
+      return fetch(base + path, o).then(function (r) {
+        if (t) clearTimeout(t);
+        return r.json().then(function (j) {
+          if (!r.ok || j.error) throw new Error(j.error || ('http-' + r.status));
+          return j;
+        });
+      }, function (e) { if (t) clearTimeout(t); throw e; });
+    }
+    var first = baseHost();
+    var other = first === API ? API2 : API;
+    var p = once(first);
+    if (!body) p = p.catch(function () { return once(first); });
+    return p.catch(function (e) {
+      if (!netErr(e)) throw e;
+      return once(other).then(function (j) { setHost(other); return j; });
+    });
+  }
+
+  function sendWithRetry(fn, tries) {
+    return fn().catch(function (e) {
+      var hard = e && /^(closed|denied|empty|not-found|too-many|bad-json)$/.test(e.message);
+      if (hard || tries <= 1) throw e;
+      return new Promise(function (res) { setTimeout(res, 1500); }).then(function () { return sendWithRetry(fn, tries - 1); });
+    });
+  }
+  var REASONS = {
+    'too-many': 'في رسايل كتير من نفس الشبكة دلوقتي — رسالتك محفوظة وبنحاول نبعت تاني بعد شوية',
+    'empty': 'اكتب رسالة أطول شوية',
+    'name': 'اكتب اسمك من فضلك',
+    'phone': 'رقم الواتساب مش مكتمل — اكتبه بالأرقام',
+    'service': 'اختار الخدمة المطلوبة الأول',
+    'details': 'اكتب تفاصيل أكتر عن الطلب',
+    'closed': 'الطلب دا اتقفل'
+  };
+  /* الأخطاء اللي مش مستاهلة تتحفظ في الطابور: المستخدم لازم يصلّح حاجة */
+  function fixable(err) {
+    var c = (err && err.message) || '';
+    return !!REASONS[c] && c !== 'too-many';
+  }
+  function failToast(err) {
+    var c = (err && err.message) || '';
+    if (REASONS[c]) { toast(REASONS[c], true); return; }
+    if (c === 'timeout') { toast('الاتصال بطيء — رسالتك محفوظة وهتتبعت لوحدها أول ما يرجع', true); return; }
+    if (navigator.onLine === false) toast('النت واقف دلوقتي — رسالتك محفوظة وهتتبعت لوحدها أول ما يرجع', true);
+    else toast('ما قدرناش نوصل للسيرفر — رسالتك محفوظة وهتتبعت لوحدها أول ما النت يرجع', true);
+  }
+
+  /* ---------- قطع مساعدة ---------- */
+  function chipsHtml() {
+    var picks = ['reel', 'design', 'site', 'trans'];
+    return '<div class="chips">' + picks.map(function (id) {
+      var x = SERVICES.filter(function (y) { return y.id === id; })[0];
+      return x ? '<button type="button" class="chip" data-svc="' + esc(x.id) + '">' + esc(x.name) + '</button>' : '';
+    }).join('') + '</div>';
+  }
+  function pricesHtml() {
+    return '<details class="prices"><summary>الخدمات والأسعار</summary>' +
+      SERVICES.map(function (x) {
+        return '<div class="prow"><span>' + esc(x.name) + '</span><b>' + esc(x.from) + '</b><i>' + esc(x.sdg) + '</i></div>';
+      }).join('') +
+      '<p class="note">الأسعار نهائية وما بتتغير بعد الاتفاق. الجنيه محسوب على سعر الدولار الرسمي في البنوك — ' + RATE.src + ' ' + RATE.sdg.toLocaleString('en-US') + ' جنيه للدولار (' + RATE.date + ').</p></details>';
+  }
+
+  /* ---------- views ---------- */
+  function home() {
+    return '<div class="fade">' +
+      '<section class="hero">' +
+        '<span class="kicker">استوديو A.S. الرقمي</span>' +
+        '<h1>خدمات رقمية كاملة: تصميم، فيديو، مواقع وتطبيقات، وبوتات</h1>' +
+        '<p>من بوست واحد لتطبيق كامل على الموبايل، أحنا معاك خطوة بخطوة. اكتب اللي محتاجه هنا، والرد بيوصلك في نفس المحادثة.</p>' +
+        '<div class="stack">' +
+          '<a class="btn" href="#/chat">ابدأ محادثة</a>' +
+          '<div class="btn-row">' +
+            '<a class="btn ghost" href="#/work">شوف نماذج شغلنا</a>' +
+            '<a class="btn ghost" href="#/services">الخدمات والأسعار</a>' +
+          '</div>' +
+        '</div>' +
+        '<div class="trust"><span>بنرد عليك في نفس المحادثة</span><span>الأسعار واضحة من الأول</span><span>بتشوف الشغل قبل التسليم</span></div>' +
+      '</section>' +
+      '<div class="btn-row" style="margin-bottom:12px"><a class="btn ghost" href="#/how">إزاي بنشتغل</a><a class="btn ghost" href="#/faq">أسئلة شائعة</a></div>' +
+      installHtml() +
+      '<h2 class="h1">خدمات بنعملها كتير</h2>' +
+      SERVICES.slice(0, 4).map(serviceCard).join('') +
+      '<a class="btn ghost" href="#/services" style="margin-top:2px">كل الخدمات</a>' +
+      '<p class="note">الأسعار نهائية وواضحة، ومكتوبة بالدولار وجنبها بالجنيه.</p>' +
+      '</div>';
+  }
+  function serviceCard(s) {
+    return '<a class="card" href="#/s/' + s.id + '">' +
+      '<div class="svc"><div class="ico">' + (ICONS[s.id] || '') + '</div>' +
+      '<div class="body"><div class="row"><h3>' + esc(s.name) + '</h3>' + priceHtml(s) + '</div>' +
+      '<p>' + esc(s.d) + '</p><span class="go">شوف التفاصيل والسعر ←</span></div></div></a>';
+  }
+
+  function priceHtml(x) {
+    return '<div class="pricebox"><span class="price">' + esc(x.from) + '</span><span class="sdg">' + esc(x.sdg) + '</span></div>';
+  }
+  function sampCard(it) {
+    if (it.live) {
+      return '<div class="samp samp-shot samp-live">' +
+        '<div class="shot"><img src="' + esc(it.img) + '" alt="' + esc(it.t) + ' — نموذج من الاستوديو" loading="lazy"></div>' +
+        '<div class="body"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></div>' +
+        '<div class="livebox" data-live="' + esc(it.live) + '">' +
+        '<button class="btn live-open" type="button">شغّل النموذج الحقيقي</button>' +
+        '<small class="live-hint">' + esc(it.hint || 'تطبيق حقيقي بيشتغل هنا، جرّبه بنفسك') + '</small></div>' +
+        '<a class="samp-cta" href="#/chat?t=' + encodeURIComponent('عايز شغل زي: ' + it.t) + '">عايز زي ده</a></div>';
+    }
+    if (it.audio) {
+      return '<div class="samp samp-shot samp-sound">' +
+        '<div class="body"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></div>' +
+        '<audio class="snd" controls preload="metadata" src="' + esc(it.audio) + '"></audio>' +
+        (it.tr ? '<div class="tr"><div class="tr-h">النص اللي طلع من التسجيل</div><p>' + esc(it.tr) + '</p></div>' : '') +
+        '<a class="samp-cta" href="#/chat?t=' + encodeURIComponent('عايز شغل زي: ' + it.t) + '">عايز زي ده</a></div>';
+    }
+    if (it.video) {
+      return '<div class="samp samp-shot samp-sound">' +
+        '<div class="body"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></div>' +
+        '<video class="snd" controls playsinline preload="metadata" poster="' + esc(it.img || '') + '" src="' + esc(it.video) + '"></video>' +
+        '<a class="samp-cta" href="#/chat?t=' + encodeURIComponent('عايز شغل زي: ' + it.t) + '">عايز زي ده</a></div>';
+    }
+    if (it.img) {
+      return '<div class="samp samp-shot">' +
+        '<div class="shot"><img src="' + esc(it.img) + '" alt="' + esc(it.t) + ' — نموذج توضيحي" loading="lazy"></div>' +
+        '<div class="body"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></div>' +
+        (it.vid ? '<a class="samp-vid" data-ext="1" href="' + esc(it.vid) + '" target="_blank" rel="noopener">▶ شوف الفيديو</a>' : '') +
+        '<a class="samp-cta" href="#/chat?t=' + encodeURIComponent('عايز شغل زي: ' + it.t) + '">عايز زي ده</a></div>';
+    }
+    return '<div class="samp"><a class="samp-main" data-ext="1" href="' + esc(it.u) + '" target="_blank" rel="noopener">' +
+      '<span class="play">▶</span><span class="body"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span></a>' +
+      '<a class="samp-cta" href="#/chat?t=' + encodeURIComponent('عايز شغل زي: ' + it.t) + '">عايز زي ده</a></div>';
+  }
+  function samplesFor(id) {
+    var groups = SVC_GROUPS[id] || [], out = [];
+    SAMPLES.forEach(function (g) { if (groups.indexOf(g.g) >= 0) out = out.concat(g.items); });
+    return out.slice(0, 3);
+  }
+  function serviceView(s) {
+    var x = EXTRA[s.id] || { get: [], need: [] }, rel = samplesFor(s.id);
+    return '<div class="fade"><a class="back" href="#/services">→ كل الخدمات</a>' +
+      '<div class="svchead"><div class="ico">' + (ICONS[s.id] || '') + '</div>' +
+      '<div><h2 class="h1">' + esc(s.name) + '</h2>' + priceHtml(s) + '</div></div>' +
+      '<p class="sub">' + esc(s.d) + '</p>' +
+      '<div class="panel"><h3>اللي بتاخده</h3><ul class="ticks">' + x.get.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
+
+      (s.sample ? '<div class="group-title">نموذج من الشغل</div>' + sampCard(s.sample) : '') +
+      (rel.length ? '<div class="group-title">نماذج قريبة من الخدمة دي</div>' + rel.map(sampCard).join('') : '') +
+      '<a class="btn" href="#/chat?s=' + s.id + '" style="margin-top:12px">اطلب ' + esc(s.name) + '</a>' +
+      '<p class="note">السعر نهائي زي ما هو مكتوب. ابعت تفاصيل شغلك في المحادثة، وبنبدأ بعد الدفع، وبتشوف الشغل قبل التسليم.</p>' + '</div>';
+  }
+  function howView() {
+    var steps = [
+      ['تكتب طلبك هنا', 'افتح محادثة واكتب اللي محتاجه: نوع الشغل، المقاس، والموعد اللي في بالك.'],
+      ['بنرد عليك ونحدد السعر', 'بنقرأ طلبك ونرد عليك في نفس المحادثة بسعر نهائي واضح، قبل أي شغل.'],
+      ['بتشوف معاينة', 'بنشتغل وبنوريك معاينة، وبنظبط معاك اللي تحبه.'],
+      ['الدفع بعدين التنفيذ', 'بعد ما نتفق على التفاصيل بنوجهك للدفع. التنفيذ بياخد ساعات حسب الطلب، وأقصى مدة ٢٤ ساعة.'],
+      ['مراجعة ساعة', 'بيوصلك الشغل وتقعد تراجعه ساعة كاملة، تبعت ملاحظاتك كلها مرة واحدة، وأحنا بنظبطها ونسلمك.']
+    ];
+    return '<div class="fade"><a class="back" href="#/home">→ الرئيسية</a><h2 class="h1">إزاي بنشتغل</h2>' +
+      '<p class="sub">خمس خطوات واضحة، من أول رسالة لحد التسليم.</p>' +
+      '<ol class="steps">' + steps.map(function (st, i) {
+        return '<li><b>' + (i + 1) + '. ' + esc(st[0]) + '</b><p>' + esc(st[1]) + '</p></li>';
+      }).join('') + '</ol>' +
+      '<a class="btn" href="#/chat">ابدأ محادثة</a></div>';
+  }
+  function faqView() {
+    var qs = [
+      ['السعر بيتحدد إزاي؟', 'كل خدمة سعرها مكتوب قدامها في التطبيق، بالدولار وجنبه بالجنيه. السعر اللي بتشوفه هو النهائي، وبيتفق عليه قبل بدء الشغل، وما في أي إضافة بعد كده.'],
+      ['أدفع إمتى؟', 'بعد ما نتكلم ونفهم طلبك زين، بنبعتلك تفاصيل الدفع. وأول ما نتأكد من الدفعة بنبدأ على طول.'],
+      ['أقدر أشوف الشغل قبل ما أستلمه؟', 'طبعاً. بنسلمك الشغل وتقعد تراجعه ساعة كاملة، تبعت ملاحظاتك كلها مرة واحدة، وأحنا بنظبطها معاك على راحتك.'],
+      ['مين اللي بيرد عليّ؟', 'أحنا الاستوديو نفسه، وبنرد عليك في نفس المحادثة اللي فتحتها من التطبيق. ما في فورمات ولا إيميلات ولا وسيط.'],
+      ['رسالتي ورقمي بيروحوا فين؟', 'بيوصلوا للاستوديو بس، عشان نقدر نرد عليك وننفذ طلبك، وما بنشاركهم مع أي حد تاني.'],
+      ['لو طلبي مش موجود في القائمة؟', 'اكتبه في المحادثة وأحنا بنقريه. لو نقدر نعمله بنقولك السعر، ولو ما بنقدر نعمله بنقولك بصراحة وبنوجهك للأفضل.'],
+      ['ولو الشغل محتاج تعديل؟', 'بنعدل معاك حسب ملاحظاتك في ساعة المراجعة، وهدفنا إنك تطلع راضي عن الشغل قبل ما نسلمك.']
+    ];
+    return '<div class="fade"><a class="back" href="#/home">→ الرئيسية</a><h2 class="h1">أسئلة شائعة</h2>' +
+      '<p class="sub">إجابات بسيطة على الأسئلة اللي بتتكرر قبل الطلب. ولو عندك سؤال تاني، اكتبه في المحادثة وأحنا بنجاوبك.</p>' +
+      qs.map(function (q) { return '<details class="faq"><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>'; }).join('') +
+      '<a class="btn" href="#/chat" style="margin-top:12px">ابدأ محادثة</a></div>';
+  }
+  function stageIndex(status) {
+    if (status === 'quoted') return 2;
+    if (status === 'payclaim') return 2;
+    if (status === 'paid') return 3;
+    if (status === 'delivered' || status === 'revision') return 4;
+    if (status === 'done' || status === 'closed') return 5;
+    return 1;
+  }
+  function progressInner(status) {
+    var idx = stageIndex(status);
+    var labels = ['التفاصيل', 'الدفع', 'التنفيذ', 'المراجعة', 'التسليم'];
+    return labels.map(function (l, i) {
+      var st = (i + 1) < idx ? 'done' : ((i + 1) === idx ? 'now' : '');
+      return '<div class="pstep ' + st + '"><i>' + (i + 1) + '</i><span>' + l + '</span></div>';
+    }).join('');
+  }
+  function actionCard(o) {
+    var st = o.status || 'new';
+    if (st === 'quoted') {
+      var payLine = (RECV && RECV.set)
+        ? '<p>الدفع كامل عبر بنكك أو محفظة إلكترونية. حوّل المبلغ على البيانات دي:</p>'
+        : '<p>الدفع كامل عبر بنكك أو محفظة إلكترونية. بنبعتلك بيانات التحويل هنا في المحادثة، وأول ما تحوّل اضغط الزر ده.</p>';
+      return '<div class="actcard pay"><b>الخطوة الجاية: الدفع الكامل عشان نبدأ</b>' +
+        (o.price ? '<div class="amount">' + esc(o.price) + '</div>' : '') +
+        payLine + recvHtml() +
+        '<button class="btn" type="button" id="payBtn">حوّلت المبلغ</button>' +
+        '<p class="fine">بنبدأ الشغل بعد ما نتأكد من التحويل، عشان حقك وحقنا محفوظ.</p></div>';
+    }
+    if (st === 'payclaim') {
+      return '<div class="actcard ok"><b>وصلنا إنك حوّلت المبلغ</b>' +
+        (o.price ? '<div class="amount">' + esc(o.price) + '</div>' : '') +
+        '<p>وصلنا إنك حوّلت. الاستوديو بيراجع التحويل بنفسه، وأول ما يتأكد بنبدأ ونكتب لك هنا.</p></div>';
+    }
+    if (st === 'paid') {
+      return '<div class="actcard ok"><b>استلمنا الدفع، وبدأنا الشغل</b>' +
+        '<p>الشغل بياخد ساعات حسب نوع الطلب، وأقصى مدة ٢٤ ساعة. وأول ما يخلص بيوصلك هنا للمراجعة.</p></div>';
+    }
+    if (st === 'delivered') {
+      var end = (o.deliveredAt || Date.now()) + 3600000;
+      var reBtn = '<a class="btn ghost" href="#/t/' + esc(o.id) + '" style="margin-top:8px">اطلب تاني</a>';
+      return '<div class="actcard review"><b>الشغل جاهز، شوفه على راحتك</b>' +
+        '<p>عندك ساعة كاملة من وقت التسليم. اكتب ملاحظاتك كلها في رسالة واحدة، وأحنا بنعدلها ونرجع نسلمك.</p>' +
+        '<div class="countdown on" id="revTimer" data-end="' + end + '"></div>' +
+        '<button class="btn" type="button" id="revBtn">اكتب ملاحظاتي</button>' + reBtn + '</div>';
+    }
+    if (st === 'revision') {
+      return '<div class="actcard"><b>وصلتنا ملاحظاتك</b><p>بنعدلها دلوقتي، ونرجع نسلمك في نفس المحادثة.</p></div>';
+    }
+    if (st === 'done' || st === 'closed') {
+      return '<div class="actcard done"><b>تم تسليم طلبك، شكراً ليك</b>' +
+        '<p>المحادثة دي بتفضل مفتوحة. لو محتاج شغل تاني، ابدأ من هنا وبنكمل في نفس المحادثة.</p>' +
+        '<a class="btn" href="#/t/' + esc(o.id) + '">اطلب تاني</a></div>';
+    }
+    return '';
+  }
+  function installHtml() {
+    return deferredPrompt ? '<button class="install" id="installBtn" type="button">ثبّت التطبيق على الشاشة الرئيسية</button>' : '';
+  }
+
+  function servicesView() {
+    return '<div class="fade"><h2 class="h1">الخدمات</h2>' +
+      '<p class="sub">اختار الخدمة اللي محتاجها واطلبها على طول.</p>' +
+      '<input id="svcSearch" class="search" type="search" placeholder="دور على خدمة…" autocomplete="off">' +
+      '<div id="svcList">' + SERVICES.map(serviceCard).join('') + '</div>' +
+      '<p class="note">الأسعار نهائية لكل خدمة. الجنيه محسوب على سعر الدولار الرسمي في البنوك — ' + RATE.src + ' ' + RATE.sdg.toLocaleString('en-US') + ' جنيه للدولار (' + RATE.date + '). الدفع عبر بنكك أو محفظة إلكترونية أو USDT.</p></div>';
+  }
+  function workView() {
+    var out = '<div class="fade"><h2 class="h1">أعمالنا</h2>' +
+      '<p class="sub">دي نماذج من صنع الاستوديو، كلها تفتح وتشتغل من هنا.</p>';
+    SAMPLES.forEach(function (grp) {
+      out += '<div class="group-title">' + esc(grp.g) + '</div>';
+      grp.items.forEach(function (it) { out += sampCard(it); });
+    });
+    out += '<p class="note">النماذج دي من شغلنا الخاص. شغل الزباين ما بنعرضه بدون إذن.</p>' +
+      '<a class="btn" href="#/chat" style="margin-top:12px">عايز شغل زي ده؟ كلّمنا هنا</a></div>';
+    return out;
+  }
+  function resumeHtml() {
+    var list = orders();
+    var open = null;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].status !== 'closed' && list[i].status !== 'done') { open = list[i]; break; }
+    }
+    if (!open) return '';
+    return '<a class="btn ghost" href="#/t/' + esc(open.id) + '" style="margin:6px 0 10px">كمّل محادثتك الأخيرة</a>';
+  }
+  function chatStartView(pre, text) {
+    var prefill = pre ? 'عايز خدمة: ' + pre.name + ' — ' + pre.from + ' / ' + pre.sdg : (text || '');
+    return '<div class="fade" id="chatRoot">' +
+      '<div class="ordline"><b>محادثة الاستوديو</b><span class="status new">ابدأ هنا</span></div>' +
+      '<div class="thread" id="msgs">' +
+        '<div class="bub studio">أهلاً وسهلاً بيك في استوديو A.S. الرقمي.<br>اكتب لنا اللي محتاجه: نوع الشغل، واسمك، ورقم الواتساب، والتفاصيل (المقاس أو المدة، والميعاد أو الميزانية لو في).<br>بنرد عليك هنا في نفس المحادثة.' +
+        '<time>الآن</time></div>' +
+      '</div>' +
+      chipsHtml() +
+      resumeHtml() +
+      '<form class="composer" id="cf"><textarea id="cm" rows="2" placeholder="اكتب رسالتك هنا…">' + esc(prefill || getDraft('new')) + '</textarea>' +
+        '<button class="btn" type="submit" id="sendBtn">إرسال</button></form>' +
+      '<p class="note">لو النت قطع، ما تشيل هم: رسالتك بتتحفظ وبتتبعت لوحدها أول ما يرجع.</p>' +
+      pricesHtml() +
+      '</div>';
+  }
+  function bindChatStart() {
+    var form = document.getElementById('cf');
+    if (!form) return;
+    Array.prototype.forEach.call(document.querySelectorAll('.chip[data-svc]'), function (c) {
+      c.addEventListener('click', function () {
+        var x = SERVICES.filter(function (y) { return y.id === c.getAttribute('data-svc'); })[0];
+        var ta0 = document.getElementById('cm');
+        if (!x || !ta0) return;
+        ta0.value = 'عايز خدمة: ' + x.name + ' — ' + x.from + ' / ' + x.sdg + '. ';
+        saveDraft('new', ta0.value);
+        try { ta0.focus(); } catch (e) {}
+      });
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var ta = document.getElementById('cm');
+      var text = (ta.value || '').trim();
+      if (text.length < 2) { toast('اكتب رسالتك الأول، وأحنا معاك', true); ta.focus(); return; }
+      var btn = document.getElementById('sendBtn');
+      btn.disabled = true; btn.textContent = 'جارٍ الإرسال…';
+      saveDraft('new', text);
+      sendWithRetry(function () { return api('/chat', { text: text, clientKey: clientKey() }); }, 3).then(function (j) {
+        saveOrder({ id: j.id, token: j.token, service: '', name: '', phone: '', status: 'new', createdAt: Date.now(), last: text.slice(0, 90), lastAt: Date.now() });
+        lsSet(LT + j.id, j.order);
+        lsSet(SK + j.id, studioLast(j.order) || 0);
+        saveDraft('new', '');
+        go('#/t/' + j.id, true);
+      }).catch(function (err) {
+        btn.disabled = false; btn.textContent = 'إرسال';
+        saveDraft('new', text);
+        if (err && err.message === 'phone') {
+          var box = document.getElementById('msgs');
+          if (box) box.innerHTML += '<div class="bub studio">عشان نفتح لك محادثة، اكتب رقم الواتساب مع رسالتك في نفس المرة.<br>مثال: عايز تصميم بوست، اسمي …، رقمي 09xxxxxxxx<time>الآن</time></div>';
+          toast('اكتب رقم الواتساب مع رسالتك', true);
+          return;
+        }
+        if (fixable(err)) { failToast(err); return; }
+        var q = lsGet(LQ, []);
+        q.push({ text: text });
+        lsSet(LQ, q);
+        failToast(err);
+        netBar();
+      });
+    });
+  }  function threadView(id) {
+    var o = findOrder(id);
+    if (o && (o.status === 'quoted' || o.status === 'payclaim') && !RECV) {
+      loadRecv(function () {
+        var root = document.getElementById('threadRoot');
+        if (root) { var st = document.getElementById('msgs'); if (st) st.innerHTML = ''; }
+        var cur = findOrder(id);
+        if (cur) { var box = document.getElementById('msgs'); if (box) { box.removeAttribute('data-sig'); paintThread(cur); } }
+      });
+    }
+    if (!o) return '<div class="fade"><div class="empty">المحادثة دي مش محفوظة على الجهاز ده.<br>افتحها من «محادثاتي» أو ابدأ محادثة جديدة.</div><a class="btn" href="#/chat">ابدأ محادثة</a></div>';
+    return '<div class="fade" id="threadRoot" data-id="' + esc(id) + '">' +
+      '<div class="ordline"><b>محادثة #' + esc(id) + '</b><span class="status ' + esc(o.status || 'new') + '" id="stPill">' + statusLabel(o.status) + '</span></div>' +
+      '<p class="sub" id="stLine">' + esc(o.service || '') + '</p>' +
+      '<div class="prog" id="prog">' + progressInner(o.status) + '</div>' +
+      '<div class="thread" id="msgs"><div class="empty">بنحمّل المحادثة…</div></div>' +
+      '<form class="composer" id="cf"><textarea id="cm" placeholder="اكتب رسالتك للاستوديو…" rows="1">' + esc(getDraft(id)) + '</textarea>' +
+        '<button class="btn" type="submit">إرسال</button></form>' +
+      '<p class="note">الردود بتظهر هنا أول ما تنزل، والمحادثة محفوظة على جهازك.</p>' +
+      pricesHtml() +
+      '<button class="jump" id="jump" type="button" hidden>أحدث رسالة ↓</button>' +
+      '</div>';
+  }
+  function ordersView() {
+    var list = orders();
+    if (!list.length) return '<div class="fade"><div class="empty">ما في محادثات على الجهاز ده لسه.</div><a class="btn" href="#/chat">ابدأ محادثة</a></div>';
+    var out = '<div class="fade"><h2 class="h1">محادثاتي</h2><p class="sub">كل محادثة فتحتها من الجهاز ده، والرد بيجيك جواها.</p>';
+    list.forEach(function (o) {
+      var seen = lsGet(SK + o.id, 0);
+      var c = lsGet(LT + o.id, null);
+      var fresh = !!(c && c.messages && c.messages.some(function (m) { return m.from === 'studio' && m.at > seen; }));
+      out += '<a class="card' + (fresh ? ' fresh' : '') + '" href="#/t/' + esc(o.id) + '"><div class="row">' +
+        '<div><h3>#' + esc(o.id) + '</h3>' +
+        '<p>' + (fresh ? '<b class="newtag">رد جديد</b> ' : '') + esc(o.last || 'افتح المحادثة تشوف الرد') + '</p>' +
+        '<small class="when">' + esc(rel(o.lastAt || o.createdAt)) + '</small></div>' +
+        '<span class="status ' + esc(o.status || 'new') + '">' + statusLabel(o.status) + '</span></div></a>';
+    });
+    out += '</div>';
+    return out;
+  }
+  function stopPoll() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
+
+  function paintThread(o) {
+    var box = document.getElementById('msgs');
+    if (!box) return;
+    var sig = ((o.messages || []).length) + '|' + ((o.messages || []).length ? o.messages[o.messages.length - 1].at : 0) + '|' + o.status + '|' + (o.seenAt || 0);
+    if (box.getAttribute('data-sig') === sig && box.children.length) {
+      var pill0 = document.getElementById('stPill');
+      if (pill0) { pill0.className = 'status ' + (o.status || 'new'); pill0.textContent = statusLabel(o.status); }
+      var pg0 = document.getElementById('prog');
+      if (pg0) pg0.innerHTML = progressInner(o.status);
+      return;
+    }
+    box.setAttribute('data-sig', sig);
+    var wasNear = nearBottom();
+    var pill = document.getElementById('stPill');
+    if (pill) { pill.className = 'status ' + (o.status || 'new'); pill.textContent = statusLabel(o.status); }
+    var pg = document.getElementById('prog');
+    if (pg) pg.innerHTML = progressInner(o.status);
+    var msgs = o.messages || [];
+    var html = '';
+    if (o.details) {
+      html += '<div class="bub client"><b style="font-size:12px;color:#cfe0ff">رسالتك</b><br>' + esc(o.details) +
+        (o.budget ? '<br><span style="font-size:12px;color:#cfe0ff">الميزانية: ' + esc(o.budget) + '</span>' : '') +
+        '<time>' + esc(fmtTime(o.createdAt)) + '</time></div>';
+    }
+    msgs.forEach(function (m) {
+      html += '<div class="bub ' + (m.from === 'studio' ? 'studio' : 'client') + '">' + esc(m.text) +
+        '<time>' + esc(fmtTime(m.at)) + '</time></div>';
+    });
+    var studioSaid = msgs.some(function (m) { return m.from === 'studio'; });
+    if (!studioSaid) {
+      html += '<div class="bub studio">وصلتنا رسالتك.<br>بنقريها وبنجيك هنا بأول رد.' +
+        '<time>' + esc(fmtTime(o.createdAt)) + '</time></div>';
+    }
+    html += actionCard(o);
+    var lastM = msgs.length ? msgs[msgs.length - 1] : null;
+    if (lastM && lastM.from === 'client') {
+      var seenAt = studioLast(o);
+      html += '<div class="seen">' + (seenAt >= lastM.at ? 'شوفنا رسالتك' : 'وصلت، وفي انتظار الرد') + '</div>';
+    }
+    box.innerHTML = html;
+    startCountdown();
+    var cf0 = document.getElementById('cf');
+    if (cf0) cf0.style.display = '';
+    var pb = document.getElementById('payBtn');
+    if (pb) pb.addEventListener('click', function () {
+      pb.disabled = true; pb.textContent = 'بنبعت…';
+      var tk = (findOrder(o.id) || {}).token || o.token || '';
+      api('/payclaim', { id: o.id, token: tk }).then(function (j) {
+        var upd = (j && j.order) || {};
+        if (upd.status) o.status = upd.status;
+        if (upd.messages) o.messages = upd.messages;
+        lsSet(LT + o.id, o);
+        paintThread(o);
+        toast('وصلنا. بنبلغ الاستوديو يراجع التحويل');
+      }).catch(function (err) {
+        pb.disabled = false; pb.textContent = 'حوّلت المبلغ';
+        failToast(err);
+      });
+    });
+    var rb = document.getElementById('revBtn');
+    if (rb) rb.addEventListener('click', function () {
+      var ta0 = document.getElementById('cm');
+      if (!ta0) return;
+      ta0.value = 'ملاحظاتي: '; saveDraft(o.id, ta0.value);
+      try { ta0.focus(); } catch (e) {}
+    });
+    var last = lastM ? lastM.text : '';
+    patchOrder(o.id, { status: o.status, last: String(last).slice(0, 90), service: o.service,
+      createdAt: o.createdAt, lastAt: o.lastAt || o.createdAt });
+    lsSet(LT + o.id, o);
+    markSeen(o);
+    paintBadge();
+    if (threadFirstPaint || wasNear) { scrollBottom(true); threadFirstPaint = false; }
+  }
+
+  var cdTimer = null;
+  function stopCountdown() { if (cdTimer) { clearInterval(cdTimer); cdTimer = null; } }
+  function startCountdown() {
+    stopCountdown();
+    var el = document.getElementById('revTimer');
+    if (!el) return;
+    var end = Number(el.getAttribute('data-end')) || 0;
+    function tick() {
+      var e2 = document.getElementById('revTimer');
+      if (!e2) { stopCountdown(); return; }
+      var left = end - Date.now();
+      if (left > 0) {
+        var m = Math.floor(left / 60000), sec = Math.floor((left % 60000) / 1000);
+        e2.className = 'countdown on';
+        e2.innerHTML = '<b>فاضل ' + m + ':' + (sec < 10 ? '0' + sec : sec) + '</b><span>من ساعة المراجعة</span>';
+      } else {
+        e2.className = 'countdown over';
+        e2.innerHTML = '<b>خلصت ساعة المراجعة</b><span>لو عندك ملاحظات لسه، ابعتها وأحنا بنكملها معاك</span>';
+      }
+    }
+    tick();
+    cdTimer = setInterval(tick, 1000);
+  }
+
+  var threadFirstPaint = true, scrollRef = null, visHandler = null;
+  function nearBottom() {
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    return (document.body.scrollHeight - (y + window.innerHeight)) < 160;
+  }
+  function scrollBottom(force) {
+    if (!force && !nearBottom()) return;
+    try { window.scrollTo(0, document.body.scrollHeight); } catch (e) {}
+  }
+  function bindJump() {
+    var btn = document.getElementById('jump');
+    if (!btn) return;
+    if (scrollRef) window.removeEventListener('scroll', scrollRef);
+    scrollRef = function () {
+      var show = !nearBottom();
+      btn.hidden = !show;
+    };
+    window.addEventListener('scroll', scrollRef, { passive: true });
+    btn.onclick = function () { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); btn.hidden = true; };
+  }
+
+  function loadThread(id, quiet) {
+    var o = findOrder(id);
+    if (!o) return;
+    var cached = lsGet(LT + id, null);
+    if (cached) paintThread(cached);
+    api('/thread?id=' + encodeURIComponent(id) + '&token=' + encodeURIComponent(o.token))
+      .then(function (j) { paintThread(j.order); })
+      .catch(function (e) {
+        if (!quiet && !cached) {
+          var box = document.getElementById('msgs');
+          if (box) box.innerHTML = '<div class="empty">مش قادرين نحمّل المحادثة دلوقتي. بنحاول تاني، واللي مكتوب عندك محفوظ.</div>';
+        }
+      });
+  }
+
+  function bindThread(id) {
+    stopPoll();
+    threadFirstPaint = true;
+    bindJump();
+    loadThread(id);
+    pollTimer = setInterval(function () { loadThread(id, true); }, POLL);
+    if (visHandler) document.removeEventListener('visibilitychange', visHandler);
+    visHandler = function () {
+      if (document.hidden) { stopPoll(); return; }
+      if (location.hash.indexOf('#/t/' + id) === 0) {
+        loadThread(id, true);
+        if (!pollTimer) pollTimer = setInterval(function () { loadThread(id, true); }, POLL);
+      }
+    };
+    document.addEventListener('visibilitychange', visHandler);
+    var form = document.getElementById('cf');
+    if (form) form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var ta = document.getElementById('cm');
+      var text = (ta.value || '').trim();
+      if (!text) return;
+      var o = findOrder(id);
+      if (!o) return;
+      ta.value = '';
+      saveDraft(id, '');
+      sendWithRetry(function () { return api('/msg', { id: id, token: o.token, text: text }); }, 3)
+        .then(function (j) { paintThread(j.order); })
+        .catch(function (err) {
+          if (err.message === 'closed') {
+            ta.value = text; saveDraft(id, text);
+            toast('الطلب دا اتسلم واتقفل. لو محتاج حاجة تانية اكتب هنا.', true);
+            return;
+          }
+          if (fixable(err)) { ta.value = text; saveDraft(id, text); failToast(err); return; }
+          var q = lsGet(LQ, []);
+          q.push({ id: id, token: o.token, text: text });
+          lsSet(LQ, q);
+          failToast(err);
+          netBar();
+        });
+    });
+    var cm = document.getElementById('cm');
+    if (cm) {
+      cm.addEventListener('input', function () { saveDraft(id, cm.value); });
+      cm.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (form) form.dispatchEvent(new Event('submit', { cancelable: true })); }
+      });
+    }
+  }
+
+  /* ---------- chat start ---------- */
+  function startChat(form) {
+    var ta = document.getElementById('cm');
+    var text = (ta.value || '').trim();
+    if (text.length < 2) { toast('اكتب رسالتك الأول، وأحنا معاك', true); ta.focus(); return; }
+    var btn = document.getElementById('sendBtn');
+    btn.disabled = true; btn.textContent = 'جارٍ الإرسال…';
+    saveDraft('new', '');
+    sendWithRetry(function () { return api('/chat', { text: text, clientKey: clientKey() }); }, 3).then(function (j) {
+      saveOrder({ id: j.id, token: j.token, service: j.order && j.order.service || '', name: '', phone: '', status: 'new', createdAt: Date.now(), last: text.slice(0, 90), lastAt: Date.now() });
+      lsSet(LT + j.id, j.order);
+      lsSet(SK + j.id, studioLast(j.order) || 0);
+      go('#/t/' + j.id, true);
+    }).catch(function (err) {
+      btn.disabled = false; btn.textContent = 'إرسال';
+      saveDraft('new', text);
+      if (fixable(err)) { failToast(err); return; }
+      var q = lsGet(LQ, []);
+      q.push({ text: text });
+      lsSet(LQ, q);
+      failToast(err);
+      netBar();
+    });
+  }
+
+  function flushQueue() {
+    var q = lsGet(LQ, []);
+    if (!q.length) return;
+    var rest = [];
+    var i = 0;
+    (function next() {
+      if (i >= q.length) {
+        lsSet(LQ, rest);
+        if (rest.length === 0) toast('وصلت رسالتك المحفوظة، شكراً لصبرك');
+        return;
+      }
+      var d = q[i++];
+      var req = d.id ? api('/msg', { id: d.id, token: d.token, text: d.text })
+              : (d.order ? api('/order', d.order)
+                         : api('/chat', { text: d.text || d.details || '', clientKey: clientKey() }));
+      req.then(function (j) {
+        if (d.id) {
+          if (j.order) { lsSet(LT + d.id, j.order); patchOrder(d.id, { status: j.order.status, last: lastText(j.order) }); }
+        } else if (d.order) {
+          saveOrder({ id: j.id, token: j.token, service: d.order.service || '', name: d.order.name || '', phone: d.order.phone || '', status: 'new', createdAt: Date.now(), last: (d.order.service || '').slice(0, 90), lastAt: Date.now() });
+        } else {
+          saveOrder({ id: j.id, token: j.token, service: '', name: '', phone: '', status: 'new', createdAt: Date.now(), last: (d.text || '').slice(0, 90), lastAt: Date.now() });
+        }
+        next();
+      }).catch(function (err) {
+        var hard = err && /^(closed|not-found|denied|empty|too-many)$/.test(err.message);
+        if (hard) {
+          lsSet(LQ, rest.concat(q.slice(i)));
+          toast('رسالة كانت محفوظة ما بقت تنفع في المحادثة دي — اكتبها من جديد لو لسه محتاجها', true);
+          netBar();
+          return;
+        }
+        rest = q.slice(i - 1); lsSet(LQ, rest); netBar();
+      });
+    })();
+  }
+
+  function bindServices() {
+    var inp = document.getElementById('svcSearch');
+    var list = document.getElementById('svcList');
+    if (!inp || !list) return;
+    inp.addEventListener('input', function () {
+      var q = (inp.value || '').trim().toLowerCase();
+      var shown = 0;
+      Array.prototype.forEach.call(list.children, function (card, i) {
+        var sv = SERVICES[i] || {};
+        var hay = (sv.name + ' ' + sv.d + ' ' + sv.from).toLowerCase();
+        var ok = !q || hay.indexOf(q) >= 0;
+        card.style.display = ok ? '' : 'none';
+        if (ok) shown++;
+      });
+      var empty = document.getElementById('svcEmpty');
+      if (!empty) {
+        empty = document.createElement('div');
+        empty.id = 'svcEmpty'; empty.className = 'empty';
+        empty.textContent = 'ما لقينا خدمة بالاسم دا، اكتب طلبك في المحادثة وأحنا بنقولك.';
+        list.parentNode.insertBefore(empty, list.nextSibling);
+      }
+      empty.hidden = shown > 0;
+    });
+  }
+
+  function bindChat() {
+    stopPoll();
+    var form = document.getElementById('cf');
+    if (form) form.addEventListener('submit', function (e) { e.preventDefault(); startChat(form); });
+    var ta = document.getElementById('cm');
+    if (ta) {
+      ta.addEventListener('input', function () { saveDraft('new', ta.value); });
+      if (!ta.value) { try { ta.focus(); } catch (e) {} }
+    }
+    var bb = document.getElementById('briefBtn');
+    if (bb) bb.addEventListener('click', function () {
+      if (!ta) return;
+      ta.value = BRIEF; saveDraft('new', ta.value);
+      try { ta.focus(); } catch (e) {}
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.chip'), function (b) {
+      b.addEventListener('click', function () {
+        var x = SERVICES.filter(function (y) { return y.id === b.getAttribute('data-svc'); })[0];
+        if (!x || !ta) return;
+        ta.value = 'عايز خدمة: ' + x.name + ' (' + x.from + ')';
+        saveDraft('new', ta.value);
+        try { ta.focus(); } catch (e) {}
+      });
+    });
+  }
+
+  /* ---------- router ---------- */
+  function render() {
+    stopCountdown();
+    var h = location.hash || '#/home';
+    var route = h.split('?')[0];
+    var qs = {};
+    (h.split('?')[1] || '').split('&').forEach(function (kv) {
+      if (!kv) return; var p = kv.split('='); qs[p[0]] = decodeURIComponent(p[1] || '');
+    });
+    stopPoll();
+    currentRoute = route;
+
+    if (route === '#/services') { view.innerHTML = servicesView(); bindServices(); }
+    else if (route.indexOf('#/s/') === 0) {
+      var sid = route.slice(4);
+      var svc = SERVICES.filter(function (x) { return x.id === sid; })[0];
+      view.innerHTML = svc ? serviceView(svc) : servicesView();
+      if (!svc) bindServices();
+    }
+    else if (route === '#/how') view.innerHTML = howView();
+    else if (route === '#/faq') view.innerHTML = faqView();
+    else if (route === '#/work') view.innerHTML = workView();
+    else if (route === '#/chat' || route === '#/order') {
+      var pre = qs.s ? SERVICES.filter(function (x) { return x.id === qs.s; })[0] : null;
+      var list0 = orders();
+      if (!pre && !qs.t && list0.length) { go('#/t/' + list0[0].id, true); return; }
+      view.innerHTML = chatStartView(pre, qs.t);
+      bindChatStart();
+    }
+    else if (route.indexOf('#/t/') === 0) {
+      var id = route.slice(4);
+      view.innerHTML = threadView(id);
+      bindThread(id);
+    }
+    else if (route === '#/orders') {
+      view.innerHTML = ordersView();
+      ordersSig = orders().map(function (x) { return x.id + '|' + x.status + '|' + (x.lastAt || 0) + '|' + (x.last || ''); }).join('~');
+      refreshCaches();
+    }
+    else {
+      var listH = orders();
+      if (!route || route === '#/' || route === '#/home') {
+        if (listH.length) { go('#/t/' + listH[0].id, true); return; }
+        go('#/chat', true); return;
+      }
+      view.innerHTML = home();
+    }
+
+    var tab = (route === '#/services' || route.indexOf('#/s/') === 0) ? 'services' : route === '#/work' ? 'work' :
+      (route === '#/orders' || route.indexOf('#/t/') === 0 || route === '#/chat') ? 'orders' : 'home';
+    Array.prototype.forEach.call(document.querySelectorAll('.tabs a'), function (a) {
+      a.classList.toggle('on', a.getAttribute('data-tab') === tab);
+    });
+    window.scrollTo(0, 0);
+    paintBadge();
+    netBar();
+    var bb2 = document.getElementById('backBtn');
+    if (bb2) {
+      var showBack = route !== '#/home';
+      bb2.hidden = !showBack;
+      bb2.onclick = function () {
+        var up = parentOf(route);
+        go(up || '#/home', true);
+      };
+    }
+    var rc = document.getElementById('resumeChip');
+    if (rc) {
+      var lo = orders()[0];
+      if (lo && route !== '#/t/' + lo.id) { rc.href = '#/t/' + lo.id; rc.hidden = false; } else { rc.hidden = true; }
+    }
+    var ib = document.getElementById('installBtn');
+    if (ib) ib.addEventListener('click', function () {
+      if (!deferredPrompt) return;
+      try { deferredPrompt.prompt(); } catch (e) {}
+      deferredPrompt = null; ib.hidden = true;
+    });
+
+    var f = document.getElementById('of');
+    if (f) f.addEventListener('submit', function (e) { e.preventDefault(); startChat(f); });
+  }
+
+  window.addEventListener('popstate', render);
+  window.addEventListener('hashchange', render);
+  window.addEventListener('online', function () {
+    netBar(); flushQueue(); refreshCaches();
+    if (currentRoute.indexOf('#/t/') === 0) loadThread(currentRoute.slice(4), true);
+  });
+  window.addEventListener('offline', function () { netBar(); });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) { netBar(); refreshCaches(); }
+  });
+  render();
+  flushQueue();
+  refreshCaches();
+  setInterval(function () { if (lsGet(LQ, []).length) flushQueue(); }, 20000);
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    });
+  }
+})();
