@@ -321,3 +321,5 @@ body{
 .live-hint{font-size:12px;opacity:.75}
 .liveframe{width:100%;height:520px;border:0;border-radius:12px;background:#0b1220;display:block;margin:4px 0 10px}
 @media (max-width:420px){.liveframe{height:460px}}
+.samp-shot video.snd,.samp-sound video.snd{width:100%;height:auto;max-height:560px;margin:6px auto 10px;display:block;border-radius:14px;background:#000;object-fit:contain}
+@media (max-width:420px){.samp-shot video.snd,.samp-sound video.snd{max-height:420px}}
