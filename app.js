@@ -549,7 +549,15 @@
   function priceHtml(x) {
     return '<div class="pricebox"><span class="price">' + esc(x.from) + '</span><span class="sdg">' + esc(x.sdg) + '</span></div>';
   }
-  function sampCard(it) {
+  SAMPLES.forEach(function (g) {
+        if (g.g !== 'أنظمة وتطبيقات' && g.g !== 'صفحات تنزيل') return;
+        g.items.forEach(function (it) {
+                var seg = it.u.split('github.io/')[1].split('/').filter(Boolean).join('-');
+                it.u = 'demo-' + seg + '.html';
+                it.s = 'نموذج من الاستوديو يفتح ويشتغل';
+        });
+  });  var DT = { 'دكاني — إدارة الدكان': 'نموذج إدارة دكان', 'إيكو — توزيع الأدوية': 'نموذج إدارة وتوزيع', 'خزنة': 'نموذج حسابات وخزنة', 'أسعار اليوم': 'نموذج أسعار اليوم', 'دليل السفر بين المدن': 'نموذج دليل سفر', 'فرص عمل السودان': 'نموذج وظائف', 'حاسبة الطاقة الشمسية': 'نموذج حاسبة شمسية', 'دليل الأكواد والخدمات': 'نموذج دليل أكواد' };
+    SAMPLES.forEach(function (g) { g.items.forEach(function (it) { if (DT[it.t]) it.t = DT[it.t]; }); });function sampCard(it) {
     if (it.live) {
       return '<div class="samp samp-shot samp-live">' +
         '<div class="shot"><img src="' + esc(it.img) + '" alt="' + esc(it.t) + ' — نموذج من الاستوديو" loading="lazy"></div>' +
