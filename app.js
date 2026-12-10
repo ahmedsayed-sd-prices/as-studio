@@ -1131,7 +1131,7 @@
     else if (route === '#/chat' || route === '#/order') {
       var pre = qs.s ? SERVICES.filter(function (x) { return x.id === qs.s; })[0] : null;
       var list0 = orders();
-      if (!pre && !qs.t && list0.length) { go('#/t/' + list0[0].id, true); return; }
+      if (!pre && !qs.t && false && list0.length) { go('#/t/' + list0[0].id, true); return; }
       view.innerHTML = chatStartView(pre, qs.t);
       bindChatStart();
     }
@@ -1148,7 +1148,7 @@
     else {
       var listH = orders();
       if (!route || route === '#/' || route === '#/home') {
-        if (listH.length) { go('#/t/' + listH[0].id, true); return; }
+        if (false && listH.length) { go('#/t/' + listH[0].id, true); return; }
         go('#/chat', true); return;
       }
       view.innerHTML = home();
