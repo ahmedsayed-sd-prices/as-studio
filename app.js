@@ -359,6 +359,49 @@
     else lsDel(LD + (id || 'new'));
   }
   function getDraft(id) { return lsGet(LD + (id || 'new'), ''); }
+  /* ---------- صدى محلي: رسالة العميل تظهر لحظة ما يدوس إرسال ---------- */
+  var LP = 'as_pend_';
+  var lastPainted = null;
+  function pendGet(id) { return lsGet(LP + (id || 'new'), []); }
+  function pendPut(id, arr) { lsSet(LP + (id || 'new'), arr); }
+  function pendAdd(id, text) {
+    var a = pendGet(id);
+    var u = 'p' + Date.now() + Math.random().toString(36).slice(2, 7);
+    a.push({ u: u, t: text, at: Date.now(), st: 'sending' });
+    pendPut(id, a);
+    return u;
+  }
+  function pendState(id, u, st) {
+    var a = pendGet(id);
+    for (var i = 0; i < a.length; i++) if (a[i].u === u) a[i].st = st;
+    pendPut(id, a);
+  }
+  function pendDrop(id, u) {
+    pendPut(id, pendGet(id).filter(function (p) { return p.u !== u; }));
+  }
+  function pendSig(id) {
+    var a = pendGet(id);
+    return a.length + '|' + a.map(function (p) { return p.st; }).join(',');
+  }
+  function pendHtml(id) {
+    return pendGet(id).map(function (p) {
+      return '<div class="bub client pend"><span class="ptxt">' + esc(p.t) + '</span>' +
+        '<time>' + esc(fmtTime(p.at)) + '</time>' +
+        '<em class="pst ' + p.st + '">' + (p.st === 'queued'
+          ? 'محفوظة على الجهاز — هتتبعت لوحدها أول ما النت يرجع'
+          : 'بتتبعت…') + '</em></div>';
+    }).join('');
+  }
+  function echoPaint(id) {
+    if (!document.getElementById('msgs')) return;
+    var o = lastPainted;
+    if (id && (!o || o.id !== id)) o = lsGet(LT + id, null) || o;
+    if (o) paintThread(o);
+  }
+  function paintStartPend() {
+    var box = document.getElementById('pendBox');
+    if (box) box.innerHTML = pendHtml('new');
+  }
   function netBar() {
     var el = document.getElementById('netBar');
     if (!el) return;
@@ -739,6 +782,7 @@
     return '<div class="fade" id="chatRoot">' +
       '<div class="ordline"><b>محادثة الاستوديو</b><span class="status new">ابدأ هنا</span></div>' +
       '<div class="thread" id="msgs">' +
+        '<div id="pendBox">' + pendHtml('new') + '</div>' +
         '<div class="bub studio">أهلاً وسهلاً بيك في استوديو A.S. الرقمي.<br>اكتب لنا اللي محتاجه: نوع الشغل، والتفاصيل (المقاس أو المدة، والميعاد أو الميزانية لو في).<br>بنرد عليك هنا في نفس المحادثة.' +
         '<time>الآن</time></div>' +
       '</div>' +
@@ -833,7 +877,8 @@
   function paintThread(o) {
     var box = document.getElementById('msgs');
     if (!box) return;
-    var sig = ((o.messages || []).length) + '|' + ((o.messages || []).length ? o.messages[o.messages.length - 1].at : 0) + '|' + o.status + '|' + (o.seenAt || 0);
+    lastPainted = o;
+    var sig = ((o.messages || []).length) + '|' + ((o.messages || []).length ? o.messages[o.messages.length - 1].at : 0) + '|' + o.status + '|' + (o.seenAt || 0) + '|' + pendSig(o.id);
     if (box.getAttribute('data-sig') === sig && box.children.length) {
       var pill0 = document.getElementById('stPill');
       if (pill0) { pill0.className = 'status ' + (o.status || 'new'); pill0.textContent = statusLabel(o.status); }
@@ -858,6 +903,7 @@
       html += '<div class="bub ' + (m.from === 'studio' ? 'studio' : 'client') + '">' + esc(m.text) +
         '<time>' + esc(fmtTime(m.at)) + '</time></div>';
     });
+    html += pendHtml(o.id);
     var studioSaid = msgs.some(function (m) { return m.from === 'studio'; });
     if (!studioSaid) {
       html += '<div class="bub studio">وصلتنا رسالتك.<br>بنقريها وبنجيك هنا بأول رد.' +
@@ -865,7 +911,7 @@
     }
     html += actionCard(o);
     var lastM = msgs.length ? msgs[msgs.length - 1] : null;
-    if (lastM && lastM.from === 'client') {
+    if (lastM && lastM.from === 'client' && !pendGet(o.id).length) {
       var seenAt = studioLast(o);
       html += '<div class="seen">' + (seenAt >= lastM.at ? 'شوفنا رسالتك' : 'وصلت، وفي انتظار الرد') + '</div>';
     }
@@ -990,22 +1036,28 @@
       if (!o) return;
       ta.value = '';
       saveDraft(id, '');
+      var pu = pendAdd(id, text);
+      echoPaint(id);
       sendWithRetry(function () { return api('/msg', { id: id, token: o.token, text: text }); }, 3)
         .then(function (j) {
+          pendDrop(id, pu);
           lsSet(LT + id, j.order);
           patchOrder(id, { status: j.order.status, lastAt: j.order.lastAt || j.order.createdAt, last: lastText(j.order) });
           paintThread(j.order);
         })
         .catch(function (err) {
           if (err.message === 'closed') {
+            pendDrop(id, pu); echoPaint(id);
             ta.value = text; saveDraft(id, text);
             toast('الطلب دا اتسلم واتقفل. لو محتاج حاجة تانية اكتب هنا.', true);
             return;
           }
-          if (fixable(err)) { ta.value = text; saveDraft(id, text); failToast(err); return; }
+          if (fixable(err)) { pendDrop(id, pu); echoPaint(id); ta.value = text; saveDraft(id, text); failToast(err); return; }
           var q = lsGet(LQ, []);
-          q.push({ id: id, token: o.token, text: text });
+          q.push({ id: id, token: o.token, text: text, u: pu });
           lsSet(LQ, q);
+          pendState(id, pu, 'queued');
+          echoPaint(id);
           failToast(err);
           netBar();
         });
@@ -1051,18 +1103,22 @@
     var btn = document.getElementById('sendBtn');
     btn.disabled = true; btn.textContent = 'جارٍ الإرسال…';
     saveDraft('new', '');
+    var pu = pendAdd('new', text);
+    paintStartPend();
     sendWithRetry(function () { return sendText(text); }, 3).then(function (j) {
+      pendDrop('new', pu);
       saveOrder({ id: j.id, token: j.token, service: j.order && j.order.service || '', name: '', phone: '', status: (j.order && j.order.status) || 'new', createdAt: Date.now(), last: text.slice(0, 90), lastAt: Date.now() });
       lsSet(LT + j.id, j.order);
       lsSet(SK + j.id, studioLast(j.order) || 0);
       go('#/t/' + j.id, true);
     }).catch(function (err) {
       btn.disabled = false; btn.textContent = 'إرسال';
-      saveDraft('new', text);
-      if (fixable(err)) { failToast(err); return; }
+      if (fixable(err)) { pendDrop('new', pu); paintStartPend(); saveDraft('new', text); failToast(err); return; }
       var q = lsGet(LQ, []);
-      q.push({ text: text });
+      q.push({ text: text, u: pu });
       lsSet(LQ, q);
+      pendState('new', pu, 'queued');
+      paintStartPend();
       failToast(err);
       netBar();
     });
@@ -1084,6 +1140,7 @@
               : (d.order ? api('/order', d.order)
                          : api('/chat', { text: d.text || d.details || '', clientKey: clientKey() }));
       req.then(function (j) {
+        if (d.u) { pendDrop(d.id || 'new', d.u); if (d.id) echoPaint(d.id); else paintStartPend(); }
         if (d.id) {
           if (j.order) { lsSet(LT + d.id, j.order); patchOrder(d.id, { status: j.order.status, last: lastText(j.order) }); }
         } else if (d.order) {
@@ -1095,6 +1152,7 @@
       }).catch(function (err) {
         var hard = err && /^(closed|not-found|denied|empty|too-many)$/.test(err.message);
         if (hard) {
+          if (d.u) { pendDrop(d.id || 'new', d.u); if (d.id) echoPaint(d.id); else paintStartPend(); }
           lsSet(LQ, rest.concat(q.slice(i)));
           toast('رسالة كانت محفوظة ما بقت تنفع في المحادثة دي — اكتبها من جديد لو لسه محتاجها', true);
           netBar();
