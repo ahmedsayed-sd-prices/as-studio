@@ -1149,7 +1149,7 @@
       var listH = orders();
       if (!route || route === '#/' || route === '#/home') {
         if (false && listH.length) { go('#/t/' + listH[0].id, true); return; }
-        go('#/chat', true); return;
+        if (0) { go('#/chat', true); return; }
       }
       view.innerHTML = home();
     }
