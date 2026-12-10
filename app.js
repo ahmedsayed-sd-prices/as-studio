@@ -1084,6 +1084,24 @@
     if (flushTimer) return;
     flushTimer = setTimeout(function () { flushTimer = null; flushQueue(); }, ms || 5000);
   }
+  function serverHas(id, token, text, tries) {
+    var n = tries || 2;
+    function once() {
+      return api('/thread?id=' + encodeURIComponent(id) + '&token=' + encodeURIComponent(token))
+        .then(function (j) {
+          var ms = (j.order && j.order.messages) || [];
+          if (ms.some(function (m) { return m.text === text; })) { lsSet(LT + id, j.order); return true; }
+          return false;
+        });
+    }
+    function loop(k) {
+      return once().then(function (ok) {
+        if (ok || k <= 1) return ok;
+        return new Promise(function (res) { setTimeout(res, 1200); }).then(function () { return loop(k - 1); });
+      });
+    }
+    return loop(n);
+  }
   function verifySent(d) {
     if (!d.id) return Promise.reject(new Error('no-id'));
     return api('/thread?id=' + encodeURIComponent(d.id) + '&token=' + encodeURIComponent(d.token))
@@ -1121,6 +1139,13 @@
       req.then(function (j) {
         var got = (j && j.order && j.order.messages) || [];
         if (d.text && !got.some(function (m) { return m.text === d.text; })) throw new Error('not-stored');
+        var vid = d.id || (j && j.id), vtk = d.token || (j && j.token);
+        if (!d.text || !vid) return j;
+        return serverHas(vid, vtk, d.text, 2).then(function (ok) {
+          if (!ok) throw new Error('not-stored');
+          return j;
+        });
+      }).then(function (j) {
         if (d.id) {
           if (j.order) { lsSet(LT + d.id, j.order); patchOrder(d.id, { status: j.order.status, last: lastText(j.order) }); }
         } else if (d.order) {
