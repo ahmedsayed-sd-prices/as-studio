@@ -771,8 +771,8 @@
       var btn = document.getElementById('sendBtn');
       btn.disabled = true; btn.textContent = 'جارٍ الإرسال…';
       saveDraft('new', text);
-      sendWithRetry(function () { return api('/chat', { text: text, clientKey: clientKey() }); }, 3).then(function (j) {
-        saveOrder({ id: j.id, token: j.token, service: '', name: '', phone: '', status: 'new', createdAt: Date.now(), last: text.slice(0, 90), lastAt: Date.now() });
+      sendWithRetry(function () { return sendText(text); }, 3).then(function (j) {
+        saveOrder({ id: j.id, token: j.token, service: (j.order && j.order.service) || '', name: '', phone: '', status: (j.order && j.order.status) || 'new', createdAt: Date.now(), last: text.slice(0, 90), lastAt: Date.now() });
         lsSet(LT + j.id, j.order);
         lsSet(SK + j.id, studioLast(j.order) || 0);
         saveDraft('new', '');
@@ -991,7 +991,11 @@
       ta.value = '';
       saveDraft(id, '');
       sendWithRetry(function () { return api('/msg', { id: id, token: o.token, text: text }); }, 3)
-        .then(function (j) { paintThread(j.order); })
+        .then(function (j) {
+          lsSet(LT + id, j.order);
+          patchOrder(id, { status: j.order.status, lastAt: j.order.lastAt || j.order.createdAt, last: lastText(j.order) });
+          paintThread(j.order);
+        })
         .catch(function (err) {
           if (err.message === 'closed') {
             ta.value = text; saveDraft(id, text);
@@ -1016,6 +1020,30 @@
   }
 
   /* ---------- chat start ---------- */
+  function liveThread() {
+    var list = orders();
+    for (var i = 0; i < list.length; i++) {
+      var o = list[i];
+      if (o && o.id && o.token && o.status !== 'delivered' && o.status !== 'closed') return o;
+    }
+    return null;
+  }
+  function sendText(text) {
+    var o = liveThread();
+    function fresh() {
+      return api('/chat', { text: text, clientKey: clientKey() }).then(function (j) {
+        return { id: j.id, token: j.token, order: j.order, fresh: true };
+      });
+    }
+    if (!o) return fresh();
+    return api('/msg', { id: o.id, token: o.token, text: text }).then(function (j) {
+      return { id: o.id, token: o.token, order: j.order, fresh: false };
+    }).catch(function (e) {
+      var m = e && e.message;
+      if (m === 'closed' || m === 'not-found' || m === 'denied') return fresh();
+      throw e;
+    });
+  }
   function startChat(form) {
     var ta = document.getElementById('cm');
     var text = (ta.value || '').trim();
@@ -1023,8 +1051,8 @@
     var btn = document.getElementById('sendBtn');
     btn.disabled = true; btn.textContent = 'جارٍ الإرسال…';
     saveDraft('new', '');
-    sendWithRetry(function () { return api('/chat', { text: text, clientKey: clientKey() }); }, 3).then(function (j) {
-      saveOrder({ id: j.id, token: j.token, service: j.order && j.order.service || '', name: '', phone: '', status: 'new', createdAt: Date.now(), last: text.slice(0, 90), lastAt: Date.now() });
+    sendWithRetry(function () { return sendText(text); }, 3).then(function (j) {
+      saveOrder({ id: j.id, token: j.token, service: j.order && j.order.service || '', name: '', phone: '', status: (j.order && j.order.status) || 'new', createdAt: Date.now(), last: text.slice(0, 90), lastAt: Date.now() });
       lsSet(LT + j.id, j.order);
       lsSet(SK + j.id, studioLast(j.order) || 0);
       go('#/t/' + j.id, true);
