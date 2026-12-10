@@ -388,7 +388,9 @@
       return '<div class="bub client pend"><span class="ptxt">' + esc(p.t) + '</span>' +
         '<time>' + esc(fmtTime(p.at)) + '</time>' +
         '<em class="pst ' + p.st + '">' + (p.st === 'queued'
-          ? 'محفوظة على الجهاز — هتتبعت لوحدها أول ما النت يرجع'
+          ? (navigator.onLine === false
+              ? 'النت واقف — محفوظة وهتتبعت لوحدها أول ما يرجع'
+              : 'ما وصلتش لسه — بنحاول تبعتها تاني')
           : 'بتتبعت…') + '</em></div>';
     }).join('');
   }
@@ -504,7 +506,7 @@
       var ctl = null, t = null;
       if (window.AbortController) {
         ctl = new AbortController(); o.signal = ctl.signal;
-        t = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, opt.body ? 30000 : 15000);
+        t = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, opt.body ? 60000 : 20000);
       }
       if (typeof fetch !== 'function') return xhrSend(base + path, o);
       return fetch(base + path, o).then(function (r) {
@@ -812,28 +814,7 @@
     });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var ta = document.getElementById('cm');
-      var text = (ta.value || '').trim();
-      if (text.length < 2) { toast('اكتب رسالتك الأول، وأحنا معاك', true); ta.focus(); return; }
-      var btn = document.getElementById('sendBtn');
-      btn.disabled = true; btn.textContent = 'جارٍ الإرسال…';
-      saveDraft('new', text);
-      sendWithRetry(function () { return sendText(text); }, 3).then(function (j) {
-        saveOrder({ id: j.id, token: j.token, service: (j.order && j.order.service) || '', name: '', phone: '', status: (j.order && j.order.status) || 'new', createdAt: Date.now(), last: text.slice(0, 90), lastAt: Date.now() });
-        lsSet(LT + j.id, j.order);
-        lsSet(SK + j.id, studioLast(j.order) || 0);
-        saveDraft('new', '');
-        go('#/t/' + j.id, true);
-      }).catch(function (err) {
-        btn.disabled = false; btn.textContent = 'إرسال';
-        saveDraft('new', text);
-        if (fixable(err)) { failToast(err); return; }
-        var q = lsGet(LQ, []);
-        q.push({ text: text });
-        lsSet(LQ, q);
-        failToast(err);
-        netBar();
-      });
+      startChat(form);
     });
   }  function threadView(id) {
     var o = findOrder(id);
@@ -1023,12 +1004,19 @@
     if (visHandler) document.removeEventListener('visibilitychange', visHandler);
     visHandler = function () {
       if (document.hidden) { stopPoll(); return; }
+      flushQueue();
       if (location.hash.indexOf('#/t/' + id) === 0) {
         loadThread(id, true);
         if (!pollTimer) pollTimer = setInterval(function () { loadThread(id, true); }, POLL);
       }
     };
     document.addEventListener('visibilitychange', visHandler);
+    var msgs0 = document.getElementById('msgs');
+    if (msgs0) msgs0.addEventListener('click', function (e) {
+      var el = e.target;
+      while (el && el !== msgs0 && !(el.classList && el.classList.contains('pend'))) el = el.parentNode;
+      if (el && el !== msgs0) { resetDelay(); flushQueue(); }
+    });
     var form = document.getElementById('cf');
     if (form) form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -1041,29 +1029,7 @@
       saveDraft(id, '');
       var pu = pendAdd(id, text);
       echoPaint(id);
-      sendWithRetry(function () { return api('/msg', { id: id, token: o.token, text: text }); }, 3)
-        .then(function (j) {
-          pendDrop(id, pu);
-          lsSet(LT + id, j.order);
-          patchOrder(id, { status: j.order.status, lastAt: j.order.lastAt || j.order.createdAt, last: lastText(j.order) });
-          paintThread(j.order);
-        })
-        .catch(function (err) {
-          if (err.message === 'closed') {
-            pendDrop(id, pu); echoPaint(id);
-            ta.value = text; saveDraft(id, text);
-            toast('الطلب دا اتسلم واتقفل. لو محتاج حاجة تانية اكتب هنا.', true);
-            return;
-          }
-          if (fixable(err)) { pendDrop(id, pu); echoPaint(id); ta.value = text; saveDraft(id, text); failToast(err); return; }
-          var q = lsGet(LQ, []);
-          q.push({ id: id, token: o.token, text: text, u: pu });
-          lsSet(LQ, q);
-          pendState(id, pu, 'queued');
-          echoPaint(id);
-          failToast(err);
-          netBar();
-        });
+      queueMsg({ id: id, token: o.token, text: text, u: pu });
     });
     var cm = document.getElementById('cm');
     if (cm) {
@@ -1103,39 +1069,40 @@
     var ta = document.getElementById('cm');
     var text = (ta.value || '').trim();
     if (text.length < 2) { toast('اكتب رسالتك الأول، وأحنا معاك', true); ta.focus(); return; }
-    var btn = document.getElementById('sendBtn');
-    btn.disabled = true; btn.textContent = 'جارٍ الإرسال…';
     saveDraft('new', '');
+    ta.value = '';
     var pu = pendAdd('new', text);
     paintStartPend();
-    sendWithRetry(function () { return sendText(text); }, 3).then(function (j) {
-      pendDrop('new', pu);
-      saveOrder({ id: j.id, token: j.token, service: j.order && j.order.service || '', name: '', phone: '', status: (j.order && j.order.status) || 'new', createdAt: Date.now(), last: text.slice(0, 90), lastAt: Date.now() });
-      lsSet(LT + j.id, j.order);
-      lsSet(SK + j.id, studioLast(j.order) || 0);
-      go('#/t/' + j.id, true);
-    }).catch(function (err) {
-      btn.disabled = false; btn.textContent = 'إرسال';
-      if (fixable(err)) { pendDrop('new', pu); paintStartPend(); saveDraft('new', text); failToast(err); return; }
-      var q = lsGet(LQ, []);
-      q.push({ text: text, u: pu });
-      lsSet(LQ, q);
-      pendState('new', pu, 'queued');
-      paintStartPend();
-      failToast(err);
-      netBar();
-    });
+    queueMsg({ text: text, u: pu });
   }
 
-  function flushQueue() {
+  /* ---------- طابور الإرسال: الرسالة بتفضل تحاول لحد ما توصل ---------- */
+  var flushing = false, flushTimer = null, flushDelay = 5000;
+  function resetDelay() { flushDelay = 5000; }
+  function bumpDelay() { flushDelay = Math.min(60000, flushDelay * 2); }
+  function scheduleFlush(ms) {
+    if (flushTimer) return;
+    flushTimer = setTimeout(function () { flushTimer = null; flushQueue(); }, ms || 5000);
+  }
+  function queueMsg(item) {
     var q = lsGet(LQ, []);
-    if (!q.length) return;
+    q.push(item);
+    lsSet(LQ, q);
+    resetDelay();
+    flushQueue();
+  }
+  function flushQueue() {
+    if (flushing) return;
+    var q = lsGet(LQ, []);
+    if (!q.length) { resetDelay(); return; }
+    flushing = true;
     var rest = [];
     var i = 0;
     (function next() {
       if (i >= q.length) {
+        flushing = false;
         lsSet(LQ, rest);
-        if (rest.length === 0) toast('وصلت رسالتك المحفوظة، شكراً لصبرك');
+        if (!rest.length) resetDelay();
         return;
       }
       var d = q[i++];
@@ -1149,19 +1116,44 @@
           saveOrder({ id: j.id, token: j.token, service: d.order.service || '', name: d.order.name || '', phone: d.order.phone || '', status: 'new', createdAt: Date.now(), last: (d.order.service || '').slice(0, 90), lastAt: Date.now() });
         } else {
           saveOrder({ id: j.id, token: j.token, service: '', name: '', phone: '', status: 'new', createdAt: Date.now(), last: (d.text || '').slice(0, 90), lastAt: Date.now() });
+          lsSet(SK + j.id, studioLast(j.order) || 0);
         }
         if (d.u) { pendDrop(d.id || 'new', d.u); if (d.id) echoPaint(d.id); else paintStartPend(); }
+        if (!d.id && !d.order && j.id && location.hash.indexOf('#/t/') !== 0) go('#/t/' + j.id, true);
         next();
       }).catch(function (err) {
-        var hard = err && /^(closed|not-found|denied|empty|too-many)$/.test(err.message);
+        var c = (err && err.message) || '';
+        var hard = /^(closed|denied|not-found|empty|too-many|bad-json)$/.test(c);
+        if (hard && d.id && !d.healed) {
+          d.healed = true;
+          api('/chat', { text: d.text, clientKey: clientKey() }).then(function (j) {
+            saveOrder({ id: j.id, token: j.token, service: '', name: '', phone: '', status: 'new', createdAt: Date.now(), last: (d.text || '').slice(0, 90), lastAt: Date.now() });
+            lsSet(LT + j.id, j.order);
+            if (d.u) pendDrop(d.id, d.u);
+            if (location.hash.indexOf('#/t/' + d.id) === 0) go('#/t/' + j.id, true);
+            next();
+          }).catch(function () {
+            flushing = false;
+            lsSet(LQ, rest.concat(q.slice(i - 1)));
+            scheduleFlush();
+            netBar();
+          });
+          return;
+        }
         if (hard) {
           if (d.u) { pendDrop(d.id || 'new', d.u); if (d.id) echoPaint(d.id); else paintStartPend(); }
+          flushing = false;
           lsSet(LQ, rest.concat(q.slice(i)));
           toast('رسالة كانت محفوظة ما بقت تنفع في المحادثة دي — اكتبها من جديد لو لسه محتاجها', true);
           netBar();
           return;
         }
-        rest = q.slice(i - 1); lsSet(LQ, rest); netBar();
+        flushing = false;
+        lsSet(LQ, rest.concat(q.slice(i - 1)));
+        if (d.u) { pendState(d.id || 'new', d.u, 'queued'); if (d.id) echoPaint(d.id); else paintStartPend(); }
+        bumpDelay();
+        scheduleFlush(flushDelay);
+        netBar();
       });
     })();
   }
@@ -1311,7 +1303,7 @@
   render();
   flushQueue();
   refreshCaches();
-  setInterval(function () { if (lsGet(LQ, []).length) flushQueue(); }, 20000);
+  setInterval(function () { if (lsGet(LQ, []).length) flushQueue(); }, 5000);
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
