@@ -547,12 +547,12 @@
   function priceHtml(x) {
     return '<div class="pricebox"><span class="price">' + esc(x.from) + '</span><span class="sdg">' + esc(x.sdg) + '</span></div>';
   }
-  var V = { dukkani: 1 };
+  var V = { dukkani: '-2' };
   SAMPLES.forEach(function (g) {
         if (g.g !== 'أنظمة وتطبيقات' && g.g !== 'صفحات تنزيل') return;
         g.items.forEach(function (it) {
                 var seg = it.u.split('github.io/')[1].split('/').filter(Boolean).join('-');
-                if (V[seg]) { it.video = 'demo-' + seg + '.mp4'; it.img = 'demo-' + seg + '.jpg'; delete it.u; }
+                if (V[seg]) { it.video = 'demo-' + seg + V[seg] + '.mp4'; it.img = 'demo-' + seg + V[seg] + '.jpg'; delete it.u; }
                 else { it.u = 'demo-' + seg + '.html'; }
                 it.s = V[seg] ? 'فيديو قصير بيوري النظام شغال' : 'نموذج من الاستوديو يفتح ويشتغل';
         });
