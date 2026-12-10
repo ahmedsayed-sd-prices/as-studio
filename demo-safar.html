@@ -1,0 +1,70 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>دليل السفر بين المدن — نموذج</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#0a1430,#142550);color:#eaf0ff;font-family:"Noto Sans Arabic",Tahoma,Arial,sans-serif;direction:rtl;min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:16px 14px 28px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#f7d264,#d99f1f);color:#0d1b3d;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px}
+.ttl{font-size:19px;font-weight:800}
+.sub{font-size:12px;color:#9fb0d6;margin-top:2px}
+.card{background:#16233f;border:1px solid #2b4478;border-radius:16px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 10px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #22335c;font-size:14px}
+.row:last-child{border:0}
+button{font-family:inherit;font-size:14px;border:0;border-radius:12px;padding:10px 14px;background:#1b2f5c;color:#eaf0ff;cursor:pointer}
+button.p{background:linear-gradient(135deg,#f7d264,#d99f1f);color:#0d1b3d;font-weight:800}
+button.sm{padding:6px 10px;font-size:13px;border-radius:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.chip{padding:7px 12px;border-radius:999px;background:#12224a;color:#9fb0d6;font-size:13px;cursor:pointer;border:1px solid #2b4478}
+.chip.on{background:#f7d264;color:#0d1b3d;font-weight:700;border-color:#f7d264}
+input,select{font-family:inherit;font-size:15px;width:100%;padding:11px;border-radius:12px;border:1px solid #2b4478;background:#0f1c3c;color:#eaf0ff}
+label{display:block;font-size:12px;color:#9fb0d6;margin:10px 0 5px}
+.big{font-size:26px;font-weight:800;color:#f7d264}
+.mut{color:#9fb0d6;font-size:12px}
+.tag{display:inline-block;padding:4px 9px;border-radius:8px;font-size:12px}
+.ok{background:#0f2a22;color:#4ade80}
+.warn{background:#2a1420;color:#f87171}
+.note{margin-top:14px;font-size:12px;color:#9fb0d6;text-align:center;line-height:1.7}
+.toast{position:fixed;bottom:18px;right:50%;transform:translateX(50%);background:#f7d264;color:#0d1b3d;font-weight:700;padding:11px 18px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1}
+a{color:#f7d264}
+</style></head><body><div class="wrap">
+<div class="top"><div class="mark">A.S</div><div><div class="ttl">دليل السفر بين المدن</div><div class="sub">نموذج من الاستوديو: مسافة ووقت وأجرة</div></div></div>
+
+<div class="card"><h2>من وين لفين؟</h2>
+<label>من</label><select id="a"></select>
+<label>إلى</label><select id="b"></select>
+<button class="p" style="width:100%;margin-top:12px" onclick="go()">شوف الرحلة</button></div>
+<div class="card" id="out" style="display:none"><h2 id="t"></h2>
+<div class="row"><span>المسافة</span><b id="km"></b></div>
+<div class="row"><span>الوقت</span><b id="hr"></b></div>
+<div class="row"><span>الأجرة</span><b id="pr"></b></div></div>
+
+<p class="note">نموذج من استوديو A.S. الرقمي — صفحة تجريبية بتشتغل للتجربة، مش منتج حقيقي.</p>
+</div><div class="toast" id="t"></div>
+<script>
+function toast(m){var e=document.getElementById('t');e.textContent=m;e.className='toast on';setTimeout(function(){e.className='toast'},1600)}
+
+var C=['الخرطوم','أم درمان','بورتسودان','مدني','كسلا','عطبرة'];
+var R={ 'الخرطوم|أم درمان':[25,'40 دقيقة','1,500'],'الخرطوم|بورتسودان':[1200,'14 ساعة','35,000'],
+'الخرطوم|مدني':[180,'2 ساعة وربع','6,000'],'الخرطوم|كسلا':[600,'7 ساعات','18,000'],
+'الخرطوم|عطبرة':[300,'3 ساعات ونص','9,000'],'أم درمان|بورتسودان':[1220,'14 ساعة','36,000'],
+'أم درمان|مدني':[195,'2 ساعة ونص','6,500'],'أم درمان|كسلا':[610,'7 ساعات','18,500'],
+'أم درمان|عطبرة':[310,'3 ساعات وربع','9,500'],'بورتسودان|مدني':[1000,'12 ساعة','30,000'],
+'بورتسودان|كسلا':[540,'6 ساعات','16,000'],'بورتسودان|عطبرة':[830,'9 ساعات','24,000'],
+'مدني|كسلا':[420,'5 ساعات','12,500'],'مدني|عطبرة':[120,'ساعة ونص','4,000'],'كسلا|عطبرة':[290,'3 ساعات','8,500']};
+function fill(id){var s=document.getElementById(id);C.forEach(function(c,i){var o=document.createElement('option');o.value=c;o.textContent=c;s.appendChild(o)});s.selectedIndex=(id==='b'?2:0)}
+fill('a');fill('b');
+function go(){
+  var a=document.getElementById('a').value,b=document.getElementById('b').value;
+  if(a===b){toast('اختار مدينتين مختلفتين');return}
+  var k=R[a+'|'+b]||R[b+'|'+a];
+  document.getElementById('out').style.display='block';
+  document.getElementById('t').textContent=a+' → '+b;
+  document.getElementById('km').textContent=k[0]+' كم';
+  document.getElementById('hr').textContent=k[1];
+  document.getElementById('pr').textContent=k[2]+' ج.س';
+}
+
+</script></body></html>

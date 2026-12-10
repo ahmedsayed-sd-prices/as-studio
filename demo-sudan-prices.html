@@ -1,0 +1,62 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>أسعار اليوم — نموذج</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#0a1430,#142550);color:#eaf0ff;font-family:"Noto Sans Arabic",Tahoma,Arial,sans-serif;direction:rtl;min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:16px 14px 28px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#f7d264,#d99f1f);color:#0d1b3d;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px}
+.ttl{font-size:19px;font-weight:800}
+.sub{font-size:12px;color:#9fb0d6;margin-top:2px}
+.card{background:#16233f;border:1px solid #2b4478;border-radius:16px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:0 0 10px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #22335c;font-size:14px}
+.row:last-child{border:0}
+button{font-family:inherit;font-size:14px;border:0;border-radius:12px;padding:10px 14px;background:#1b2f5c;color:#eaf0ff;cursor:pointer}
+button.p{background:linear-gradient(135deg,#f7d264,#d99f1f);color:#0d1b3d;font-weight:800}
+button.sm{padding:6px 10px;font-size:13px;border-radius:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.chip{padding:7px 12px;border-radius:999px;background:#12224a;color:#9fb0d6;font-size:13px;cursor:pointer;border:1px solid #2b4478}
+.chip.on{background:#f7d264;color:#0d1b3d;font-weight:700;border-color:#f7d264}
+input,select{font-family:inherit;font-size:15px;width:100%;padding:11px;border-radius:12px;border:1px solid #2b4478;background:#0f1c3c;color:#eaf0ff}
+label{display:block;font-size:12px;color:#9fb0d6;margin:10px 0 5px}
+.big{font-size:26px;font-weight:800;color:#f7d264}
+.mut{color:#9fb0d6;font-size:12px}
+.tag{display:inline-block;padding:4px 9px;border-radius:8px;font-size:12px}
+.ok{background:#0f2a22;color:#4ade80}
+.warn{background:#2a1420;color:#f87171}
+.note{margin-top:14px;font-size:12px;color:#9fb0d6;text-align:center;line-height:1.7}
+.toast{position:fixed;bottom:18px;right:50%;transform:translateX(50%);background:#f7d264;color:#0d1b3d;font-weight:700;padding:11px 18px;border-radius:999px;font-size:14px;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1}
+a{color:#f7d264}
+</style></head><body><div class="wrap">
+<div class="top"><div class="mark">A.S</div><div><div class="ttl">أسعار اليوم</div><div class="sub">نموذج من الاستوديو: أسعار تتحدث في جدول</div></div></div>
+
+<div class="chips" id="chips"></div>
+<div class="card"><h2 id="h">الأسعار</h2><div id="rows"></div></div>
+
+<p class="note">نموذج من استوديو A.S. الرقمي — صفحة تجريبية بتشتغل للتجربة، مش منتج حقيقي.</p>
+</div><div class="toast" id="t"></div>
+<script>
+function toast(m){var e=document.getElementById('t');e.textContent=m;e.className='toast on';setTimeout(function(){e.className='toast'},1600)}
+
+var DATA={
+ 'عملات':[['دولار','4,886 ج.س'],['ريال سعودي','1,300 ج.س'],['درهم','1,330 ج.س']],
+ 'غذاء':[['سكر (كيلو)','1,800 ج.س'],['دقيق (كيلو)','2,500 ج.س'],['زيت (لتر)','3,600 ج.س']],
+ 'وقود':[['بنزين (لتر)','1,450 ج.س'],['ديزل (لتر)','1,300 ج.س']]
+};
+var cur='عملات';
+var c=document.getElementById('chips');
+Object.keys(DATA).forEach(function(k){
+  var b=document.createElement('div'); b.className='chip'+(k===cur?' on':''); b.textContent=k;
+  b.onclick=function(){cur=k;[].forEach.call(c.children,function(x){x.className='chip'+(x.textContent===k?' on':'')});draw()};
+  c.appendChild(b);
+});
+function draw(){
+  document.getElementById('h').textContent='الأسعار — '+cur;
+  var b=document.getElementById('rows'); b.innerHTML='';
+  DATA[cur].forEach(function(r){var d=document.createElement('div');d.className='row';d.innerHTML='<span>'+r[0]+'</span><b>'+r[1]+'</b>';b.appendChild(d)});
+}
+draw();
+
+</script></body></html>
