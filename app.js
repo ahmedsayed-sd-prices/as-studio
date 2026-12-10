@@ -395,7 +395,10 @@
   function echoPaint(id) {
     if (!document.getElementById('msgs')) return;
     var o = lastPainted;
-    if (id && (!o || o.id !== id)) o = lsGet(LT + id, null) || o;
+    if (id) {
+      var st = lsGet(LT + id, null);
+      if (st && (!o || o.id !== id || (st.messages || []).length >= (o.messages || []).length)) o = st;
+    }
     if (o) paintThread(o);
   }
   function paintStartPend() {
@@ -1140,7 +1143,6 @@
               : (d.order ? api('/order', d.order)
                          : api('/chat', { text: d.text || d.details || '', clientKey: clientKey() }));
       req.then(function (j) {
-        if (d.u) { pendDrop(d.id || 'new', d.u); if (d.id) echoPaint(d.id); else paintStartPend(); }
         if (d.id) {
           if (j.order) { lsSet(LT + d.id, j.order); patchOrder(d.id, { status: j.order.status, last: lastText(j.order) }); }
         } else if (d.order) {
@@ -1148,6 +1150,7 @@
         } else {
           saveOrder({ id: j.id, token: j.token, service: '', name: '', phone: '', status: 'new', createdAt: Date.now(), last: (d.text || '').slice(0, 90), lastAt: Date.now() });
         }
+        if (d.u) { pendDrop(d.id || 'new', d.u); if (d.id) echoPaint(d.id); else paintStartPend(); }
         next();
       }).catch(function (err) {
         var hard = err && /^(closed|not-found|denied|empty|too-many)$/.test(err.message);
