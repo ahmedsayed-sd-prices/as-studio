@@ -554,7 +554,7 @@
                 var seg = it.u.split('github.io/')[1].split('/').filter(Boolean).join('-');
                 if (V[seg]) { it.video = 'demo-' + seg + '.mp4'; it.img = 'demo-' + seg + '.jpg'; delete it.u; }
                 else { it.u = 'demo-' + seg + '.html'; }
-                it.s = 'نموذج من الاستوديو يفتح ويشتغل';
+                it.s = V[seg] ? 'فيديو قصير بيوري النظام شغال' : 'نموذج من الاستوديو يفتح ويشتغل';
         });
   });  var DT = { 'دكاني — إدارة الدكان': 'نموذج إدارة دكان', 'إيكو — توزيع الأدوية': 'نموذج إدارة وتوزيع', 'خزنة': 'نموذج حسابات وخزنة', 'أسعار اليوم': 'نموذج أسعار اليوم', 'دليل السفر بين المدن': 'نموذج دليل سفر', 'فرص عمل السودان': 'نموذج وظائف', 'حاسبة الطاقة الشمسية': 'نموذج حاسبة شمسية', 'دليل الأكواد والخدمات': 'نموذج دليل أكواد', 'صفحة تنزيل — دليلك الحكومي': 'نموذج صفحة تنزيل — دليل حكومي', 'صفحة تنزيل — أسعار اليوم': 'نموذج صفحة تنزيل — أسعار', 'صفحة تنزيل — مدرّس الإنجليزي': 'نموذج صفحة تنزيل — تعليمي' };
     SAMPLES.forEach(function (g) { g.items.forEach(function (it) { if (DT[it.t]) it.t = DT[it.t]; }); });function sampCard(it) {
@@ -577,7 +577,7 @@
     if (it.video) {
       return '<div class="samp samp-shot samp-sound">' +
         '<div class="body"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></div>' +
-        '<video class="snd" controls playsinline preload="metadata" poster="' + esc(it.img || '') + '" src="' + esc(it.video) + '"></video>' +
+        '<video class="snd pv" controls playsinline preload="metadata" poster="' + esc(it.img || '') + '" src="' + esc(it.video) + '"></video>' +
         '<a class="samp-cta" href="#/chat?t=' + encodeURIComponent('عايز شغل زي: ' + it.t) + '">عايز زي ده</a></div>';
     }
     if (it.img) {
