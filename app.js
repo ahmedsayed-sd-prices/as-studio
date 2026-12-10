@@ -18,7 +18,7 @@
     return k;
   }
   var LS = 'as_orders_v1', LQ = 'as_queue_v1', LT = 'as_thread_', SK = 'as_seen_', LD = 'as_draft_';
-  var POLL = 25000;
+  var POLL = 10000;
 
   var RATE = { sdg: 4886, date: '٩ ديسمبر ٢٠٢٦', src: 'وسيط أسعار ١١ بنكاً' };
   var SERVICES = [
@@ -390,7 +390,7 @@
         '<em class="pst ' + p.st + '">' + (p.st === 'queued'
           ? (navigator.onLine === false
               ? 'النت واقف — محفوظة وهتتبعت لوحدها أول ما يرجع'
-              : 'ما وصلتش لسه — بنحاول تبعتها تاني')
+              : ('ما وصلتش لسه — بنحاول تبعتها تاني' + (lsGet('as_lasterr_v1','') ? ' (' + lsGet('as_lasterr_v1','') + ')' : '')))
           : 'بتتبعت…') + '</em></div>';
     }).join('');
   }
@@ -1159,6 +1159,7 @@
         next();
       }).catch(function (err) {
         var c = (err && err.message) || '';
+        try { localStorage.setItem('as_lasterr_v1', String(c).slice(0, 40)); } catch (e) {}
         var hard = /^(closed|denied|not-found|empty|too-many|bad-json)$/.test(c);
         if (hard && d.id && !d.healed) {
           d.healed = true;
