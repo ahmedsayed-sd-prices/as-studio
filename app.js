@@ -135,6 +135,15 @@
           var t = (window.SVC_SAMPLES || {})[s.id] || {};
           s.sample = { t: t.t || s.name, s: t.s || '', img: SVC_IMG[s.id] };
     });
+  var SVC_REAL = {
+    edit: { s: 'مقطع مقصوص بتعليق وانتقالات', img: 'svc-edit.jpg', video: 'svc-edit-1.mp4?v=1' },
+    write: { t: 'مقال جاهز — خمس خطوات لاختيار اسم مشروعك', s: 'مستند Word حقيقي بيفتح هنا', img: 'svc-write.svg', live: 'doc-article.html', hint: 'المستند بيفتح جوه التطبيق وتقرأه كامل', btn: 'افتح المستند' }
+  };
+  SERVICES.forEach(function (s) {
+        var r = SVC_REAL[s.id]; if (!r) return;
+        var b = s.sample || {};
+        s.sample = { t: r.t || b.t || s.name, s: r.s || b.s || '', img: r.img || b.img, video: r.video, live: r.live, hint: r.hint, btn: r.btn };
+  });
   var BRIEF = 'نوع الشغل: \nالمقاس أو المنصة: \nالموعد اللي محتاجه: \nالميزانية التقريبية: \nأمثلة أو ستايل بتحبه: ';
 
   var ICONS = {
@@ -562,7 +571,7 @@
         '<div class="shot"><img src="' + esc(it.img) + '" alt="' + esc(it.t) + ' — نموذج من الاستوديو" loading="lazy"></div>' +
         '<div class="body"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></div>' +
         '<div class="livebox" data-live="' + esc(it.live) + '">' +
-        '<button class="btn live-open" type="button">شغّل النموذج الحقيقي</button>' +
+        '<button class="btn live-open" type="button">' + esc(it.btn || 'شغّل النموذج الحقيقي') + '</button>' +
         '<small class="live-hint">' + esc(it.hint || 'تطبيق حقيقي بيشتغل هنا، جرّبه بنفسك') + '</small></div>' +
         '<a class="samp-cta" href="#/chat?t=' + encodeURIComponent('عايز شغل زي: ' + it.t) + '">عايز زي ده</a></div>';
     }
