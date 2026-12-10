@@ -4,29 +4,72 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0d1b3d;font-family:"Noto Sans Arabic",Tahoma,Arial,sans-serif;color:#1a1a1a}
-.bar{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#0d1b3d;color:#eaf0ff;position:sticky;top:0;z-index:5}
-.bar .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(150deg,#f2c95a,#d99f1f);color:#0d1b3d;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:12px}
+.bar{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#0d1b3d;color:#eaf0ff;position:sticky;top:0;z-index:5;border-bottom:1px solid #1d3059}
+.bar .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(150deg,#f2c95a,#d99f1f);color:#0d1b3d;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:12px;flex:none}
 .bar b{font-size:14px}.bar small{display:block;color:#9fb0d6;font-size:11px}
-.paper{background:#fff;margin:0 auto;max-width:100%;min-height:100vh;padding:26px 20px 60px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
-h1{font-size:22px;line-height:1.5;margin:0 0 16px;color:#0d1b3d}
-h2{font-size:17px;margin:22px 0 8px;color:#142550}
+.bar .dl{margin-inline-start:auto;background:#f5c542;color:#1a1a1a;text-decoration:none;font-weight:800;font-size:12px;padding:8px 12px;border-radius:10px;white-space:nowrap}
+.paper{background:#fff;margin:0 auto;max-width:100%;min-height:100vh;padding:26px 20px 70px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+h1,.t1{font-size:22px;line-height:1.5;margin:0 0 16px;color:#0d1b3d;font-weight:800}
+.t2{font-size:17px;margin:22px 0 8px;color:#142550;font-weight:800}
 p{font-size:15px;line-height:1.95;margin:0 0 12px;color:#222}
-p.note{margin-top:24px;font-size:13px;color:#5a6b8c;border-top:1px dashed #c9d3e6;padding-top:12px}
-.tag{display:inline-block;background:#f7d264;color:#0d1b3d;font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px;margin-bottom:10px}
+.status{font-size:13px;color:#5a6b8c;margin:0 0 12px}
+.status.err{color:#a33}
+.foot{background:#0d1b3d;color:#9fb0d6;font-size:12px;line-height:1.8;padding:14px 18px 22px;border-top:1px solid #1d3059}
+.foot a{color:#f5c542;font-weight:800;text-decoration:none}
 </style></head><body>
-<div class="bar"><div class="mark">A.S</div><div><b>مستند Word</b><small>نموذج حقيقي من الاستوديو — بيفتح هنا</small></div></div>
-<div class="paper"><span class="tag">مقال جاهز للتسليم</span>
-<h1>خمس خطوات تختار بها اسم مشروعك</h1>
-<p>كثير من الناس يبدأ المشروع قبل أن يختار اسمه، ثم يبقى الاسم على اللافتة سنوات. الاسم الجيد لا يبيع وحده، لكنه يسهّل على الناس أن يتذكروا صاحب المشروع وأن يعودوا إليه.</p>
-<h2>١) قل الاسم بصوت عال</h2>
-<p>اكتب ثلاثة أسماء على ورقة، وقل كل واحد منها في جملة واحدة: «أنا صاحب ...». الاسم الذي تتعثر فيه أمام الناس سيصعب عليهم هم أيضاً.</p>
-<h2>٢) اختر كلمة يفهمها الزبون</h2>
-<p>الكلمة الغريبة تحتاج شرحاً في كل مرة، والشرح يستهلك وقتك. اسم بسيط يعني أن الناس يفهمونك من أول مرة.</p>
-<h2>٣) تأكد أن الاسم ليس مستخدماً</h2>
-<p>ابحث عنه في خرائط الهاتف وفي محرك البحث، واسأل من في السوق نفسه. الاسم المكرر يخلق لبساً في العنوان وفي الدفع.</p>
-<h2>٤) جرّبه على اللافتة وعلى الكرت</h2>
-<p>اكتبه بخط كبير كما سيظهر على اللافتة، وبخط صغير كما سيظهر في الكرت. الاسم الطويل الذي لا يدخل في اللافتة سيتحول إلى اختصار لا يعرفه أحد.</p>
-<h2>٥) سجّله قبل أن تشتهر به</h2>
-<p>احفظ الاسم في حسابك التجاري وفي صفحتك، وضع نسخة من الشعار والملفات في مكان آمن. الاسم الذي لا تملكه قد يصبح ملك غيرك.</p>
-<p class="note">هذا نموذج من الاستوديو: نص حقيقي تجهيزه للعميل، تقدر تنزّله وتقرأه وتعدّل عليه معانا.</p>
-</div></body></html>
+<div class="bar"><div class="mark">A.S</div><div><b>ملف Word</b><small>المستند الأصلي بيفتح هنا</small></div><a class="dl" id="dl" href="sample-article.docx" download="مقال-خمس-خطوات-لاختيار-اسم-مشروعك.docx">⬇ نزّل الملف</a></div>
+<div class="paper" id="paper"><p class="status" id="status">بيفتح المستند…</p></div>
+<div class="foot">ده الملف اللي بيوصلك فعلاً: <b>sample-article.docx</b> — يفتح في Word أو WPS وتقدر تعدّل عليه. <a href="sample-article.docx" download="مقال-خمس-خطوات-لاختيار-اسم-مشروعك.docx">نزّله من هنا</a>.</div>
+<script>
+(function(){
+  var paper=document.getElementById('paper'), status=document.getElementById('status');
+  function fail(){ if(status){ status.className='status err'; status.textContent='المستند مش قادر يفتح هنا على الجهاز ده — نزّله من الزرار فوق.'; } }
+  function unzipDocXml(buf){
+    return new Promise(function(res,rej){
+      try{
+        var u8=new Uint8Array(buf), dv=new DataView(buf), n=u8.length, i, eocd=-1;
+        for(i=n-22;i>=0 && i>=n-66000;i--){ if(dv.getUint32(i,true)===0x06054b50){ eocd=i; break; } }
+        if(eocd<0) return rej('zip');
+        var p=dv.getUint32(eocd+16,true), cnt=dv.getUint16(eocd+10,true), ent=null;
+        for(var k=0;k<cnt && p+46<=n;k++){
+          if(dv.getUint32(p,true)!==0x02014b50) break;
+          var nl=dv.getUint16(p+28,true), el=dv.getUint16(p+30,true), cl=dv.getUint16(p+32,true);
+          var name=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));
+          if(name==='word/document.xml'){ ent={off:dv.getUint32(p+42,true),method:dv.getUint16(p+10,true),csize:dv.getUint32(p+20,true)}; break; }
+          p+=46+nl+el+cl;
+        }
+        if(!ent) return rej('nodoc');
+        var q=ent.off;
+        if(dv.getUint32(q,true)!==0x04034b50) return rej('local');
+        var start=q+30+dv.getUint16(q+26,true)+dv.getUint16(q+28,true);
+        var data=u8.subarray(start,start+ent.csize);
+        if(ent.method===0) return res(new TextDecoder().decode(data));
+        if(typeof DecompressionStream!=='function') return rej('nodeflate');
+        var st=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        new Response(st).text().then(res, function(){ rej('inflate'); });
+      }catch(e){ rej('bad'); }
+    });
+  }
+  function xmlToHtml(xml){
+    var doc=new DOMParser().parseFromString(xml,'application/xml');
+    var ps=doc.getElementsByTagNameNS('*','p'), out=[];
+    for(var i=0;i<ps.length;i++){
+      var ts=ps[i].getElementsByTagNameNS('*','t'), s='';
+      for(var j=0;j<ts.length;j++){ s+=ts[j].textContent; }
+      s=s.replace(/\s+/g,' ').trim();
+      if(!s) continue;
+      var cls = out.length===0 ? 't1' : (/^[١-٩0-9]+\s*[\)\.\-]/.test(s) ? 't2' : 'p');
+      out.push('<p class="'+cls+'">'+s.replace(/[&<>]/g,function(c){ return c==='&'?'&amp;':(c==='<'?'&lt;':'&gt;'); })+'</p>');
+    }
+    if(!out.length) throw new Error('empty');
+    return out.join('');
+  }
+  fetch('sample-article.docx?v=2').then(function(r){
+    if(!r.ok) throw new Error('http');
+    return r.arrayBuffer();
+  }).then(unzipDocXml).then(function(xml){
+    paper.innerHTML=xmlToHtml(xml);
+  }).catch(fail);
+})();
+</script>
+</body></html>
