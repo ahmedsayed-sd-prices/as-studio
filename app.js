@@ -547,7 +547,7 @@
   function priceHtml(x) {
     return '<div class="pricebox"><span class="price">' + esc(x.from) + '</span><span class="sdg">' + esc(x.sdg) + '</span></div>';
   }
-  var V = { dukkani: ['-3','بيع ومخزون وفاتورة'], 'eco-pharma': ['-2','مخزون ونواقص وتوزيع'], khazna: ['-2','دخل ومصروف ورصيد'], safar: ['-2','مسافة ووقت وسعر'], solar: ['-2','حساب البطارية والألواح'] };
+  var V = { dukkani: ['-3','بيع ومخزون وفاتورة'], 'eco-pharma': ['-2','مخزون ونواقص وتوزيع'], khazna: ['-2','دخل ومصروف ورصيد'], safar: ['-2','مسافة ووقت وسعر'], solar: ['-2','حساب البطارية والألواح'], 'sudan-prices': ['-2','الأسعار تتغير مع القسم'], 'sudan-jobs': ['-2','فلتر المدينة وبطاقات الفرص'], ussd: ['-2','أكواد الخدمات جاهزة'], 'downloads-dalilak': ['-2','صفحة تنزيل — دليل حكومي'], 'downloads-asaar-alyoum': ['-2','صفحة تنزيل — أسعار اليوم'], 'downloads-english-tutor': ['-2','صفحة تنزيل — تعليمي'] };
   SAMPLES.forEach(function (g) {
         if (g.g !== 'أنظمة وتطبيقات' && g.g !== 'صفحات تنزيل') return;
         g.items.forEach(function (it) {
