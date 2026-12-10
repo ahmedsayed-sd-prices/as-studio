@@ -136,7 +136,7 @@
           s.sample = { t: t.t || s.name, s: t.s || '', img: SVC_IMG[s.id] };
     });
   var SVC_REAL = {
-    edit: { s: 'مقطع مقصوص بتعليق وانتقالات', img: 'svc-edit.jpg', video: 'svc-edit-1.mp4?v=1' },
+    edit: { s: 'مقطع مقصوص بتعليق وانتقالات', img: 'svc-edit.jpg', video: 'svc-edit-2.mp4?v=1' },
     write: { t: 'مقال جاهز — خمس خطوات لاختيار اسم مشروعك', s: 'مستند Word حقيقي بيفتح هنا', img: 'svc-write.svg', live: 'doc-article.html', hint: 'المستند بيفتح جوه التطبيق وتقرأه كامل', btn: 'افتح المستند' }
   };
   SERVICES.forEach(function (s) {
