@@ -324,3 +324,8 @@ body{
 @media (max-width:420px){.liveframe{height:460px}}
 .samp-shot video.snd,.samp-sound video.snd{width:100%;height:auto;max-height:560px;margin:6px auto 10px;display:block;border-radius:14px;background:#000;object-fit:contain}
 @media (max-width:420px){.samp-shot video.snd,.samp-sound video.snd{max-height:420px}}
+
+/* صدى محلي لرسالة العميل قبل ما السيرفر يأكدها */
+.bub.pend{opacity:.94}
+.bub.pend .pst{display:block;font-style:normal;font-size:11px;margin-top:5px;color:#cfe0ff;opacity:.9}
+.bub.pend .pst.sending{opacity:.65}
