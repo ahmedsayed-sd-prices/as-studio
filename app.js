@@ -1084,6 +1084,15 @@
     if (flushTimer) return;
     flushTimer = setTimeout(function () { flushTimer = null; flushQueue(); }, ms || 5000);
   }
+  function verifySent(d) {
+    if (!d.id) return Promise.reject(new Error('no-id'));
+    return api('/thread?id=' + encodeURIComponent(d.id) + '&token=' + encodeURIComponent(d.token))
+      .then(function (j) {
+        var ms = (j.order && j.order.messages) || [];
+        if (ms.some(function (m) { return m.text === d.text; })) { lsSet(LT + d.id, j.order); return true; }
+        return false;
+      });
+  }
   function queueMsg(item) {
     var q = lsGet(LQ, []);
     q.push(item);
@@ -1110,6 +1119,8 @@
               : (d.order ? api('/order', d.order)
                          : api('/chat', { text: d.text || d.details || '', clientKey: clientKey() }));
       req.then(function (j) {
+        var got = (j && j.order && j.order.messages) || [];
+        if (d.text && !got.some(function (m) { return m.text === d.text; })) throw new Error('not-stored');
         if (d.id) {
           if (j.order) { lsSet(LT + d.id, j.order); patchOrder(d.id, { status: j.order.status, last: lastText(j.order) }); }
         } else if (d.order) {
@@ -1148,12 +1159,26 @@
           netBar();
           return;
         }
-        flushing = false;
-        lsSet(LQ, rest.concat(q.slice(i - 1)));
-        if (d.u) { pendState(d.id || 'new', d.u, 'queued'); if (d.id) echoPaint(d.id); else paintStartPend(); }
-        bumpDelay();
-        scheduleFlush(flushDelay);
-        netBar();
+        verifySent(d).then(function (has) {
+          if (has) {
+            if (d.u) { pendDrop(d.id || 'new', d.u); if (d.id) echoPaint(d.id); else paintStartPend(); }
+            next();
+            return;
+          }
+          flushing = false;
+          lsSet(LQ, rest.concat(q.slice(i - 1)));
+          if (d.u) { pendState(d.id || 'new', d.u, 'queued'); if (d.id) echoPaint(d.id); else paintStartPend(); }
+          bumpDelay();
+          scheduleFlush(flushDelay);
+          netBar();
+        }, function () {
+          flushing = false;
+          lsSet(LQ, rest.concat(q.slice(i - 1)));
+          if (d.u) { pendState(d.id || 'new', d.u, 'queued'); if (d.id) echoPaint(d.id); else paintStartPend(); }
+          bumpDelay();
+          scheduleFlush(flushDelay);
+          netBar();
+        });
       });
     })();
   }
