@@ -245,7 +245,7 @@
     if (lb) {
       var box = lb.parentNode;
       var src = box.getAttribute('data-live') || '';
-      if (src) box.innerHTML = '<iframe class="liveframe" src="' + esc(src) + '" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="نموذج من الاستوديو"></iframe>';
+      if (src) box.innerHTML = '<iframe class="liveframe' + (/\.html$/.test(src) ? ' doc' : '') + '" src="' + esc(src) + '" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="نموذج من الاستوديو"></iframe>';
       return;
     }
     var a = e.target;
