@@ -547,11 +547,13 @@
   function priceHtml(x) {
     return '<div class="pricebox"><span class="price">' + esc(x.from) + '</span><span class="sdg">' + esc(x.sdg) + '</span></div>';
   }
+  var V = { dukkani: 1 };
   SAMPLES.forEach(function (g) {
         if (g.g !== 'أنظمة وتطبيقات' && g.g !== 'صفحات تنزيل') return;
         g.items.forEach(function (it) {
                 var seg = it.u.split('github.io/')[1].split('/').filter(Boolean).join('-');
-                it.u = 'demo-' + seg + '.html';
+                if (V[seg]) { it.video = 'demo-' + seg + '.mp4'; it.img = 'demo-' + seg + '.jpg'; delete it.u; }
+                else { it.u = 'demo-' + seg + '.html'; }
                 it.s = 'نموذج من الاستوديو يفتح ويشتغل';
         });
   });  var DT = { 'دكاني — إدارة الدكان': 'نموذج إدارة دكان', 'إيكو — توزيع الأدوية': 'نموذج إدارة وتوزيع', 'خزنة': 'نموذج حسابات وخزنة', 'أسعار اليوم': 'نموذج أسعار اليوم', 'دليل السفر بين المدن': 'نموذج دليل سفر', 'فرص عمل السودان': 'نموذج وظائف', 'حاسبة الطاقة الشمسية': 'نموذج حاسبة شمسية', 'دليل الأكواد والخدمات': 'نموذج دليل أكواد', 'صفحة تنزيل — دليلك الحكومي': 'نموذج صفحة تنزيل — دليل حكومي', 'صفحة تنزيل — أسعار اليوم': 'نموذج صفحة تنزيل — أسعار', 'صفحة تنزيل — مدرّس الإنجليزي': 'نموذج صفحة تنزيل — تعليمي' };
