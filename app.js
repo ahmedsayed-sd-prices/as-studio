@@ -123,6 +123,11 @@
     research:{ get: ['معلومات مجمعة ومرتبة', 'مصادر مذكورة مع كل معلومة', 'خلاصة قصيرة تقرأها بسرعة'], need: ['الموضوع أو السؤال', 'اللغة والعمق المطلوب', 'الشكل النهائي (ملف أو نص)'] }
   };
   var SVC_GROUPS = { reel: ['فيديو'], design: ['تصميم وإعلان'], site: ['بوتات', 'صفحات تنزيل'], app: ['بوتات', 'صفحات تنزيل'], logo: ['تصميم وإعلان'], ident: ['تصميم وإعلان'], trans: ['ترجمة وسيرتايتل'], subs: ['ترجمة وسيرتايتل'], transcribe: ['ترجمة وسيرتايتل'], write: ['تصميم وإعلان'], thumb: ['تصميم وإعلان'], landing: ['صفحات تنزيل'], bot: ['بوتات'] };
+    SERVICES.forEach(function (s) {
+          var t = (window.SVC_SAMPLES || {})[s.id];
+          if (!t || !t.img) return;
+          s.sample = { t: t.t || s.name, s: t.s || '', img: t.img };
+    });
     SVC_GROUPS.site = SVC_GROUPS.app = SVC_GROUPS.landing = null;
     var SVC_IMG = { site: 'svc-site.svg', app: 'svc-app.svg', pwa: 'svc-pwa.svg', shop: 'svc-shop.svg', cash: 'svc-cash.svg', guide: 'svc-guide.svg', jobs: 'svc-jobs.svg', calc: 'svc-calc.svg', landing: 'svc-landing.svg' };
     SERVICES.forEach(function (s) {
