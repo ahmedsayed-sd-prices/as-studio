@@ -1,34 +1,51 @@
-/* استوديو A.S. — كاش بسيط: التطبيق يفتح بدون نت، والمحتوى الجديد يوصل أول ما النت يشتغل */
-var CACHE = 'as-studio-v45';
-var FILES = ['./', './index.html', './styles.css?v=20', './app.js?v=38', './manifest.webmanifest', './icon.svg', './sample-transcribe.mp3'];
+/* استوديو A.S. : نحفظ ملفات التطبيق الأساسية حتى يفتح عند انقطاع النت. */
+var PREFIX = 'as-studio-';
+var CACHE = PREFIX + 'v46';
+var ROOT = new URL(self.registration.scope);
+var INDEX = new URL('index.html', ROOT).href;
+var FILES = ['./', './index.html', './styles.css?v=22', './app.js?v=66',
+  './svc-samples.js', './clip.js', './samples.js', './manifest.webmanifest',
+  './icon.svg', './sample-transcribe.mp3'];
+
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    return c.addAll(FILES.map(function (path) {
+      return new Request(new URL(path, ROOT), { cache: 'reload' });
+    }));
+  }).then(function () { return self.skipWaiting(); }));
 });
+
 self.addEventListener('activate', function (e) {
-  e.waitUntil(caches.keys().then(function (ks) {
-    return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+  e.waitUntil(caches.keys().then(function (keys) {
+    return Promise.all(keys.filter(function (key) {
+      return key.indexOf(PREFIX) === 0 && key !== CACHE;
+    }).map(function (key) { return caches.delete(key); }));
   }).then(function () { return self.clients.claim(); }));
 });
+
 self.addEventListener('fetch', function (e) {
   var req = e.request;
-  if (req.method !== 'GET') return;
   var url = new URL(req.url);
-  if (url.origin !== location.origin) return;
-  var isPage = req.mode === 'navigate' || /\.(html|js|css)$/.test(url.pathname) || url.pathname === '/as-studio/';
-  if (isPage) {
-    /* الشبكة الأول: أي تعديل في المحتوى يظهر فوراً، والكاش بس لو النت وقع */
-    e.respondWith(fetch(req).then(function (r) {
-      var copy = r.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); });
-      return r;
-    }).catch(function () {
-      return caches.match(req).then(function (hit) { return hit || caches.match('./index.html'); });
-    }));
-    return;
-  }
-  e.respondWith(caches.match(req).then(function (hit) {
-    return hit || fetch(req).then(function (r) {
-      var copy = r.clone(); caches.open(CACHE).then(function (c) { c.put(req, copy); });
-      return r;
-    });
+  if (req.method !== 'GET' || url.origin !== ROOT.origin || url.pathname.indexOf(ROOT.pathname) !== 0) return;
+  if (req.headers.has('range') || /\/studio(?:-live)?\.html$/.test(url.pathname)) return;
+
+  var page = req.mode === 'navigate';
+  var shell = page && (url.pathname === ROOT.pathname || url.href.split('?')[0] === INDEX);
+  var networkFirst = page || /\.(html|js|css|webmanifest)$/.test(url.pathname);
+  e.respondWith(caches.open(CACHE).then(function (cache) {
+    function readNetwork() {
+      return fetch(req).then(function (response) {
+        if (response.status !== 200) return response;
+        return cache.put(req, response.clone()).catch(function () {}).then(function () { return response; });
+      });
+    }
+    function offline() {
+      return cache.match(req).then(function (hit) {
+        if (hit) return hit;
+        if (shell) return cache.match(INDEX);
+      }).then(function (hit) { return hit || Response.error(); });
+    }
+    if (networkFirst) return readNetwork().catch(offline);
+    return cache.match(req).then(function (hit) { return hit || readNetwork(); });
   }));
 });
