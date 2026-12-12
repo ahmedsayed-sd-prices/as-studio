@@ -390,7 +390,7 @@
         '<em class="pst ' + p.st + '">' + (p.st === 'queued'
           ? (navigator.onLine === false
               ? 'النت واقف — محفوظة وهتتبعت لوحدها أول ما يرجع'
-              : ('ما وصلتش لسه — بنحاول تبعتها تاني' + (lsGet('as_lasterr_v1','') ? ' (' + lsGet('as_lasterr_v1','') + ')' : '')))
+              : 'ما اتأكد الإرسال لسه، بنحاول تاني')
           : 'بتتبعت…') + '</em></div>';
     }).join('');
   }
@@ -458,7 +458,7 @@
     if (s === 'revision') return 'بنعدل ملاحظاتك';
     if (s === 'done') return 'تم التسليم';
     if (s === 'closed') return 'تم';
-    return 'وصلتنا رسالتك';
+    return 'في انتظار الرد';
   }
   function fmtTime(ts) {
     try {
@@ -795,7 +795,7 @@
       resumeHtml() +
       '<form class="composer" id="cf"><textarea id="cm" rows="2" placeholder="اكتب رسالتك هنا…">' + esc(prefill || getDraft('new')) + '</textarea>' +
         '<button class="btn" type="submit" id="sendBtn">إرسال</button></form>' +
-      '<p class="note">لو النت قطع، ما تشيل هم: رسالتك بتتحفظ وبتتبعت لوحدها أول ما يرجع.</p>' +
+      '<p class="note">لو النت قطع، التطبيق بيحفظ رسالتك وبيحاول يرسلها لما يرجع. لو طلبك مهم، انتظر رد الاستوديو هنا عشان تتأكد إننا استلمناه.</p>' +
       pricesHtml() +
       '</div>';
   }
@@ -834,7 +834,7 @@
       '<div class="thread" id="msgs"><div class="empty">بنحمّل المحادثة…</div></div>' +
       '<form class="composer" id="cf"><textarea id="cm" placeholder="اكتب رسالتك للاستوديو…" rows="1">' + esc(getDraft(id)) + '</textarea>' +
         '<button class="btn" type="submit">إرسال</button></form>' +
-      '<p class="note">الردود بتظهر هنا أول ما تنزل، والمحادثة محفوظة على جهازك.</p>' +
+      '<p class="note">لو طلبك مهم، انتظر رد الاستوديو هنا عشان تتأكد إننا استلمناه.</p>' +
       pricesHtml() +
       '<button class="jump" id="jump" type="button" hidden>أحدث رسالة ↓</button>' +
       '</div>';
@@ -888,16 +888,11 @@
         '<time>' + esc(fmtTime(m.at)) + '</time></div>';
     });
     html += pendHtml(o.id);
-    var studioSaid = msgs.some(function (m) { return m.from === 'studio'; });
-    if (!studioSaid) {
-      html += '<div class="bub studio">وصلتنا رسالتك.<br>بنقريها وبنجيك هنا بأول رد.' +
-        '<time>' + esc(fmtTime(o.createdAt)) + '</time></div>';
-    }
     html += actionCard(o);
     var lastM = msgs.length ? msgs[msgs.length - 1] : null;
     if (lastM && lastM.from === 'client' && !pendGet(o.id).length) {
       var seenAt = studioLast(o);
-      html += '<div class="seen">' + (seenAt >= lastM.at ? 'شوفنا رسالتك' : 'وصلت، وفي انتظار الرد') + '</div>';
+      html += '<div class="seen">' + 'في انتظار رد الاستوديو' + '</div>';
     }
     box.innerHTML = html;
     startCountdown();
