@@ -20,7 +20,6 @@
   var LS = 'as_orders_v1', LQ = 'as_queue_v1', LT = 'as_thread_', SK = 'as_seen_', LD = 'as_draft_';
   var POLL = 10000;
 
-  var RATE = { sdg: 4886, date: '٩ ديسمبر ٢٠٢٦', src: 'وسيط أسعار ١١ بنكاً' };
   var SERVICES = [
     { id: 'reel',    name: 'مونتاج ريلز',            from: '10$',  sdg: '49,000 ج.س',  d: 'ريل عمودي ٣٠–٦٠ ثانية، مقصوص ومنسّق، مع نصوص على الشاشة وموسيقى، وجاهز للنشر على طول.',
       sample: { t: 'ريل عمودي جاهز', s: 'نموذج من الاستوديو: ريل منشور فعلاً — شغّله هنا', img: 'sample-reel.svg', live: 'https://www.youtube.com/embed/t-BFtpChLHI?rel=0', hint: 'فيديو حقيقي من شغلنا، شغّله وشوفه' } },
@@ -565,9 +564,9 @@
   function pricesHtml() {
     return '<details class="prices"><summary>الخدمات والأسعار</summary>' +
       SERVICES.map(function (x) {
-        return '<div class="prow"><span>' + esc(x.name) + '</span><b>' + esc(x.from) + '</b><i>' + esc(x.sdg) + '</i></div>';
+        return '<div class="prow"><span>' + esc(x.name) + '</span><b>' + esc(x.from) + '</b></div>';
       }).join('') +
-      '<p class="note">الأسعار نهائية وما بتتغير بعد الاتفاق. الجنيه محسوب على سعر الدولار الرسمي في البنوك — ' + RATE.src + ' ' + RATE.sdg.toLocaleString('en-US') + ' جنيه للدولار (' + RATE.date + ').</p></details>';
+      '<p class="note">الأسعار نهائية وما بتتغير بعد الاتفاق.</p></details>';
   }
 
   /* ---------- views ---------- */
@@ -602,7 +601,7 @@
   }
 
   function priceHtml(x) {
-    return '<div class="pricebox"><span class="price">' + esc(x.from) + '</span><span class="sdg">' + esc(x.sdg) + '</span></div>';
+    return '<div class="pricebox"><span class="price">' + esc(x.from) + '</span></div>';
   }
   var V = { dukkani: ['-3','بيع ومخزون وفاتورة'], 'eco-pharma': ['-2','مخزون ونواقص وتوزيع'], khazna: ['-2','دخل ومصروف ورصيد'], safar: ['-2','مسافة ووقت وسعر'], solar: ['-2','حساب البطارية والألواح'], 'sudan-prices': ['-2','الأسعار تتغير مع القسم'], 'sudan-jobs': ['-2','فلتر المدينة وبطاقات الفرص'], ussd: ['-2','أكواد الخدمات جاهزة'], 'downloads-dalilak': ['-2','صفحة تنزيل — دليل حكومي'], 'downloads-asaar-alyoum': ['-2','صفحة تنزيل — أسعار اليوم'], 'downloads-english-tutor': ['-2','صفحة تنزيل — تعليمي'] };
   SAMPLES.forEach(function (g) {
@@ -683,7 +682,7 @@
   }
   function faqView() {
     var qs = [
-      ['السعر بيتحدد إزاي؟', 'كل خدمة سعرها مكتوب قدامها في التطبيق، بالدولار وجنبه بالجنيه. السعر اللي بتشوفه هو النهائي، وبيتفق عليه قبل بدء الشغل، وما في أي إضافة بعد كده.'],
+      ['السعر بيتحدد إزاي؟', 'كل خدمة سعرها مكتوب قدامها في التطبيق بالدولار. السعر اللي بتشوفه هو النهائي، وبيتفق عليه قبل بدء الشغل، وما في أي إضافة بعد كده.'],
       ['أدفع إمتى؟', 'بعد ما نتكلم ونفهم طلبك زين، بنبعتلك تفاصيل الدفع. بتدفع نص المبلغ مقدم، وأول ما نتأكد من الدفعة بنبدأ على طول، والباقي بتدفعه عند التسليم.'],
       ['أقدر أشوف الشغل قبل ما أستلمه؟', 'طبعاً. بنسلمك الشغل وتقعد تراجعه ساعة كاملة، تبعت ملاحظاتك كلها مرة واحدة، وأحنا بنظبطها معاك على راحتك.'],
       ['مين اللي بيرد عليّ؟', 'أحنا الاستوديو نفسه، وبنرد عليك في نفس المحادثة اللي فتحتها من التطبيق. ما في فورمات ولا إيميلات ولا وسيط.'],
@@ -760,7 +759,7 @@
       '<p class="sub">اختار الخدمة اللي محتاجها واطلبها على طول.</p>' +
       '<input id="svcSearch" class="search" type="search" placeholder="دور على خدمة…" autocomplete="off">' +
       '<div id="svcList">' + SERVICES.map(serviceCard).join('') + '</div>' +
-      '<p class="note">الأسعار نهائية لكل خدمة. الجنيه محسوب على سعر الدولار الرسمي في البنوك — ' + RATE.src + ' ' + RATE.sdg.toLocaleString('en-US') + ' جنيه للدولار (' + RATE.date + '). الدفع عبر بنكك أو محفظة إلكترونية أو USDT، ونص المبلغ مقدم والباقي عند التسليم.</p></div>';
+      '<p class="note">الأسعار نهائية لكل خدمة. الدفع عبر بنكك أو محفظة إلكترونية أو USDT، ونص المبلغ مقدم والباقي عند التسليم.</p></div>';
   }
   function workView() {
     var out = '<div class="fade"><h2 class="h1">أعمالنا</h2>' +
@@ -783,7 +782,7 @@
     return '<a class="btn ghost" href="#/t/' + esc(open.id) + '" style="margin:6px 0 10px">كمّل محادثتك الأخيرة</a>';
   }
   function chatStartView(pre, text) {
-    var prefill = pre ? 'عايز خدمة: ' + pre.name + ' — ' + pre.from + ' / ' + pre.sdg : (text || '');
+    var prefill = pre ? 'عايز خدمة: ' + pre.name + ' — ' + pre.from : (text || '');
     return '<div class="fade" id="chatRoot">' +
       '<div class="ordline"><b>محادثة الاستوديو</b><span class="status new">ابدأ هنا</span></div>' +
       '<div class="thread" id="msgs">' +
@@ -807,7 +806,7 @@
         var x = SERVICES.filter(function (y) { return y.id === c.getAttribute('data-svc'); })[0];
         var ta0 = document.getElementById('cm');
         if (!x || !ta0) return;
-        ta0.value = 'عايز خدمة: ' + x.name + ' — ' + x.from + ' / ' + x.sdg + '. ';
+        ta0.value = 'عايز خدمة: ' + x.name + ' — ' + x.from + '. ';
         saveDraft('new', ta0.value);
         try { ta0.focus(); } catch (e) {}
       });
