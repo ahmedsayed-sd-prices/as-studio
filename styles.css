@@ -15,6 +15,11 @@ body{
 a{color:inherit;text-decoration:none}
 img{max-width:100%}
 
+/* Keep keyboard focus visible against cards and between the fixed bars. */
+html{scroll-padding-block:78px calc(66px + env(safe-area-inset-bottom))}
+:where(a,button,summary,[tabindex]):focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.tabs a:focus-visible{outline-offset:-5px;border-radius:8px}
+
 /* top */
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;
   padding:12px 14px;position:sticky;top:0;z-index:20;
