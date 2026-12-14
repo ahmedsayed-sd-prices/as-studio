@@ -757,8 +757,11 @@
   function servicesView() {
     return '<div class="fade"><h2 class="h1">الخدمات</h2>' +
       '<p class="sub">اختار الخدمة اللي محتاجها واطلبها على طول.</p>' +
-      '<input id="svcSearch" class="search" type="search" placeholder="دور على خدمة…" autocomplete="off">' +
+      '<input id="svcSearch" class="search" type="search" placeholder="دور على خدمة…" aria-label="ابحث في الخدمات" autocomplete="off">' +
       '<div id="svcList">' + SERVICES.map(serviceCard).join('') + '</div>' +
+      '<div id="svcEmpty" class="empty" hidden><p>ما لقينا خدمة مطابقة.</p>' +
+      '<button type="button" class="btn ghost" id="svcReset">امسح البحث</button> ' +
+      '<a class="btn" href="#/chat">اسألنا في المحادثة</a></div>' +
       '<p class="note">الأسعار نهائية لكل خدمة. الدفع عبر بنكك أو محفظة إلكترونية أو USDT، ونص المبلغ مقدم والباقي عند التسليم.</p></div>';
   }
   function workView() {
@@ -1203,29 +1206,39 @@
     })();
   }
 
+  function serviceSearchKey(value) {
+    return String(value || '').toLowerCase()
+      .replace(/[\u0640\u064B-\u065F\u0670]/g, '')
+      .replace(/[\u0622\u0623\u0625\u0671]/g, 'ا')
+      .replace(/\u0649/g, 'ي')
+      .trim();
+  }
+
   function bindServices() {
     var inp = document.getElementById('svcSearch');
     var list = document.getElementById('svcList');
-    if (!inp || !list) return;
-    inp.addEventListener('input', function () {
-      var q = (inp.value || '').trim().toLowerCase();
+    var empty = document.getElementById('svcEmpty');
+    var reset = document.getElementById('svcReset');
+    if (!inp || !list || !empty || !reset) return;
+    function filter() {
+      var terms = serviceSearchKey(inp.value).split(/\s+/).filter(Boolean);
       var shown = 0;
       Array.prototype.forEach.call(list.children, function (card, i) {
         var sv = SERVICES[i] || {};
-        var hay = (sv.name + ' ' + sv.d + ' ' + sv.from).toLowerCase();
-        var ok = !q || hay.indexOf(q) >= 0;
+        var hay = serviceSearchKey(sv.name + ' ' + sv.d + ' ' + sv.from);
+        var ok = terms.every(function (term) { return hay.indexOf(term) >= 0; });
         card.style.display = ok ? '' : 'none';
         if (ok) shown++;
       });
-      var empty = document.getElementById('svcEmpty');
-      if (!empty) {
-        empty = document.createElement('div');
-        empty.id = 'svcEmpty'; empty.className = 'empty';
-        empty.textContent = 'ما لقينا خدمة بالاسم دا، اكتب طلبك في المحادثة وأحنا بنقولك.';
-        list.parentNode.insertBefore(empty, list.nextSibling);
-      }
       empty.hidden = shown > 0;
+    }
+    inp.addEventListener('input', filter);
+    reset.addEventListener('click', function () {
+      inp.value = '';
+      inp.focus();
+      filter();
     });
+    filter();
   }
 
   function bindChat() {
