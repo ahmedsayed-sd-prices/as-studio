@@ -334,3 +334,5 @@ body{
 .bub.pend{opacity:.94}
 .bub.pend .pst{display:block;font-style:normal;font-size:11px;margin-top:5px;color:#cfe0ff;opacity:.9}
 .bub.pend .pst.sending{opacity:.65}
+
+.svc-count{margin:0 2px 12px}
