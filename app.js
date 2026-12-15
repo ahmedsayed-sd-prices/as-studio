@@ -758,6 +758,7 @@
     return '<div class="fade"><h2 class="h1">الخدمات</h2>' +
       '<p class="sub">اختار الخدمة اللي محتاجها واطلبها على طول.</p>' +
       '<input id="svcSearch" class="search" type="search" placeholder="دور على خدمة…" aria-label="ابحث في الخدمات" autocomplete="off">' +
+      '<p id="svcCount" class="note svc-count" role="status" aria-atomic="true"></p>' +
       '<div id="svcList">' + SERVICES.map(serviceCard).join('') + '</div>' +
       '<div id="svcEmpty" class="empty" hidden><p>ما لقينا خدمة مطابقة.</p>' +
       '<button type="button" class="btn ghost" id="svcReset">امسح البحث</button> ' +
@@ -1214,13 +1215,17 @@
       .trim();
   }
 
+  var lastServiceQuery = '';
   function bindServices() {
     var inp = document.getElementById('svcSearch');
     var list = document.getElementById('svcList');
     var empty = document.getElementById('svcEmpty');
     var reset = document.getElementById('svcReset');
-    if (!inp || !list || !empty || !reset) return;
+    var count = document.getElementById('svcCount');
+    if (!inp || !list || !empty || !reset || !count) return;
+    inp.value = lastServiceQuery;
     function filter() {
+      lastServiceQuery = inp.value;
       var terms = serviceSearchKey(inp.value).split(/\s+/).filter(Boolean);
       var shown = 0;
       Array.prototype.forEach.call(list.children, function (card, i) {
@@ -1231,6 +1236,8 @@
         if (ok) shown++;
       });
       empty.hidden = shown > 0;
+      var summary = terms.length ? 'نتائج البحث: ' + shown + ' من ' + SERVICES.length : 'عدد الخدمات: ' + SERVICES.length;
+      if (count.textContent !== summary) count.textContent = summary;
     }
     inp.addEventListener('input', filter);
     reset.addEventListener('click', function () {
