@@ -926,9 +926,16 @@
         '<time>' + esc(fmtTime(m.at)) + '</time></div>';
     });
     html += pendHtml(o.id);
-    html += actionCard(o);
     var lastM = msgs.length ? msgs[msgs.length - 1] : null;
-    if (lastM && lastM.from === 'client' && !pendGet(o.id).length) {
+    var studioSaid = msgs.some(function (m) { return m.from === 'studio'; });
+    var clientSaid = !!o.details || msgs.some(function (m) { return m.from === 'client'; });
+    var ack = clientSaid && !studioSaid;
+    if (ack) {
+      html += '<div class="bub studio">وصلتنا رسالتك.<br>بنقرأها وبنجيك هنا بأول رد.' +
+        '<time>' + esc(fmtTime(lastM ? lastM.at : o.createdAt)) + '</time></div>';
+    }
+    html += actionCard(o);
+    if (!ack && lastM && lastM.from === 'client' && !pendGet(o.id).length) {
       var seenAt = studioLast(o);
       html += '<div class="seen">' + 'في انتظار رد الاستوديو' + '</div>';
     }
