@@ -87,6 +87,41 @@
       sample: { t: 'تقرير بحث', s: 'نموذج من الاستوديو: نتائج ومصادر وخلاصة', img: 'sample-research.svg' } }
   ];
 
+  /* كلمات إنجليزية وشائعة بيكتبها الزباين في البحث، بتطابق نفس الخدمة */
+  var SERVICE_ALIASES = {
+    reel: 'reel reels tiktok instagram video ريل',
+    design: 'design poster banner post story بوست بنر ستوري',
+    site: 'website site web page موقع ويب',
+    app: 'app system dashboard نظام',
+    android: 'android apk اندرويد',
+    pwa: 'pwa offline install',
+    shop: 'pos shop dukani دكان متجر',
+    stock: 'stock inventory مخزون',
+    cash: 'accounting cash money حسابات',
+    guide: 'guide directory دليل',
+    jobs: 'jobs job hiring وظائف',
+    calc: 'calculator calc حاسبة',
+    motion: 'motion animation موشن',
+    walk: 'walkthrough screens demo',
+    logo: 'logo لوقو',
+    ident: 'branding identity brand هوية',
+    trans: 'translation translate english ترجمة',
+    subs: 'subtitle subtitles caption ترجمة',
+    transcribe: 'transcription voice تفريغ',
+    write: 'writing content writer كتابة',
+    thumb: 'thumbnail youtube يوتيوب',
+    landing: 'landing page',
+    bot: 'bot telegram تليقرام',
+    edit: 'video edit editing montage youtube فيديو مونتاج',
+    ui: 'ui ux interface واجهة',
+    social: 'social media posts سوشيال',
+    ad: 'ad ads advertising video اعلان',
+    store: 'store ecommerce online متجر اونلاين',
+    deck: 'presentation slides powerpoint عرض',
+    data: 'data entry excel بيانات اكسل',
+    research: 'research info بحث'
+  };
+
 
   var EXTRA = {
     android: { get: ['ملف APK جاهز للتثبيت', 'بيشتغل من غير نت', 'بيتحدث أول ما يرجع الاتصال'], need: ['فكرة التطبيق ومحتواه', 'الشاشات الأساسية', 'الاسم والأيقونة لو عندك'] },
@@ -1230,7 +1265,7 @@
       var shown = 0;
       Array.prototype.forEach.call(list.children, function (card, i) {
         var sv = SERVICES[i] || {};
-        var hay = serviceSearchKey(sv.name + ' ' + sv.d + ' ' + sv.from);
+        var hay = serviceSearchKey(sv.name + ' ' + sv.d + ' ' + sv.from + ' ' + (SERVICE_ALIASES[sv.id] || ''));
         var ok = terms.every(function (term) { return hay.indexOf(term) >= 0; });
         card.style.display = ok ? '' : 'none';
         if (ok) shown++;
