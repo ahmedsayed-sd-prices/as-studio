@@ -335,6 +335,9 @@ body{
 .bub.pend .pst{display:block;font-style:normal;font-size:11px;margin-top:5px;color:#cfe0ff;opacity:.9}
 .bub.pend .pst.sending{opacity:.65}
 
+.svc-category{display:flex;align-items:center;gap:8px;margin:0 2px 12px}
+.svc-category label{white-space:nowrap;font-size:.86rem}
+.svc-category select.search{flex:1;min-width:0;margin:0;min-height:44px}
 .svc-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 12px}
 .svc-tools .svc-count{margin:0}
 #svcClear{flex:0 0 auto;width:auto;min-height:44px;padding:6px 12px;font-size:.85rem}

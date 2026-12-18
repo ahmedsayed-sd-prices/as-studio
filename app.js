@@ -789,14 +789,23 @@
     return deferredPrompt ? '<button class="install" id="installBtn" type="button">ثبّت التطبيق على الشاشة الرئيسية</button>' : '';
   }
 
+  var SERVICE_GROUPS = {
+    video: 'reel motion walk subs edit ad',
+    design: 'design logo ident thumb ui social',
+    web: 'site app android pwa shop stock cash guide jobs calc landing bot store',
+    content: 'trans transcribe write deck data research'
+  };
   function servicesView() {
     return '<div class="fade"><h2 class="h1">الخدمات</h2>' +
       '<p class="sub">اختار الخدمة اللي محتاجها واطلبها على طول.</p>' +
       '<input id="svcSearch" class="search" type="search" placeholder="دور على خدمة…" aria-label="ابحث في الخدمات" autocomplete="off">' +
-      '<div class="svc-tools"><p id="svcCount" class="note svc-count" role="status" aria-atomic="true"></p><button type="button" class="btn ghost" id="svcClear" hidden>امسح البحث</button></div>' +
+      '<div class="svc-category"><label for="svcGroup">نوع الخدمة</label>' +
+      '<select id="svcGroup" class="search"><option value="">كل الخدمات</option>' +
+      '<option value="video">فيديو ومونتاج</option><option value="design">تصميم وهوية</option>' +
+      '<option value="web">مواقع وتطبيقات وأنظمة</option><option value="content">محتوى ومستندات وبيانات</option></select></div>' +
+      '<div class="svc-tools"><p id="svcCount" class="note svc-count" role="status" aria-atomic="true"></p><button type="button" class="btn ghost" id="svcClear" hidden>إعادة ضبط البحث</button></div>' +
       '<div id="svcList">' + SERVICES.map(serviceCard).join('') + '</div>' +
       '<div id="svcEmpty" class="empty" hidden><p>ما لقينا خدمة مطابقة.</p>' +
-      '<button type="button" class="btn ghost" id="svcReset">امسح البحث</button> ' +
       '<a class="btn" href="#/chat">اسألنا في المحادثة</a></div>' +
       '<p class="note">الأسعار نهائية لكل خدمة. الدفع عبر بنكك أو محفظة إلكترونية أو USDT، ونص المبلغ مقدم والباقي عند التسليم.</p></div>';
   }
@@ -1257,39 +1266,43 @@
       .trim();
   }
 
-  var lastServiceQuery = '';
+  var lastServiceQuery = '', lastServiceGroup = '';
   function bindServices() {
     var inp = document.getElementById('svcSearch');
     var list = document.getElementById('svcList');
     var empty = document.getElementById('svcEmpty');
-    var reset = document.getElementById('svcReset');
+    var group = document.getElementById('svcGroup');
     var count = document.getElementById('svcCount');
     var clear = document.getElementById('svcClear');
-    if (!inp || !list || !empty || !reset || !count || !clear) return;
+    if (!inp || !list || !empty || !group || !count || !clear) return;
     inp.value = lastServiceQuery;
+    group.value = lastServiceGroup;
     function filter() {
       lastServiceQuery = inp.value;
+      lastServiceGroup = group.value;
+      var members = group.value ? SERVICE_GROUPS[group.value].split(' ') : null;
       var terms = serviceSearchKey(inp.value).split(/\s+/).filter(Boolean);
       var shown = 0;
       Array.prototype.forEach.call(list.children, function (card, i) {
         var sv = SERVICES[i] || {};
         var hay = serviceSearchKey(sv.name + ' ' + sv.d + ' ' + sv.from + ' ' + (SERVICE_ALIASES[sv.id] || ''));
-        var ok = terms.every(function (term) { return hay.indexOf(term) >= 0; });
+        var ok = (!members || members.indexOf(sv.id) >= 0) && terms.every(function (term) { return hay.indexOf(term) >= 0; });
         card.style.display = ok ? '' : 'none';
         if (ok) shown++;
       });
       empty.hidden = shown > 0;
-      clear.hidden = !inp.value || shown === 0;
-      var summary = terms.length ? 'نتائج البحث: ' + shown + ' من ' + SERVICES.length : 'عدد الخدمات: ' + SERVICES.length;
+      clear.hidden = !inp.value && !group.value;
+      var summary = terms.length || group.value ? 'نتائج البحث: ' + shown + ' من ' + SERVICES.length : 'عدد الخدمات: ' + SERVICES.length;
       if (count.textContent !== summary) count.textContent = summary;
     }
     inp.addEventListener('input', filter);
+    group.addEventListener('change', filter);
     function clearSearch() {
       inp.value = '';
+      group.value = '';
       inp.focus();
       filter();
     }
-    reset.addEventListener('click', clearSearch);
     clear.addEventListener('click', clearSearch);
     filter();
   }
