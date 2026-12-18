@@ -962,7 +962,9 @@
     lsSet(LT + o.id, o);
     markSeen(o);
     paintBadge();
-    if (threadFirstPaint || wasNear) { scrollBottom(true); threadFirstPaint = false; }
+    if (threadFirstPaint || wasNear) scrollBottom(true);
+    threadFirstPaint = false;
+    if (scrollRef) scrollRef();
   }
 
   var cdTimer = null;
@@ -991,12 +993,13 @@
 
   var threadFirstPaint = true, scrollRef = null, visHandler = null;
   function nearBottom() {
-    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
-    return (document.body.scrollHeight - (y + window.innerHeight)) < 160;
+    var root = document.scrollingElement || document.documentElement;
+    return (root.scrollHeight - root.scrollTop - window.innerHeight) < 160;
   }
   function scrollBottom(force) {
     if (!force && !nearBottom()) return;
-    try { window.scrollTo(0, document.body.scrollHeight); } catch (e) {}
+    var root = document.scrollingElement || document.documentElement;
+    window.scrollTo(0, root.scrollHeight);
   }
   function bindJump() {
     var btn = document.getElementById('jump');
@@ -1007,7 +1010,11 @@
       btn.hidden = !show;
     };
     window.addEventListener('scroll', scrollRef, { passive: true });
-    btn.onclick = function () { window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); btn.hidden = true; };
+    btn.onclick = function () {
+      var root = document.scrollingElement || document.documentElement;
+      window.scrollTo({ top: root.scrollHeight, behavior: 'smooth' });
+      btn.hidden = true;
+    };
   }
 
   function loadThread(id, quiet) {
@@ -1302,11 +1309,13 @@
     stopCountdown();
     var h = location.hash || '#/home';
     var route = h.split('?')[0];
+    var threadId = null;
     var qs = {};
     (h.split('?')[1] || '').split('&').forEach(function (kv) {
       if (!kv) return; var p = kv.split('='); qs[p[0]] = decodeURIComponent(p[1] || '');
     });
     stopPoll();
+    if (scrollRef) { window.removeEventListener('scroll', scrollRef); scrollRef = null; }
     currentRoute = route;
 
     if (route === '#/services') { view.innerHTML = servicesView(); bindServices(); }
@@ -1327,9 +1336,8 @@
       bindChatStart();
     }
     else if (route.indexOf('#/t/') === 0) {
-      var id = route.slice(4);
-      view.innerHTML = threadView(id);
-      bindThread(id);
+      threadId = route.slice(4);
+      view.innerHTML = threadView(threadId);
     }
     else if (route === '#/orders') {
       view.innerHTML = ordersView();
@@ -1373,6 +1381,9 @@
       try { deferredPrompt.prompt(); } catch (e) {}
       deferredPrompt = null; ib.hidden = true;
     });
+
+    // A cached thread paints synchronously. Bind it after resetting the route scroll and layout.
+    if (threadId !== null && document.getElementById('threadRoot')) bindThread(threadId);
 
     var f = document.getElementById('of');
     if (f) f.addEventListener('submit', function (e) { e.preventDefault(); startChat(f); });
