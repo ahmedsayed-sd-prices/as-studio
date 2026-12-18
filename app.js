@@ -285,6 +285,14 @@
     var a = e.target;
     while (a && a !== document && !(a.tagName && a.tagName.toLowerCase() === 'a')) a = a.parentNode;
     if (!a || a === document) return;
+    if (a.hasAttribute('data-work-apk')) {
+      var downloadStatus = document.getElementById('workDownloadStatus');
+      if (navigator.onLine === false) {
+        e.preventDefault();
+        if (downloadStatus) downloadStatus.textContent = 'التنزيل بيحتاج اتصال بالنت.';
+      } else if (downloadStatus) downloadStatus.textContent = 'جاري التنزيل…';
+      return;
+    }
     if (a.getAttribute('data-ext')) {
       if (navigator.onLine === false) {
         e.preventDefault();
@@ -619,7 +627,19 @@
                 else { it.u = 'demo-' + seg + '.html'; it.s = 'نموذج من الاستوديو يفتح ويشتغل'; }
         });
   });  var DT = { 'دكاني — إدارة الدكان': 'نموذج إدارة دكان', 'إيكو — توزيع الأدوية': 'نموذج إدارة وتوزيع', 'خزنة': 'نموذج حسابات وخزنة', 'أسعار اليوم': 'نموذج أسعار اليوم', 'دليل السفر بين المدن': 'نموذج دليل سفر', 'فرص عمل السودان': 'نموذج وظائف', 'حاسبة الطاقة الشمسية': 'نموذج حاسبة شمسية', 'دليل الأكواد والخدمات': 'نموذج دليل أكواد', 'صفحة تنزيل — دليلك الحكومي': 'نموذج صفحة تنزيل — دليل حكومي', 'صفحة تنزيل — أسعار اليوم': 'نموذج صفحة تنزيل — أسعار', 'صفحة تنزيل — مدرّس الإنجليزي': 'نموذج صفحة تنزيل — تعليمي' };
-    SAMPLES.forEach(function (g) { g.items.forEach(function (it) { if (DT[it.t]) it.t = DT[it.t]; }); });function sampCard(it) {
+    SAMPLES.forEach(function (g) { g.items.forEach(function (it) { if (DT[it.t]) it.t = DT[it.t]; }); });
+  var WORK_ADDITIONS = {
+    'ترجمة وسيرتايتل': [SERVICES.filter(function(s) { return s.id === 'transcribe'; })[0].sample],
+    'تصميم وإعلان': [
+      { t: 'لوجو وهوية: علامة واحدة وطريقة ثابتة', s: 'فيديو من الاستوديو يوضح كيف بنبني شكل الهوية من علامة واحدة.', img: 'portfolio-logo-identity.jpg', video: 'portfolio-logo-identity.mp4', lazyVideo: true }
+    ]
+  };
+  var WORK_DOWNLOADS = [
+    { t:'أسعار اليوم', file:'asaar-alyoum.apk' },
+    { t:'دليلك الحكومي', file:'Dalilak-Government-Guide-v1.0.apk' },
+    { t:'مدرّس الإنجليزي', file:'english-tutor-3.6.apk' }
+  ];
+  function sampCard(it) {
     if (it.live) {
       return '<div class="samp samp-shot samp-live">' +
         '<div class="shot"><img src="' + esc(it.img) + '" alt="' + esc(it.t) + ' — نموذج من الاستوديو" loading="lazy"></div>' +
@@ -639,7 +659,7 @@
     if (it.video) {
       return '<div class="samp samp-shot samp-sound">' +
         '<div class="body"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></div>' +
-        '<video class="snd pv" controls playsinline preload="metadata" poster="' + esc(it.img || '') + '" src="' + esc(it.video) + '"></video>' +
+        '<video class="snd pv" controls playsinline preload="' + (it.lazyVideo ? 'none' : 'metadata') + '" poster="' + esc(it.img || '') + '" src="' + esc(it.video) + '"></video>' +
         '<a class="samp-cta" href="#/chat?t=' + encodeURIComponent('عايز شغل زي: ' + it.t) + '">عايز زي ده</a></div>';
     }
     if (it.img) {
@@ -784,7 +804,13 @@
     SAMPLES.forEach(function (grp) {
       out += '<div class="group-title">' + esc(grp.g) + '</div>';
       grp.items.forEach(function (it) { out += sampCard(it); });
+      (WORK_ADDITIONS[grp.g] || []).forEach(function (it) { out += sampCard(it); });
     });
+    out += '<div class="group-title">نزّل التطبيقات على أندرويد</div>' +
+      '<div class="panel" id="workDownloads"><p class="sub">دي نسخ العرض الأصلية من التطبيقات. التنزيل يبدأ من هنا.</p>' +
+      WORK_DOWNLOADS.map(function(app) {
+        return '<a class="btn ghost" style="margin-top:8px" href="' + esc(app.file) + '" download data-work-apk>نزّل ' + esc(app.t) + ' (APK)</a>';
+      }).join('') + '<p class="note" id="workDownloadStatus" role="status"></p></div>';
     out += '<p class="note">النماذج دي من شغلنا الخاص. شغل الزباين ما بنعرضه بدون إذن.</p>' +
       '<a class="btn" href="#/chat" style="margin-top:12px">عايز شغل زي ده؟ كلّمنا هنا</a></div>';
     return out;
