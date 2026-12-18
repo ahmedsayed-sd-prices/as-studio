@@ -1152,24 +1152,14 @@
     return api('/thread?id=' + encodeURIComponent(id) + '&token=' + encodeURIComponent(token),null,{host:d.host,single:true,timeout:11000})
       .then(function(j) { if (!j.order || j.order.id !== id) throw new Error('bad-response'); return j.order; });
   }
-  function signalSavedClient(d, order, id, token) {
-    if (!d.text || !order || !Array.isArray(order.messages)) return;
-    var last = order.messages[order.messages.length - 1];
-    var norm = function (t) { return String(t).replace(/\r/g, '').trim(); };
-    if (!last || last.from !== 'client' || !Number.isSafeInteger(last.at) || last.at <= (d.floor || 0) || norm(last.text) !== norm(d.text)) return;
-    var now=Date.now();
-    if (last.at < now-180000 || last.at > now+15000) return;
-    // Only our project verifies the receipt; no message text or order details are sent.
-    var endpoint='https://studio-inbox-wake.n0otnam0e.workers.dev/signal';
-    var proof=JSON.stringify({id:id,token:token,at:last.at});
-    try {
-      if (navigator.sendBeacon && navigator.sendBeacon(endpoint,proof)) return;
-      if (typeof fetch === 'function') fetch(endpoint,{method:'POST',body:proof,credentials:'omit',keepalive:true,cache:'no-store'}).catch(function() {});
-    } catch (e) {}
-  }
   function confirmSend(d, order) {
     var id=d.refId || d.id, token=d.refToken || d.token;
     if (!id || !token || order.id !== id) throw new Error('bad-response');
+    // A reconnect can verify a server save after the original HTTP acknowledgement was lost.
+    if (window.StudioReceipt) {
+      var route=d.id?'/msg':d.order?'/order':'/chat';
+      window.StudioReceipt.post(window.StudioReceipt.choose(route,{id:id,token:token},{ok:true,id:id,token:token,order:order}));
+    }
     if (!lsSet(LT + id,order)) throw new Error('storage');
     var old=findOrder(id);
     if (old) patchOrder(id,{status:order.status,last:lastText(order),lastAt:order.lastAt || order.createdAt});
@@ -1180,7 +1170,6 @@
       return x;
     });
     if (!lsSet(LQ,q)) throw new Error('storage');
-    signalSavedClient(d,order,id,token);
     pendDrop(d.uiId || d.id || 'new',d.u);
     if (d.uiId && d.uiId!=='new') pendDrop('new',d.u);
     if (d.host) setHost(d.host);
@@ -1195,6 +1184,8 @@
     if (!queueChange(d.u,{floor:d.floor,host:d.host,attempted:true})) return Promise.reject(new Error('storage'));
     return api(path,data,{host:d.host,single:true,timeout:16000}).then(function(j) {
       if (!j || j.ok !== true) throw new Error('bad-response');
+      // A successful API send is now the trigger, before local storage or view updates.
+      if (window.StudioReceipt) window.StudioReceipt.post(window.StudioReceipt.choose(path,data,j));
       if (fresh) {
         if (!j.id || !j.token) throw new Error('bad-response');
         d.refId=j.id; d.refToken=j.token; d.ack=true;
@@ -1451,7 +1442,12 @@
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () {});
+      navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function (r){
+        var last=Date.now();
+        document.addEventListener('visibilitychange',function(){
+          if(!document.hidden&&Date.now()-last>600000){last=Date.now();r.update().catch(function(){});}
+        });
+      }).catch(function () {});
     });
   }
 })();
