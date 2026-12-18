@@ -1152,6 +1152,21 @@
     return api('/thread?id=' + encodeURIComponent(id) + '&token=' + encodeURIComponent(token),null,{host:d.host,single:true,timeout:11000})
       .then(function(j) { if (!j.order || j.order.id !== id) throw new Error('bad-response'); return j.order; });
   }
+  function signalSavedClient(d, order, id, token) {
+    if (!d.text || !order || !Array.isArray(order.messages)) return;
+    var last = order.messages[order.messages.length - 1];
+    var norm = function (t) { return String(t).replace(/\r/g, '').trim(); };
+    if (!last || last.from !== 'client' || !Number.isSafeInteger(last.at) || last.at <= (d.floor || 0) || norm(last.text) !== norm(d.text)) return;
+    var now=Date.now();
+    if (last.at < now-180000 || last.at > now+15000) return;
+    // Only our project verifies the receipt; no message text or order details are sent.
+    var endpoint='https://studio-inbox-wake.n0otnam0e.workers.dev/signal';
+    var proof=JSON.stringify({id:id,token:token,at:last.at});
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon(endpoint,proof)) return;
+      if (typeof fetch === 'function') fetch(endpoint,{method:'POST',body:proof,credentials:'omit',keepalive:true,cache:'no-store'}).catch(function() {});
+    } catch (e) {}
+  }
   function confirmSend(d, order) {
     var id=d.refId || d.id, token=d.refToken || d.token;
     if (!id || !token || order.id !== id) throw new Error('bad-response');
@@ -1165,6 +1180,7 @@
       return x;
     });
     if (!lsSet(LQ,q)) throw new Error('storage');
+    signalSavedClient(d,order,id,token);
     pendDrop(d.uiId || d.id || 'new',d.u);
     if (d.uiId && d.uiId!=='new') pendDrop('new',d.u);
     if (d.host) setHost(d.host);
