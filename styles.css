@@ -342,3 +342,5 @@ body{
 .svc-tools .svc-count{margin:0}
 #svcClear{flex:0 0 auto;width:auto;min-height:44px;padding:6px 12px;font-size:.85rem}
 #svcClear[hidden]{display:none}
+
+.bub.pend .pending-edit{margin-top:8px;min-height:44px;padding:6px 12px;width:auto;font-size:.84rem}

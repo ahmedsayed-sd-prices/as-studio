@@ -320,7 +320,7 @@
   function lsGet(k, d) {
     try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; }
   }
-  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
   /* ---------- وقت نسبي + مؤشر القراءة + شارة المحادثات ---------- */
@@ -396,22 +396,18 @@
   /* ---------- صدى محلي: رسالة العميل تظهر لحظة ما يدوس إرسال ---------- */
   var LP = 'as_pend_';
   var lastPainted = null;
-  function pendGet(id) { return lsGet(LP + (id || 'new'), []); }
-  function pendPut(id, arr) { lsSet(LP + (id || 'new'), arr); }
-  function pendAdd(id, text) {
-    var a = pendGet(id);
-    var u = 'p' + Date.now() + Math.random().toString(36).slice(2, 7);
-    a.push({ u: u, t: text, at: Date.now(), st: 'sending' });
-    pendPut(id, a);
-    return u;
-  }
-  function pendState(id, u, st) {
-    var a = pendGet(id);
-    for (var i = 0; i < a.length; i++) if (a[i].u === u) a[i].st = st;
-    pendPut(id, a);
+  function pendGet(id) {
+    var viewId = id || 'new';
+    var q = lsGet(LQ, []);
+    var prior = lsGet(LP + viewId, []).filter(function (p) { return !q.some(function (d) { return d.u === p.u; }); });
+    return prior.map(function(p) { return Object.assign({},p,{st:'needs'}); }).concat(q.filter(function (d) { return (d.uiId || d.id || 'new') === viewId; }).map(function (d) {
+      return {u:d.u, t:d.text || (d.order && (d.order.details || d.order.service)) || '', at:d.at || Date.now(),
+        st:d.issue ? 'needs' : (activeSend === d.u ? activeStage : 'queued')};
+    }));
   }
   function pendDrop(id, u) {
-    pendPut(id, pendGet(id).filter(function (p) { return p.u !== u; }));
+    var key = LP + (id || 'new');
+    lsSet(key, lsGet(key, []).filter(function (p) { return p.u !== u; }));
   }
   function pendSig(id) {
     var a = pendGet(id);
@@ -419,13 +415,16 @@
   }
   function pendHtml(id) {
     return pendGet(id).map(function (p) {
-      return '<div class="bub client pend"><span class="ptxt">' + esc(p.t) + '</span>' +
+      return '<div class="bub client pend" data-pending="' + esc(p.u) + '"><span class="ptxt">' + esc(p.t) + '</span>' +
         '<time>' + esc(fmtTime(p.at)) + '</time>' +
-        '<em class="pst ' + p.st + '">' + (p.st === 'queued'
-          ? (navigator.onLine === false
-              ? 'النت واقف — محفوظة وهتتبعت لوحدها أول ما يرجع'
-              : 'ما اتأكد الإرسال لسه، بنحاول تاني')
-          : 'بتتبعت…') + '</em></div>';
+        '<em class="pst ' + esc(p.st) + '">' + (p.st === 'needs'
+          ? 'الإرسال ما اكتمل. الرسالة محفوظة.'
+          : p.st === 'checking' ? 'بنأكد وصولها…'
+          : p.st === 'queued' ? (navigator.onLine === false
+              ? 'محفوظة على الجهاز. بنرسلها لما يرجع الاتصال.'
+              : 'الإرسال لسه ما اتأكد. بنحاول تاني تلقائياً.')
+          : 'قيد الإرسال…') + '</em>' + (p.st === 'needs'
+            ? '<button type="button" class="btn ghost pending-edit" data-edit-pending="' + esc(p.u) + '">راجع الرسالة</button>' : '') + '</div>';
     }).join('');
   }
   function echoPaint(id) {
@@ -434,6 +433,7 @@
     if (id) {
       var st = lsGet(LT + id, null);
       if (st && (!o || o.id !== id || (st.messages || []).length >= (o.messages || []).length)) o = st;
+      if (!o || o.id !== id) o = findOrder(id);
     }
     if (o) paintThread(o);
   }
@@ -491,7 +491,7 @@
     return new Promise(function (res, rej) {
       var x = new XMLHttpRequest();
       x.open(o.method || 'GET', url, true);
-      x.timeout = o.body ? 30000 : 15000;
+      x.timeout = o.timeout || (o.body ? 30000 : 15000);
       if (o.headers) for (var h in o.headers) { try { x.setRequestHeader(h, o.headers[h]); } catch (e) {} }
       x.onload = function () {
         var j = null;
@@ -507,7 +507,7 @@
     });
   }
 
-  function baseHost() { return lsGet(HOSTKEY, '') === 'b' ? API2 : API; }
+  function baseHost() { try { var h = localStorage.getItem(HOSTKEY); return (h === 'b' || h === '"b"') ? API2 : API; } catch (e) { return API; } }
   function setHost(base) { try { localStorage.setItem(HOSTKEY, base === API2 ? 'b' : 'a'); } catch (e) {} }
   function netErr(e) {
     var c = (e && e.message) || '';
@@ -515,26 +515,29 @@
     if (c.indexOf('http-4') === 0) return false;
     return true;
   }
-  function api(path, body) {
+  function api(path, body, settings) {
+    settings = settings || {};
     var opt = body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {};
     function once(base) {
-      var o = { method: opt.method || 'GET', headers: opt.headers || {} };
+      var o = { method: opt.method || 'GET', headers: opt.headers || {}, cache: 'no-store' };
       if (opt.body) o.body = opt.body;
+      if (typeof fetch !== 'function' || !window.AbortController) { o.timeout=settings.timeout; return xhrSend(base+path,o); }
       var ctl = null, t = null;
       if (window.AbortController) {
         ctl = new AbortController(); o.signal = ctl.signal;
-        t = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, opt.body ? 60000 : 20000);
+        t = setTimeout(function () { try { ctl.abort(); } catch (e) {} }, settings.timeout || (opt.body ? 60000 : 20000));
       }
-      if (typeof fetch !== 'function') return xhrSend(base + path, o);
       return fetch(base + path, o).then(function (r) {
-        if (t) clearTimeout(t);
         return r.json().then(function (j) {
-          if (!r.ok || j.error) throw new Error(j.error || ('http-' + r.status));
+          if (!j || !r.ok || j.error) throw new Error((j && j.error) || ('http-' + r.status));
           return j;
-        });
-      }, function (e) { if (t) clearTimeout(t); throw e; });
+        }, function () { throw new Error(r.ok ? 'bad-response' : ('http-' + r.status)); });
+      }).then(function (value) { if (t) clearTimeout(t); return value; }, function (err) {
+        if (t) clearTimeout(t); throw err;
+      });
     }
-    var first = baseHost();
+    var first = settings.host || baseHost();
+    if (settings.single) return once(first);
     var other = first === API ? API2 : API;
     var p = once(first);
     if (!body) p = p.catch(function () { return once(first); });
@@ -544,31 +547,17 @@
     });
   }
 
-  function sendWithRetry(fn, tries) {
-    return fn().catch(function (e) {
-      var hard = e && /^(closed|denied|empty|not-found|too-many|bad-json)$/.test(e.message);
-      if (hard || tries <= 1) throw e;
-      return new Promise(function (res) { setTimeout(res, 1500); }).then(function () { return sendWithRetry(fn, tries - 1); });
-    });
-  }
   var REASONS = {
-    'too-many': 'في رسايل كتير من نفس الشبكة دلوقتي — رسالتك محفوظة وبنحاول نبعت تاني بعد شوية',
+    'too-many': 'الإرسال متأخر شوية؛ بنحاول تاني تلقائياً.',
     'empty': 'اكتب رسالة أطول شوية',
     'service': 'اختار الخدمة المطلوبة الأول',
     'details': 'اكتب تفاصيل أكتر عن الطلب',
-    'closed': 'الطلب دا اتقفل'
+    'closed': 'المحادثة دي اتقفلت'
   };
-  /* الأخطاء اللي مش مستاهلة تتحفظ في الطابور: المستخدم لازم يصلّح حاجة */
-  function fixable(err) {
-    var c = (err && err.message) || '';
-    return !!REASONS[c] && c !== 'too-many';
-  }
   function failToast(err) {
     var c = (err && err.message) || '';
     if (REASONS[c]) { toast(REASONS[c], true); return; }
-    if (c === 'timeout') { toast('الاتصال بطيء — رسالتك محفوظة وهتتبعت لوحدها أول ما يرجع', true); return; }
-    if (navigator.onLine === false) toast('النت واقف دلوقتي — رسالتك محفوظة وهتتبعت لوحدها أول ما يرجع', true);
-    else toast('ما قدرناش نوصل للسيرفر — رسالتك محفوظة وهتتبعت لوحدها أول ما النت يرجع', true);
+    toast('ما اتأكد وصول الطلب. راجع الحالة قبل ما تحاول تاني.', true);
   }
 
   /* ---------- قطع مساعدة ---------- */
@@ -820,15 +809,35 @@
       '</div>' +
       chipsHtml() +
       resumeHtml() +
-      '<form class="composer" id="cf"><textarea id="cm" rows="2" placeholder="اكتب رسالتك هنا…">' + esc(prefill || getDraft('new')) + '</textarea>' +
+      '<form class="composer" id="cf"><textarea id="cm" maxlength="1500" rows="2" placeholder="اكتب رسالتك هنا…">' + esc(prefill || getDraft('new')) + '</textarea>' +
         '<button class="btn" type="submit" id="sendBtn">إرسال</button></form>' +
       '<p class="note">لو النت قطع، التطبيق بيحفظ رسالتك وبيحاول يرسلها لما يرجع. لو طلبك مهم، انتظر رد الاستوديو هنا عشان تتأكد إننا استلمناه.</p>' +
       pricesHtml() +
       '</div>';
   }
+  function bindPendingEdit(id) {
+    var msgs = document.getElementById('msgs');
+    if (!msgs) return;
+    msgs.addEventListener('click', function(e) {
+      var target=e.target.closest && e.target.closest('[data-edit-pending]');
+      if (!target) return;
+      var u=target.getAttribute('data-edit-pending');
+      var p=pendGet(id).filter(function(x) { return x.u===u && x.st==='needs'; })[0];
+      var ta=document.getElementById('cm');
+      if (!p || !ta) return;
+      ta.focus();
+      if (ta.value.trim()) { toast('احفظ أو كمّل المسودة الحالية قبل مراجعة الرسالة.',true); return; }
+      if (!lsSet(LD + id,p.t)) { toast('ما قدرنا نحفظ المسودة. الرسالة ما زالت محفوظة.',true); return; }
+      ta.value=p.t;
+      if (!queueChange(u,null)) return;
+      pendDrop(id,u);
+      if (id==='new') paintStartPend(); else echoPaint(id);
+    });
+  }
   function bindChatStart() {
     var form = document.getElementById('cf');
     if (!form) return;
+    bindPendingEdit('new');
     Array.prototype.forEach.call(document.querySelectorAll('.chip[data-svc]'), function (c) {
       c.addEventListener('click', function () {
         var x = SERVICES.filter(function (y) { return y.id === c.getAttribute('data-svc'); })[0];
@@ -851,7 +860,7 @@
       '<p class="sub" id="stLine">' + esc(o.service || '') + '</p>' +
       '<div class="prog" id="prog">' + progressInner(o.status) + '</div>' +
       '<div class="thread" id="msgs"><div class="empty">بنحمّل المحادثة…</div></div>' +
-      '<form class="composer" id="cf"><textarea id="cm" placeholder="اكتب رسالتك للاستوديو…" rows="1">' + esc(getDraft(id)) + '</textarea>' +
+      '<form class="composer" id="cf"><textarea id="cm" maxlength="1500" placeholder="اكتب رسالتك للاستوديو…" rows="1">' + esc(getDraft(id)) + '</textarea>' +
         '<button class="btn" type="submit">إرسال</button></form>' +
       '<p class="note">لو طلبك مهم، انتظر رد الاستوديو هنا عشان تتأكد إننا استلمناه.</p>' +
       pricesHtml() +
@@ -879,7 +888,8 @@
 
   function paintThread(o) {
     var box = document.getElementById('msgs');
-    if (!box) return;
+    var threadRoot=document.getElementById('threadRoot');
+    if (!box || !o || !threadRoot || threadRoot.getAttribute('data-id')!==o.id) return;
     lastPainted = o;
     var sig = ((o.messages || []).length) + '|' + ((o.messages || []).length ? o.messages[o.messages.length - 1].at : 0) + '|' + o.status + '|' + (o.seenAt || 0) + '|' + pendSig(o.id);
     if (box.getAttribute('data-sig') === sig && box.children.length) {
@@ -904,7 +914,7 @@
     }
     msgs.forEach(function (m) {
       html += '<div class="bub ' + (m.from === 'studio' ? 'studio' : 'client') + '">' + esc(m.text) +
-        '<time>' + esc(fmtTime(m.at)) + '</time></div>';
+        '<time>' + (m.from === 'client' ? 'تم الإرسال · ' : '') + esc(fmtTime(m.at)) + '</time></div>';
     });
     html += pendHtml(o.id);
     var lastM = msgs.length ? msgs[msgs.length - 1] : null;
@@ -1005,12 +1015,13 @@
     if (!o) return;
     var cached = lsGet(LT + id, null);
     if (cached) paintThread(cached);
+    else if (pendGet(id).length) paintThread(o);
     api('/thread?id=' + encodeURIComponent(id) + '&token=' + encodeURIComponent(o.token))
       .then(function (j) { paintThread(j.order); })
       .catch(function (e) {
         if (!quiet && !cached) {
           var box = document.getElementById('msgs');
-          if (box) box.innerHTML = '<div class="empty">\u0645\u062d\u0627\u062f\u062b\u062a\u0643 \u0645\u0648\u062c\u0648\u062f\u0629 \u0639\u0646\u062f\u0646\u0627\u060c \u0628\u0633 \u0627\u0644\u0631\u0627\u0628\u0637 \u0627\u0644\u0644\u064a \u0639\u0644\u0649 \u0627\u0644\u062c\u0647\u0627\u0632 \u0642\u062f\u064a\u0645. \u0627\u0643\u062a\u0628 \u0631\u0642\u0645 \u0627\u0644\u0648\u0627\u062a\u0633\u0627\u0628 \u0627\u0644\u0644\u064a \u0627\u0633\u062a\u062e\u062f\u0645\u062a\u0647 \u0642\u0628\u0644 \u0643\u062f\u0647 \u0641\u064a \u00ab\u0645\u062d\u0627\u062f\u062b\u0629 \u0627\u0644\u0627\u0633\u062a\u0648\u062f\u064a\u0648\u00bb \u0648\u0647\u0646\u0631\u062c\u0651\u0639\u0643 \u0644\u0646\u0641\u0633 \u0645\u062d\u0627\u062f\u062b\u062a\u0643.</div>' + ((e && (e.message === 'denied' || e.message === 'not-found')) ? '<a class="btn" href="#/chat" style="margin:8px 0">\u0627\u0641\u062a\u062d \u0645\u062d\u0627\u062f\u062b\u0629 \u0627\u0644\u0627\u0633\u062a\u0648\u062f\u064a\u0648</a>' : '');
+          if (box && currentRoute === '#/t/' + id && !lsGet(LT + id,null) && !pendGet(id).length) box.innerHTML = '<div class="empty">المحادثة ما اتحدّثت هسع. رسائلك المحفوظة بتظهر لما يرجع الاتصال.</div>';
         }
       });
   }
@@ -1019,6 +1030,7 @@
     stopPoll();
     threadFirstPaint = true;
     bindJump();
+    bindPendingEdit(id);
     loadThread(id);
     pollTimer = setInterval(function () { loadThread(id, true); }, POLL);
     if (visHandler) document.removeEventListener('visibilitychange', visHandler);
@@ -1035,21 +1047,17 @@
     if (msgs0) msgs0.addEventListener('click', function (e) {
       var el = e.target;
       while (el && el !== msgs0 && !(el.classList && el.classList.contains('pend'))) el = el.parentNode;
-      if (el && el !== msgs0) { resetDelay(); flushQueue(); }
+      if (el && el !== msgs0 && !(e.target.closest && e.target.closest('[data-edit-pending]'))) flushQueue();
     });
     var form = document.getElementById('cf');
     if (form) form.addEventListener('submit', function (e) {
       e.preventDefault();
       var ta = document.getElementById('cm');
       var text = (ta.value || '').trim();
-      if (!text) return;
+      if (text.length < 2) { toast('اكتب رسالة أطول شوية', true); return; }
       var o = findOrder(id);
-      if (!o) return;
-      ta.value = '';
-      saveDraft(id, '');
-      var pu = pendAdd(id, text);
-      echoPaint(id);
-      queueMsg({ id: id, token: o.token, text: text, u: pu });
+      if (!o || !queueMsg({id:id,token:o.token,text:text})) return;
+      ta.value = ''; saveDraft(id, ''); echoPaint(id);
     });
     var cm = document.getElementById('cm');
     if (cm) {
@@ -1061,172 +1069,157 @@
   }
 
   /* ---------- chat start ---------- */
-  function liveThread() {
-    var list = orders();
-    for (var i = 0; i < list.length; i++) {
-      var o = list[i];
-      if (o && o.id && o.token && o.status !== 'delivered' && o.status !== 'closed') return o;
-    }
-    return null;
-  }
-  function sendText(text) {
-    var o = liveThread();
-    function fresh() {
-      return api('/chat', { text: text, clientKey: clientKey() }).then(function (j) {
-        return { id: j.id, token: j.token, order: j.order, fresh: true };
-      });
-    }
-    if (!o) return fresh();
-    return api('/msg', { id: o.id, token: o.token, text: text }).then(function (j) {
-      return { id: o.id, token: o.token, order: j.order, fresh: false };
-    }).catch(function (e) {
-      var m = e && e.message;
-      if (m === 'closed' || m === 'not-found' || m === 'denied') return fresh();
-      throw e;
-    });
-  }
   function startChat(form) {
     var ta = document.getElementById('cm');
     var text = (ta.value || '').trim();
     if (text.length < 2) { toast('اكتب رسالتك الأول، وأحنا معاك', true); ta.focus(); return; }
-    saveDraft('new', '');
-    ta.value = '';
-    var pu = pendAdd('new', text);
-    paintStartPend();
-    queueMsg({ text: text, u: pu });
+    if (!queueMsg({text:text})) return;
+    ta.value = ''; saveDraft('new', ''); paintStartPend();
   }
 
-  /* ---------- طابور الإرسال: الرسالة بتفضل تحاول لحد ما توصل ---------- */
-  var flushing = false, flushTimer = null, flushDelay = 5000;
-  function resetDelay() { flushDelay = 5000; }
-  function bumpDelay() { flushDelay = Math.min(60000, flushDelay * 2); }
-  function scheduleFlush(ms) {
-    if (flushTimer) return;
-    flushTimer = setTimeout(function () { flushTimer = null; flushQueue(); }, ms || 5000);
+  /* One durable item per send. Acknowledging a send can never replace newer queue entries. */
+  var flushing = false, flushTimer = null, retryAt = 0, rateWait = false, activeSend = '', activeStage = '';
+  function queueRead() { return lsGet(LQ, []); }
+  function queueChange(u, patch) {
+    var q = queueRead();
+    var updated = patch ? q.map(function (d) { return d.u === u ? Object.assign({},d,patch) : d; })
+      : q.filter(function (d) { return d.u !== u; });
+    return lsSet(LQ, updated);
   }
-  function serverHas(id, token, text, tries) {
-    var n = tries || 2;
-    function once() {
-      return api('/thread?id=' + encodeURIComponent(id) + '&token=' + encodeURIComponent(token))
-        .then(function (j) {
-          var ms = (j.order && j.order.messages) || [];
-          if (ms.some(function (m) { return m.text === text; })) { lsSet(LT + id, j.order); return true; }
-          return false;
-        });
-    }
-    function loop(k) {
-      return once().then(function (ok) {
-        if (ok || k <= 1) return ok;
-        return new Promise(function (res) { setTimeout(res, 1200); }).then(function () { return loop(k - 1); });
-      });
-    }
-    return loop(n);
+  function queueMsg(d) {
+    if (d.text && d.text.length > 1500) { toast('اختصر الرسالة لـ 1500 حرف أو قسّمها على رسالتين.', true); return false; }
+    d.at = Date.now();
+    d.u = 'p' + d.at + Math.random().toString(36).slice(2,10);
+    d.uiId = d.id || 'new';
+    var q = queueRead(); q.push(d);
+    if (!lsSet(LQ,q)) { toast('ما قدرنا نحفظ الرسالة. النص لسه في خانة الكتابة.',true); return false; }
+    if (!flushing && retryAt <= Date.now()) scheduleFlush(0);
+    return true;
   }
-  function verifySent(d) {
-    if (!d.id) return Promise.reject(new Error('no-id'));
-    return api('/thread?id=' + encodeURIComponent(d.id) + '&token=' + encodeURIComponent(d.token))
-      .then(function (j) {
-        var ms = (j.order && j.order.messages) || [];
-        if (ms.some(function (m) { return m.text === d.text; })) { lsSet(LT + d.id, j.order); return true; }
-        return false;
-      });
+  function scheduleFlush(delay) {
+    clearTimeout(flushTimer);
+    flushTimer = setTimeout(function () { flushTimer = null; flushQueue(); },delay);
   }
-  function queueMsg(item) {
-    var q = lsGet(LQ, []);
-    q.push(item);
-    lsSet(LQ, q);
-    resetDelay();
-    flushQueue();
+  function repaintSend(d) {
+    if ((d.uiId || d.id || 'new') === 'new') paintStartPend();
+    else echoPaint(d.uiId || d.id);
   }
-  function flushQueue() {
-    if (flushing) return;
-    var q = lsGet(LQ, []);
-    if (!q.length) { resetDelay(); return; }
-    flushing = true;
-    var rest = [];
-    var i = 0;
-    (function next() {
-      if (i >= q.length) {
-        flushing = false;
-        lsSet(LQ, rest);
-        if (!rest.length) resetDelay();
-        return;
+  function selectClient(o,d) {
+    if (!o || !Array.isArray(o.messages)) return false;
+    if (d.order && !d.text) return o.id === d.refId && (o.details || o.service || o.createdAt);
+    return o.messages.some(function(m) {
+      return m.from === 'client' && Number(m.at) > (d.floor || 0) && String(m.text).replace(/\r/g,'').trim() === String(d.text).replace(/\r/g,'').trim();
+    });
+  }
+  function threadRead(d) {
+    var id = d.refId || d.id, token = d.refToken || d.token;
+    return api('/thread?id=' + encodeURIComponent(id) + '&token=' + encodeURIComponent(token),null,{host:d.host,single:true,timeout:11000})
+      .then(function(j) { if (!j.order || j.order.id !== id) throw new Error('bad-response'); return j.order; });
+  }
+  function confirmSend(d, order) {
+    var id=d.refId || d.id, token=d.refToken || d.token;
+    if (!id || !token || order.id !== id) throw new Error('bad-response');
+    if (!lsSet(LT + id,order)) throw new Error('storage');
+    var old=findOrder(id);
+    if (old) patchOrder(id,{status:order.status,last:lastText(order),lastAt:order.lastAt || order.createdAt});
+    else saveOrder({id:id,token:token,service:order.service || '',status:order.status || 'new',createdAt:order.createdAt || Date.now(),last:lastText(order),lastAt:order.lastAt || order.createdAt || Date.now()});
+    var q=queueRead().filter(function(x) { return x.u !== d.u; });
+    if (!d.id && !d.order) q=q.map(function(x) {
+      if (!x.id && !x.order && !x.refId) return Object.assign({},x,{id:id,token:token,uiId:id,host:d.host});
+      return x;
+    });
+    if (!lsSet(LQ,q)) throw new Error('storage');
+    pendDrop(d.uiId || d.id || 'new',d.u);
+    if (d.uiId && d.uiId!=='new') pendDrop('new',d.u);
+    if (d.host) setHost(d.host);
+    if (currentRoute === '#/t/' + id) paintThread(order);
+    else if (!d.id && (currentRoute === '#/chat' || currentRoute === '#/order')) go('#/t/' + id,true);
+    else repaintSend(d);
+  }
+  function transmit(d) {
+    var fresh = !d.id && !d.refId;
+    var path = fresh ? (d.order ? '/order' : '/chat') : '/msg';
+    var data = fresh ? (d.order || {text:d.text,clientKey:clientKey()}) : {id:d.refId || d.id,token:d.refToken || d.token,text:d.text};
+    if (!queueChange(d.u,{floor:d.floor,host:d.host,attempted:true})) return Promise.reject(new Error('storage'));
+    return api(path,data,{host:d.host,single:true,timeout:16000}).then(function(j) {
+      if (!j || j.ok !== true) throw new Error('bad-response');
+      if (fresh) {
+        if (!j.id || !j.token) throw new Error('bad-response');
+        d.refId=j.id; d.refToken=j.token; d.ack=true;
+        if (!queueChange(d.u,{refId:d.refId,refToken:d.refToken,ack:true})) throw new Error('storage');
+      } else {
+        d.ack=true;
+        if (!queueChange(d.u,{ack:true})) throw new Error('storage');
       }
-      var d = q[i++];
-      var req = d.id ? api('/msg', { id: d.id, token: d.token, text: d.text })
-              : (d.order ? api('/order', d.order)
-                         : api('/chat', { text: d.text || d.details || '', clientKey: clientKey() }));
-      req.then(function (j) {
-        var got = (j && j.order && j.order.messages) || [];
-        if (d.text && !got.some(function (m) { return m.text === d.text; })) throw new Error('not-stored');
-        var vid = d.id || (j && j.id), vtk = d.token || (j && j.token);
-        if (!d.text || !vid) return j;
-        return serverHas(vid, vtk, d.text, 2).then(function (ok) {
-          if (!ok) throw new Error('not-stored');
-          return j;
-        });
-      }).then(function (j) {
-        if (d.id) {
-          if (j.order) { lsSet(LT + d.id, j.order); patchOrder(d.id, { status: j.order.status, last: lastText(j.order) }); }
-        } else if (d.order) {
-          saveOrder({ id: j.id, token: j.token, service: d.order.service || '', name: d.order.name || '', phone: d.order.phone || '', status: 'new', createdAt: Date.now(), last: (d.order.service || '').slice(0, 90), lastAt: Date.now() });
-        } else {
-          saveOrder({ id: j.id, token: j.token, service: '', name: '', phone: '', status: 'new', createdAt: Date.now(), last: (d.text || '').slice(0, 90), lastAt: Date.now() });
-          lsSet(SK + j.id, studioLast(j.order) || 0);
-        }
-        if (d.u) { pendDrop(d.id || 'new', d.u); if (d.id) echoPaint(d.id); else paintStartPend(); }
-        if (!d.id && !d.order && j.id && location.hash.indexOf('#/t/') !== 0) go('#/t/' + j.id, true);
-        next();
-      }).catch(function (err) {
-        var c = (err && err.message) || '';
-        try { localStorage.setItem('as_lasterr_v1', String(c).slice(0, 40)); } catch (e) {}
-        var hard = /^(closed|denied|not-found|empty|too-many|bad-json)$/.test(c);
-        if (hard && d.id && !d.healed) {
-          d.healed = true;
-          api('/chat', { text: d.text, clientKey: clientKey() }).then(function (j) {
-            saveOrder({ id: j.id, token: j.token, service: '', name: '', phone: '', status: 'new', createdAt: Date.now(), last: (d.text || '').slice(0, 90), lastAt: Date.now() });
-            lsSet(LT + j.id, j.order);
-            if (d.u) pendDrop(d.id, d.u);
-            if (location.hash.indexOf('#/t/' + d.id) === 0) go('#/t/' + j.id, true);
-            next();
-          }).catch(function () {
-            flushing = false;
-            lsSet(LQ, rest.concat(q.slice(i - 1)));
-            scheduleFlush();
-            netBar();
-          });
-          return;
-        }
-        if (hard) {
-          if (d.u) { pendDrop(d.id || 'new', d.u); if (d.id) echoPaint(d.id); else paintStartPend(); }
-          flushing = false;
-          lsSet(LQ, rest.concat(q.slice(i)));
-          toast('رسالة كانت محفوظة ما بقت تنفع في المحادثة دي — اكتبها من جديد لو لسه محتاجها', true);
-          netBar();
-          return;
-        }
-        verifySent(d).then(function (has) {
-          if (has) {
-            if (d.u) { pendDrop(d.id || 'new', d.u); if (d.id) echoPaint(d.id); else paintStartPend(); }
-            next();
-            return;
-          }
-          flushing = false;
-          lsSet(LQ, rest.concat(q.slice(i - 1)));
-          if (d.u) { pendState(d.id || 'new', d.u, 'queued'); if (d.id) echoPaint(d.id); else paintStartPend(); }
-          bumpDelay();
-          scheduleFlush(flushDelay);
-          netBar();
-        }, function () {
-          flushing = false;
-          lsSet(LQ, rest.concat(q.slice(i - 1)));
-          if (d.u) { pendState(d.id || 'new', d.u, 'queued'); if (d.id) echoPaint(d.id); else paintStartPend(); }
-          bumpDelay();
-          scheduleFlush(flushDelay);
-          netBar();
-        });
+      activeStage='checking'; repaintSend(d);
+      return threadRead(d).then(function(o) { if (!selectClient(o,d)) throw new Error('not-stored'); return o; });
+    });
+  }
+  function sendOne(d) {
+    if (!d.host) d.host=baseHost();
+    if (d.floor == null) {
+      var cached=d.id && lsGet(LT + d.id,null);
+      // The server timestamp cursor avoids mistaking an older identical message for this one.
+      d.floor=cached ? (cached.messages || []).reduce(function (n,m) { return Math.max(n,Number(m.at)||0); },0)
+        : Math.max(0,(d.at || Date.now())-15000);
+    }
+    if ((d.refId || d.id) && (d.attempted || d.ack)) {
+      activeStage='checking'; repaintSend(d);
+      return threadRead(d).then(function(o) {
+        if (selectClient(o,d)) return o;
+        if (d.order && d.refId) throw new Error('order-unverified');
+        d.ack=false;
+        queueChange(d.u,{ack:false});
+        activeStage='sending'; repaintSend(d);
+        return transmit(d);
       });
-    })();
+    }
+    return transmit(d);
+  }
+  var lockBusy=false;
+  function flushQueue() {
+    if (flushing || lockBusy || navigator.onLine === false || !queueRead().some(function(d) { return !d.issue; })) return;
+    if (!navigator.locks || !navigator.locks.request) return flushOne();
+    lockBusy=true;
+    navigator.locks.request('as-studio-message-outbox',{ifAvailable:true},function(lock) {
+      if (!lock) { if (!flushTimer) scheduleFlush(1000); return; }
+      return flushOne();
+    }).then(function() { lockBusy=false; },function() { lockBusy=false; if (!flushTimer) scheduleFlush(1500); });
+  }
+  function flushOne() {
+    if (flushing || navigator.onLine === false) return;
+    if (Date.now() < retryAt) { if (!flushTimer) scheduleFlush(retryAt-Date.now()); return; }
+    var q=queueRead();
+    // Preserve legacy queue items and assign IDs before the first mutation.
+    var legacy=false;
+    q.forEach(function(d) { if (!d.u) { d.u='legacy'+Date.now()+Math.random().toString(36).slice(2); legacy=true; } });
+    if (legacy && !lsSet(LQ,q)) return;
+    var d=q.filter(function(x) { return !x.issue; })[0];
+    if (!d) return;
+    flushing=true; activeSend=d.u; activeStage='sending'; repaintSend(d);
+    function release() { flushing=false; activeSend=''; activeStage=''; repaintSend(d); }
+    return sendOne(d).then(function(o) { confirmSend(d,o); release(); retryAt=0; rateWait=false; scheduleFlush(0); }).catch(function(err) {
+      var code=(err && err.message) || 'network';
+      lsSet('as_lasterr_v1',String(code).slice(0,40));
+      var hard=/^(empty|bad-json|service|details|phone|name|closed|denied|not-found|http-400)$/.test(code);
+      var known=!!(d.id || d.refId);
+      if (hard) {
+        // An explicit rejected request did not save. Try the known alternate once for an incompatible legacy host.
+        if (!known && !d.order && !d.compatTried && code==='phone') {
+          queueChange(d.u,{host:d.host===API ? API2 : API,compatTried:true});
+        } else queueChange(d.u,{issue:code});
+        release(); scheduleFlush(0); return;
+      }
+      var attempts=(d.attempts || 0)+1;
+      rateWait=/^(?:too-many|http-429)$/.test(code);
+      var wait=rateWait ? 30000 : Math.min(45000,3500*Math.pow(2,Math.min(4,attempts-1)));
+      var patch={attempts:attempts};
+      // An acknowledged new thread stays bound to its server ID. Never recreate it after a failed receipt read.
+      if (!d.ack && (!known || attempts>1) && netErr(err) && code !== 'not-stored' && code !== 'storage') patch.host=d.host===API ? API2 : API;
+      queueChange(d.u,patch);
+      release(); retryAt=Date.now()+wait;
+      if (navigator.onLine !== false) scheduleFlush(wait);
+    });
   }
 
   function serviceSearchKey(value) {
@@ -1388,12 +1381,12 @@
   window.addEventListener('popstate', render);
   window.addEventListener('hashchange', render);
   window.addEventListener('online', function () {
-    netBar(); flushQueue(); refreshCaches();
+    netBar(); if (!rateWait) retryAt=0; flushQueue(); refreshCaches();
     if (currentRoute.indexOf('#/t/') === 0) loadThread(currentRoute.slice(4), true);
   });
-  window.addEventListener('offline', function () { netBar(); });
+  window.addEventListener('offline', function () { netBar(); paintStartPend(); if (lastPainted) { var box=document.getElementById('msgs'); if (box) box.removeAttribute('data-sig'); echoPaint(lastPainted.id); } });
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) { netBar(); refreshCaches(); }
+    if (!document.hidden) { netBar(); flushQueue(); refreshCaches(); }
   });
   render();
   flushQueue();
