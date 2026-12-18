@@ -631,7 +631,10 @@
   var WORK_ADDITIONS = {
     'ترجمة وسيرتايتل': [SERVICES.filter(function(s) { return s.id === 'transcribe'; })[0].sample],
     'تصميم وإعلان': [
-      { t: 'لوجو وهوية: علامة واحدة وطريقة ثابتة', s: 'فيديو من الاستوديو يوضح كيف بنبني شكل الهوية من علامة واحدة.', img: 'portfolio-logo-identity.jpg', video: 'portfolio-logo-identity.mp4', lazyVideo: true }
+      { t: 'لوجو وهوية: علامة واحدة وطريقة ثابتة', s: 'فيديو من الاستوديو يوضح كيف بنبني شكل الهوية من علامة واحدة.', img: 'portfolio-logo-identity.jpg', video: 'portfolio-logo-identity.mp4', lazyVideo: true },
+      { t: 'تصميم جرافيك: من فكرة خام لتصميم متظبط', s: 'من رسمة أولية لتصميم جاهز، خطوة بخطوة في فيديو من الاستوديو.', img: 'portfolio-graphic-design.jpg', video: 'portfolio-graphic-design.mp4', lazyVideo: true },
+      { t: 'ثامبنيل يوتيوب: قبل وبعد', s: 'الفيديو بيوري نفس الصورة قبل وبعد ترتيب العناصر واختيار العنوان.', img: 'portfolio-youtube-thumbnail.jpg', video: 'portfolio-youtube-thumbnail.mp4', lazyVideo: true },
+      { t: 'نوّار | صفحة هبوط وحملة إعلانية', s: 'كركديه فوّار خيالي: صفحة الهبوط، كابشن سوداني وإعلان قصير من الاستوديو.', img: 'portfolio-nawwar.jpg', live: 'https://ahmedsayed-sd-prices.github.io/studio/nawwar/', btn: 'افتح صفحة نوّار', hint: 'نموذج للعرض، ما للبيع.' }
     ]
   };
   var WORK_DOWNLOADS = [
