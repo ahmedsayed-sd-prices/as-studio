@@ -466,26 +466,9 @@
     return null;
   }
 
-  var RECV = null, recvTried = false;
-  function loadRecv(then) {
-    if (RECV || recvTried) { if (then) then(); return; }
-    recvTried = true;
-    api('/payinfo').then(function (j) {
-      RECV = (j && j.recv) || { set: false };
-      if (then) then();
-    }).catch(function () { RECV = { set: false }; if (then) then(); });
-  }
-  function recvHtml() {
-    if (!RECV || !RECV.set) return '';
-    return '<div class="recv">' +
-      '<div class="rrow"><span>البنك / المحفظة</span><b>' + esc(RECV.bank) + '</b></div>' +
-      '<div class="rrow"><span>رقم الحساب</span><b dir="ltr">' + esc(RECV.acct) + '</b></div>' +
-      (RECV.holder ? '<div class="rrow"><span>باسم</span><b>' + esc(RECV.holder) + '</b></div>' : '') +
-      '</div>';
-  }
   function statusLabel(s) {
     if (s === 'answered') return 'تم الرد عليك';
-    if (s === 'quoted') return 'محتاج دفع النص المقدم عشان نبدأ';
+    if (s === 'quoted') return 'في انتظار الدفع حسب عرضك';
     if (s === 'payclaim') return 'بنراجع تحويلك';
     if (s === 'paid') return 'بنشتغل على طلبك';
     if (s === 'delivered') return 'جاهز لمراجعتك';
@@ -698,14 +681,14 @@
       (s.sample ? '<div class="group-title">نموذج من الشغل</div>' + sampCard(s.sample) : '') +
       (rel.length ? '<div class="group-title">نماذج قريبة من الخدمة دي</div>' + rel.map(sampCard).join('') : '') +
       '<a class="btn" href="#/chat?s=' + s.id + '" style="margin-top:12px">اطلب ' + esc(s.name) + '</a>' +
-      '<p class="note">السعر نهائي زي ما هو مكتوب. الدفع نص المبلغ مقدم والباقي عند التسليم. ابعت تفاصيل شغلك في المحادثة، وبنبدأ بعد ما نتأكد من الدفعة المقدمة، وبتشوف الشغل قبل التسليم.</p>' + '</div>';
+      '<p class="note">السعر نهائي زي ما هو مكتوب. للطلبات الجديدة، الدفع كامل قبل بدء الشغل. ابعت تفاصيل طلبك هنا، وبنبدأ بعد ما نتأكد من وصول كامل المبلغ.</p>' + '</div>';
   }
   function howView() {
     var steps = [
       ['تكتب طلبك هنا', 'افتح محادثة واكتب اللي محتاجه: نوع الشغل، المقاس، والموعد اللي في بالك.'],
       ['بنرد عليك ونحدد السعر', 'بنقرأ طلبك ونرد عليك في نفس المحادثة بسعر نهائي واضح، قبل أي شغل.'],
+      ['الدفع كامل قبل الشغل', 'بعد ما نتفق على التفاصيل، بنرسل ليك بيانات الدفع في نفس المحادثة. بنبدأ بعد تأكيد وصول كامل المبلغ.'],
       ['بتشوف معاينة', 'بنشتغل وبنوريك معاينة، وبنظبط معاك اللي تحبه.'],
-      ['الدفع نص مقدم والباقي عند التسليم', 'بعد ما نتفق على التفاصيل بنوجهك لدفع النص الأول. التنفيذ بياخد ساعات حسب الطلب، وأقصى مدة ٢٤ ساعة، والنص التاني بتدفعه عند التسليم.'],
       ['مراجعة ساعة', 'بيوصلك الشغل وتقعد تراجعه ساعة كاملة، تبعت ملاحظاتك كلها مرة واحدة، وأحنا بنظبطها ونسلمك.']
     ];
     return '<div class="fade"><a class="back" href="#/home">→ الرئيسية</a><h2 class="h1">إزاي بنشتغل</h2>' +
@@ -718,7 +701,7 @@
   function faqView() {
     var qs = [
       ['السعر بيتحدد إزاي؟', 'كل خدمة سعرها مكتوب قدامها في التطبيق بالدولار. السعر اللي بتشوفه هو النهائي، وبيتفق عليه قبل بدء الشغل، وما في أي إضافة بعد كده.'],
-      ['أدفع إمتى؟', 'بعد ما نتكلم ونفهم طلبك زين، بنبعتلك تفاصيل الدفع. بتدفع نص المبلغ مقدم، وأول ما نتأكد من الدفعة بنبدأ على طول، والباقي بتدفعه عند التسليم.'],
+      ['أدفع إمتى؟', 'بعد ما نتفق على طلبك، بنرسل ليك بيانات الدفع هنا. للطلبات الجديدة، بتدفع المبلغ كامل، وبنبدأ الشغل بعد ما نتأكد من وصوله.'],
       ['أقدر أشوف الشغل قبل ما أستلمه؟', 'طبعاً. بنسلمك الشغل وتقعد تراجعه ساعة كاملة، تبعت ملاحظاتك كلها مرة واحدة، وأحنا بنظبطها معاك على راحتك.'],
       ['مين اللي بيرد عليّ؟', 'أحنا الاستوديو نفسه، وبنرد عليك في نفس المحادثة اللي فتحتها من التطبيق. ما في فورمات ولا إيميلات ولا وسيط.'],
       ['رسالتي بتروح فين؟', 'بتوصل للاستوديو بس، عشان نقدر نرد عليك وننفذ طلبك، وما بنشاركها مع أي حد تاني.'],
@@ -749,14 +732,11 @@
   function actionCard(o) {
     var st = o.status || 'new';
     if (st === 'quoted') {
-      var payLine = (RECV && RECV.set)
-        ? '<p>دفع النص المقدم (نص المبلغ) عبر بنكك أو محفظة إلكترونية. حوّل النص على البيانات دي:</p>'
-        : '<p>دفع النص المقدم (نص المبلغ) عبر بنكك أو محفظة إلكترونية. بنبعتلك بيانات التحويل هنا في المحادثة، وأول ما تحوّل اضغط الزر ده.</p>';
-      return '<div class="actcard pay"><b>الخطوة الجاية: دفع النص المقدم (نص المبلغ) عشان نبدأ</b>' +
-        (o.price ? '<div class="amount">' + esc(o.price) + '</div>' : '') +
-        payLine + recvHtml() +
+      return '<div class="actcard pay"><b>الخطوة الجاية: الدفع حسب العرض في المحادثة</b>' +
+        (o.price ? '<div class="amount" aria-label="السعر المسجّل في العرض">' + esc(o.price) + '</div>' : '') +
+        '<p>السعر الظاهر هو سعر العرض. المبلغ المطلوب للتحويل وبيانات الدفع بنأكدها ليك في نفس المحادثة. بعد ما تحوّل، اضغط الزر عشان نراجع التحويل.</p>' +
         '<button class="btn" type="button" id="payBtn">حوّلت المبلغ</button>' +
-        '<p class="fine">بنبدأ الشغل بعد ما نتأكد من التحويل، والباقي بتدفعه عند التسليم — عشان حقك وحقنا محفوظ.</p></div>';
+        '<p class="fine">بنبدأ بعد ما نتأكد من الدفع حسب الاتفاق في عرضك.</p></div>';
     }
     if (st === 'payclaim') {
       return '<div class="actcard ok"><b>وصلنا إنك حوّلت المبلغ</b>' +
@@ -764,7 +744,7 @@
         '<p>وصلنا إنك حوّلت. الاستوديو بيراجع التحويل بنفسه، وأول ما يتأكد بنبدأ ونكتب لك هنا.</p></div>';
     }
     if (st === 'paid') {
-      return '<div class="actcard ok"><b>استلمنا النص المقدم، وبدأنا الشغل</b>' +
+      return '<div class="actcard ok"><b>تم تأكيد الدفع وبدأنا الشغل</b>' +
         '<p>الشغل بياخد ساعات حسب نوع الطلب، وأقصى مدة ٢٤ ساعة. وأول ما يخلص بيوصلك هنا للمراجعة.</p></div>';
     }
     if (st === 'delivered') {
@@ -807,7 +787,7 @@
       '<div id="svcList">' + SERVICES.map(serviceCard).join('') + '</div>' +
       '<div id="svcEmpty" class="empty" hidden><p>ما لقينا خدمة مطابقة.</p>' +
       '<a class="btn" href="#/chat">اسألنا في المحادثة</a></div>' +
-      '<p class="note">الأسعار نهائية لكل خدمة. الدفع عبر بنكك أو محفظة إلكترونية أو USDT، ونص المبلغ مقدم والباقي عند التسليم.</p></div>';
+      '<p class="note">الأسعار نهائية لكل خدمة. للطلبات الجديدة، الدفع كامل قبل بدء الشغل عبر بنكك أو محفظة إلكترونية أو USDT. بنبدأ بعد تأكيد وصول كامل المبلغ.</p></div>';
   }
   function workView() {
     var out = '<div class="fade"><h2 class="h1">أعمالنا</h2>' +
@@ -865,14 +845,6 @@
     });
   }  function threadView(id) {
     var o = findOrder(id);
-    if (o && (o.status === 'quoted' || o.status === 'payclaim') && !RECV) {
-      loadRecv(function () {
-        var root = document.getElementById('threadRoot');
-        if (root) { var st = document.getElementById('msgs'); if (st) st.innerHTML = ''; }
-        var cur = findOrder(id);
-        if (cur) { var box = document.getElementById('msgs'); if (box) { box.removeAttribute('data-sig'); paintThread(cur); } }
-      });
-    }
     if (!o) return '<div class="fade"><div class="empty">المحادثة دي مش محفوظة على الجهاز ده.<br>افتحها من «محادثاتي» أو ابدأ محادثة جديدة.</div><a class="btn" href="#/chat">ابدأ محادثة</a></div>';
     return '<div class="fade" id="threadRoot" data-id="' + esc(id) + '">' +
       '<div class="ordline"><b>محادثة #' + esc(id) + '</b><span class="status ' + esc(o.status || 'new') + '" id="stPill">' + statusLabel(o.status) + '</span></div>' +
@@ -940,8 +912,7 @@
     var clientSaid = !!o.details || msgs.some(function (m) { return m.from === 'client'; });
     var ack = clientSaid && !studioSaid;
     if (ack) {
-      html += '<div class="bub studio">وصلتنا رسالتك.<br>بنقرأها وبنجيك هنا بأول رد.' +
-        '<time>' + esc(fmtTime(lastM ? lastM.at : o.createdAt)) + '</time></div>';
+      html += '<div class="seen" role="status">تم استلام رسالتك. في انتظار رد الاستوديو.</div>';
     }
     html += actionCard(o);
     if (!ack && lastM && lastM.from === 'client' && !pendGet(o.id).length) {

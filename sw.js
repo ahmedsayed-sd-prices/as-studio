@@ -1,9 +1,9 @@
 /* استوديو A.S. : نحفظ ملفات التطبيق الأساسية حتى يفتح عند انقطاع النت. */
 var PREFIX = 'as-studio-';
-var CACHE = PREFIX + 'v55';
+var CACHE = PREFIX + 'v56';
 var ROOT = new URL(self.registration.scope);
 var INDEX = new URL('index.html', ROOT).href;
-var FILES = ['./', './index.html', './styles.css?v=26', './app.js?v=74',
+var FILES = ['./', './index.html', './styles.css?v=26', './app.js?v=75',
   './svc-samples.js', './clip.js', './samples.js', './manifest.webmanifest',
   './icon.svg', './sample-transcribe.mp3'];
 
