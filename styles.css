@@ -23,7 +23,7 @@ html{scroll-padding-block:78px calc(66px + env(safe-area-inset-bottom))}
 /* top */
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;
   padding:12px 14px;position:sticky;top:0;z-index:20;
-  background:rgba(11,23,48,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  background:rgba(11,23,48,.92);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;min-width:0}
 .mark{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:0 0 42px;
   background:linear-gradient(145deg,#f5c542,#e0a92a);color:#241a00;font-weight:800;font-size:14px;letter-spacing:.5px}
@@ -44,7 +44,7 @@ html{scroll-padding-block:78px calc(66px + env(safe-area-inset-bottom))}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;
   background:var(--gold);color:var(--gold-ink);font-weight:700;font-size:15px;
   border:0;border-radius:12px;padding:13px 18px;min-height:48px;width:100%;cursor:pointer}
-.btn:active{transform:translateY(1px)}
+.btn:active{filter:brightness(.94)}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.wa{background:#25d366;color:#04260f}
 .btn:disabled{opacity:.6}
@@ -121,11 +121,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid rgba(245,197,66,.5);ou
 .toast{position:fixed;inset-inline:14px;bottom:78px;z-index:40;background:#1d3b6f;border:1px solid #2f568f;
   color:#eaf1ff;border-radius:12px;padding:12px 14px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .toast.bad{background:#5a1f1f;border-color:#8a3a3a}
-
-@media (prefers-reduced-motion:no-preference){
-  .fade{animation:f .18s ease-out}
-  @keyframes f{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-}
 
 /* زر تنزيل التطبيق (APK) */
 .apk{display:flex;flex-direction:column;gap:2px;margin:14px 0 4px;padding:13px 16px;border-radius:16px;
@@ -242,8 +237,8 @@ body{
 .hero h1{font-size:22px;font-weight:800;line-height:1.42}
 .hero p{font-size:13.5px;line-height:1.75}
 .hero .kicker{font-size:11.5px;letter-spacing:.3px;background:rgba(233,185,60,.10)}
-.card{border-radius:16px;padding:15px;box-shadow:0 8px 22px rgba(0,0,0,.20);transition:transform .12s ease}
-.card:active{transform:scale(.994)}
+.card{border-radius:16px;padding:15px;box-shadow:0 8px 22px rgba(0,0,0,.20);}
+.card:active{border-color:#4d6794}
 .card h3{font-size:16px;font-weight:800}
 .card p{font-size:13px;line-height:1.65}
 .btn{border-radius:14px;font-size:15px;font-weight:800;letter-spacing:.2px;min-height:50px;
@@ -344,3 +339,6 @@ body{
 #svcClear[hidden]{display:none}
 
 .bub.pend .pending-edit{margin-top:8px;min-height:44px;padding:6px 12px;width:auto;font-size:.84rem}
+
+/* Keep route and status updates visually still on mobile. */
+[hidden]{display:none!important}

@@ -11,7 +11,8 @@
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://as-studio-api.pages.dev" crossorigin>
 <link rel="dns-prefetch" href="https://as-studio-api.pages.dev">
-<link rel="stylesheet" href="styles.css?v=27">
+<style>html{background:#0d1b3d;color:#eaf1ff;font:16px system-ui,sans-serif}[hidden]{display:none!important} #studioBoot{padding:18px 14px} #studioBoot button{font:inherit}</style>
+<link rel="stylesheet" href="styles.css?v=28">
 <style>.samp-shot video.snd,.samp-sound video.snd{width:100%;height:auto;max-height:560px;margin:6px auto 10px;display:block;border-radius:14px;background:#000;object-fit:contain}@media (max-width:420px){.samp-shot video.snd,.samp-sound video.snd{max-height:420px}}</style>
 <style>.samp-shot video.pv{max-height:66vh;background:#0d1b3d}</style>
 </head>
@@ -27,7 +28,14 @@
 
 <div id="netBar" class="netbar" role="status" hidden>النت واقف دلوقتي — اللي بتكتبه محفوظ، وهيتابع لوحده أول ما يرجع الاتصال</div>
 
-<main id="view" class="view" aria-live="polite"></main>
+<main id="view" class="view">
+  <section id="studioBoot" aria-labelledby="studioBootTitle">
+    <h1 id="studioBootTitle">استوديو A.S. الرقمي</h1>
+    <p id="studioBootStatus" role="status">بنفتح الاستوديو…</p>
+    <button type="button" id="studioRetry" class="btn" hidden>حاول تاني</button>
+    <noscript><p>عشان تفتح الواجهة والمحادثات، فعّل JavaScript في المتصفح.</p></noscript>
+  </section>
+</main>
 
 <nav class="tabs" aria-label="التنقل">
   <a href="#/home" data-tab="home"><span>الرئيسية</span></a>
@@ -38,21 +46,22 @@
 
 <div id="toast" class="toast" hidden></div>
 <script>
-(function(){
-  var BAD = '44L5WY';
-  var auto = true;
-  setTimeout(function(){ auto = false; }, 4000);
-  window.addEventListener('click', function(){ auto = false; }, true);
-  window.addEventListener('touchstart', function(){ auto = false; }, true);
-  function guard(){
-    if (auto && location.hash === '#/t/' + BAD) location.hash = '#/home';
+(function () {
+  var retry = document.getElementById('studioRetry');
+  function guidance() {
+    var status = document.getElementById('studioBootStatus');
+    if (!status) return;
+    status.textContent = navigator.onLine === false ? 'ما في اتصال لفتح الواجهة. جرّب بعد ما يرجع النت.' : 'الواجهة اتأخرت في الفتح. ممكن تحاول تاني.';
+    retry.hidden = false;
   }
-  window.addEventListener('hashchange', guard);
+  var wait = setTimeout(guidance, 3500);
+  retry.onclick = function () { location.reload(); };
+  window.StudioBoot = { ready:function () { clearTimeout(wait); }, failed:guidance };
 })();
 </script>
-<script src="svc-samples.js"></script>
-<script src="receipt.js?v=1"></script>
-<script src="app.js?v=82"></script>
+<script src="svc-samples.js" defer></script>
+<script src="receipt.js?v=1" defer></script>
+<script src="app.js?v=83" defer onerror="window.StudioBoot.failed()"></script>
 <script src="clip.js" defer></script>
 <script src="samples.js" defer></script>
 </body>

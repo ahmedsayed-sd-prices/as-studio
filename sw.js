@@ -1,25 +1,28 @@
 importScripts('receipt.js?v=1');
 /* استوديو A.S. : نحفظ ملفات التطبيق الأساسية حتى يفتح عند انقطاع النت. */
 var PREFIX = 'as-studio-';
-var CACHE = PREFIX + 'v63';
+var CACHE = PREFIX + 'v64';
+var PREVIOUS = PREFIX + 'v63';
 var ROOT = new URL(self.registration.scope);
 var INDEX = new URL('index.html', ROOT).href;
-var FILES = ['./', './index.html', './styles.css?v=27', './app.js?v=82', './receipt.js?v=1',
-  './svc-samples.js', './clip.js', './samples.js', './manifest.webmanifest',
-  './icon.svg', './sample-transcribe.mp3'];
+var CORE = ['./index.html', './styles.css?v=28', './app.js?v=83'];
+var OPTIONAL = ['./receipt.js?v=1', './svc-samples.js', './clip.js', './samples.js',
+  './manifest.webmanifest', './icon.svg', './sample-transcribe.mp3'];
+var BUNDLE = CORE.concat(OPTIONAL).map(function (path) { return new URL(path, ROOT).href; });
+function fresh(path) { return new Request(new URL(path, ROOT), { cache:'reload' }); }
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
-    return c.addAll(FILES.map(function (path) {
-      return new Request(new URL(path, ROOT), { cache: 'reload' });
-    }));
+    return c.addAll(CORE.map(fresh)).then(function () {
+      return Promise.all(OPTIONAL.map(function (path) { return c.add(fresh(path)).catch(function () {}); }));
+    });
   }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
     return Promise.all(keys.filter(function (key) {
-      return key.indexOf(PREFIX) === 0 && key !== CACHE;
+      return key.indexOf(PREFIX) === 0 && key !== CACHE && key !== PREVIOUS;
     }).map(function (key) { return caches.delete(key); }));
   }).then(function () { return self.clients.claim(); }));
 });
@@ -55,6 +58,7 @@ self.addEventListener('fetch', function (e) {
   e.respondWith(caches.open(CACHE).then(function (cache) {
     function readNetwork() {
       return fetch(req, {cache:'no-cache'}).then(function (response) {
+        if (response.status >= 500) throw new Error('network-unavailable');
         if (response.status !== 200) return response;
         return cache.put(req, response.clone()).catch(function () {}).then(function () { return response; });
       });
@@ -65,6 +69,10 @@ self.addEventListener('fetch', function (e) {
         if (shell) return cache.match(INDEX);
       }).then(function (hit) { return hit || Response.error(); });
     }
+    // Serve a previously installed shell and its own versioned assets together.
+    // A future worker installs its whole new core before it can take over.
+    if (shell) return cache.match(INDEX).then(function (hit) { return hit || readNetwork().catch(offline); });
+    if (BUNDLE.indexOf(url.href) >= 0) return cache.match(req).then(function (hit) { return hit || readNetwork().catch(offline); });
     if (networkFirst) return readNetwork().catch(offline);
     return cache.match(req).then(function (hit) { return hit || readNetwork(); });
   }));

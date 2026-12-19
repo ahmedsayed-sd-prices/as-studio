@@ -251,13 +251,14 @@
   var deferredPrompt = null;
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault(); deferredPrompt = e;
-    if (currentRoute === '#/home') { try { render(); } catch (err) {} }
+    syncInstallButton();
   });
   var view = document.getElementById('view');
   var toastEl = document.getElementById('toast');
   var toastTimer = null;
   var pollTimer = null;
-  var currentRoute = '';
+  var currentRoute = '', renderedHash = null, viewEpoch = 0;
+  var threadReads = Object.create(null);
 
   /* ---------- تنقّل: الرجوع يرجّع خطوة واحدة للأعلى، وما بيكدّسش الزيارات ---------- */
   function parentOf(route) {
@@ -268,7 +269,7 @@
   }
   function isTabRoute(r) { return r === '#/home' || r === '#/services' || r === '#/work' || r === '#/orders'; }
   function go(hash, replace) {
-    if (hash === (location.hash || '#/home')) { render(); return; }
+    if (hash === (location.hash || '#/home')) return;
     try {
       if (replace) history.replaceState(null, '', hash); else history.pushState(null, '', hash);
     } catch (e) { location.hash = hash; return; }
@@ -285,6 +286,11 @@
     var a = e.target;
     while (a && a !== document && !(a.tagName && a.tagName.toLowerCase() === 'a')) a = a.parentNode;
     if (!a || a === document) return;
+    if (a.hasAttribute('data-focus-composer')) {
+      var composer = document.getElementById('cm');
+      if (composer) { e.preventDefault(); composer.focus(); }
+      return;
+    }
     if (a.hasAttribute('data-work-apk')) {
       var downloadStatus = document.getElementById('workDownloadStatus');
       if (navigator.onLine === false) {
@@ -329,6 +335,16 @@
     try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; }
   }
   function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function records(key) {
+    var value = lsGet(key, []);
+    return Array.isArray(value) ? value.filter(function (x) { return x && typeof x === 'object' && !Array.isArray(x); }) : [];
+  }
+  function savedThread(id) {
+    var value = lsGet(LT + id, null);
+    if (!value || value.id !== id || !Array.isArray(value.messages)) return null;
+    value.messages = value.messages.filter(function (m) { return m && typeof m === 'object' && !Array.isArray(m); });
+    return value;
+  }
   function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
 
   /* ---------- وقت نسبي + مؤشر القراءة + شارة المحادثات ---------- */
@@ -351,7 +367,7 @@
   function unreadCount() {
     var n = 0;
     orders().forEach(function (o) {
-      var c = lsGet(LT + o.id, null);
+      var c = savedThread(o.id);
       if (!c || !c.messages) return;
       var seen = lsGet(SK + o.id, 0);
       if (c.messages.some(function (m) { return m.from === 'studio' && m.at > seen; })) n++;
@@ -367,12 +383,12 @@
   }
   var refreshing = false, ordersSig = '';
   function refreshCaches() {
-    if (refreshing) return;
+    if (refreshing || navigator.onLine === false || document.hidden) return;
     var list = orders().slice(0, 8), i = 0;
     if (!list.length) { paintBadge(); return; }
     refreshing = true;
     (function next() {
-      if (i >= list.length) {
+      if (i >= list.length || navigator.onLine === false || document.hidden) {
         refreshing = false;
         paintBadge();
         if (currentRoute === '#/orders') {
@@ -382,12 +398,13 @@
         return;
       }
       var o = list[i++];
-      if (!o.token) return next();
-      api('/thread?id=' + encodeURIComponent(o.id) + '&token=' + encodeURIComponent(o.token))
-        .then(function (j) {
-          lsSet(LT + o.id, j.order);
-          patchOrder(o.id, { status: j.order.status, lastAt: j.order.lastAt || j.order.createdAt,
-            last: lastText(j.order), service: j.order.service });
+      if (!o.token || currentRoute === '#/t/' + o.id) return next();
+      readThreadForView(o).then(function (order) {
+          if (currentRoute !== '#/t/' + o.id) {
+            lsSet(LT + o.id, order);
+            patchOrder(o.id, { status: order.status, lastAt: order.lastAt || order.createdAt,
+              last: lastText(order), service: order.service });
+          }
           next();
         }).catch(function () { next(); });
     })();
@@ -400,14 +417,14 @@
     if (text && text.trim()) lsSet(LD + (id || 'new'), text);
     else lsDel(LD + (id || 'new'));
   }
-  function getDraft(id) { return lsGet(LD + (id || 'new'), ''); }
+  function getDraft(id) { var text = lsGet(LD + (id || 'new'), ''); return typeof text === 'string' ? text : ''; }
   /* ---------- صدى محلي: رسالة العميل تظهر لحظة ما يدوس إرسال ---------- */
   var LP = 'as_pend_';
   var lastPainted = null;
   function pendGet(id) {
     var viewId = id || 'new';
-    var q = lsGet(LQ, []);
-    var prior = lsGet(LP + viewId, []).filter(function (p) { return !q.some(function (d) { return d.u === p.u; }); });
+    var q = queueRead();
+    var prior = records(LP + viewId).filter(function (p) { return !q.some(function (d) { return d.u === p.u; }); });
     return prior.map(function(p) { return Object.assign({},p,{st:'needs'}); }).concat(q.filter(function (d) { return (d.uiId || d.id || 'new') === viewId; }).map(function (d) {
       return {u:d.u, t:d.text || (d.order && (d.order.details || d.order.service)) || '', at:d.at || Date.now(),
         st:d.issue ? 'needs' : (activeSend === d.u ? activeStage : 'queued')};
@@ -415,11 +432,11 @@
   }
   function pendDrop(id, u) {
     var key = LP + (id || 'new');
-    lsSet(key, lsGet(key, []).filter(function (p) { return p.u !== u; }));
+    lsSet(key, records(key).filter(function (p) { return p.u !== u; }));
   }
   function pendSig(id) {
     var a = pendGet(id);
-    return a.length + '|' + a.map(function (p) { return p.st; }).join(',');
+    return JSON.stringify(a.map(function (p) { return [p.u,p.t,p.at,p.st]; }));
   }
   function pendHtml(id) {
     return pendGet(id).map(function (p) {
@@ -439,7 +456,7 @@
     if (!document.getElementById('msgs')) return;
     var o = lastPainted;
     if (id) {
-      var st = lsGet(LT + id, null);
+      var st = savedThread(id);
       if (st && (!o || o.id !== id || (st.messages || []).length >= (o.messages || []).length)) o = st;
       if (!o || o.id !== id) o = findOrder(id);
     }
@@ -455,7 +472,7 @@
     if (navigator.onLine === false) el.hidden = false; else el.hidden = true;
   }
 
-  function orders() { return lsGet(LS, []); }
+  function orders() { return records(LS).filter(function (o) { return typeof o.id === 'string' && o.id.length > 0; }); }
   function saveOrder(o) {
     var list = orders().filter(function (x) { return x.id !== o.id; });
     list.unshift(o);
@@ -548,7 +565,7 @@
     if (settings.single) return once(first);
     var other = first === API ? API2 : API;
     var p = once(first);
-    if (!body) p = p.catch(function () { return once(first); });
+    if (!body && !settings.skipRepeat) p = p.catch(function () { return once(first); });
     return p.catch(function (e) {
       if (!netErr(e)) throw e;
       return once(other).then(function (j) { setHost(other); return j; });
@@ -605,7 +622,7 @@
       '<h2 class="h1">خدمات بنعملها كتير</h2>' +
       SERVICES.slice(0, 4).map(serviceCard).join('') +
       '<a class="btn ghost" href="#/services" style="margin-top:2px">كل الخدمات</a>' +
-      '<p class="note">الأسعار نهائية وواضحة، ومكتوبة بالدولار وجنبها بالجنيه.</p>' +
+      '<p class="note">الأسعار نهائية وواضحة، ومكتوبة بالدولار.</p>' +
       '</div>';
   }
   function serviceCard(s) {
@@ -773,12 +790,22 @@
     if (st === 'done' || st === 'closed') {
       return '<div class="actcard done"><b>تم تسليم طلبك، شكراً ليك</b>' +
         '<p>المحادثة دي بتفضل مفتوحة. لو محتاج شغل تاني، ابدأ من هنا وبنكمل في نفس المحادثة.</p>' +
-        '<a class="btn" href="#/t/' + esc(o.id) + '">اطلب تاني</a></div>';
+        '<a class="btn" href="#/t/' + esc(o.id) + '" data-focus-composer>اطلب تاني</a></div>';
     }
     return '';
   }
   function installHtml() {
-    return deferredPrompt ? '<button class="install" id="installBtn" type="button">ثبّت التطبيق على الشاشة الرئيسية</button>' : '';
+    return '<button class="install" id="installBtn" type="button" hidden>ثبّت التطبيق على الشاشة الرئيسية</button>';
+  }
+  function syncInstallButton() {
+    var b = document.getElementById('installBtn');
+    if (!b) return;
+    b.hidden = !deferredPrompt;
+    b.onclick = function () {
+      if (!deferredPrompt) return;
+      try { deferredPrompt.prompt(); } catch (e) {}
+      deferredPrompt = null; b.hidden = true;
+    };
   }
 
   var SERVICE_GROUPS = {
@@ -838,7 +865,7 @@
       '</div>' +
       chipsHtml() +
       resumeHtml() +
-      '<form class="composer" id="cf"><textarea id="cm" maxlength="1500" rows="2" placeholder="اكتب رسالتك هنا…">' + esc(prefill || getDraft('new')) + '</textarea>' +
+      '<form class="composer" id="cf"><textarea id="cm" maxlength="1500" rows="2" placeholder="اكتب رسالتك هنا…">' + esc(getDraft('new') || prefill) + '</textarea>' +
         '<button class="btn" type="submit" id="sendBtn">إرسال</button></form>' +
       '<p class="note">لو النت قطع، التطبيق بيحفظ رسالتك وبيحاول يرسلها لما يرجع. لو طلبك مهم، انتظر رد الاستوديو هنا عشان تتأكد إننا استلمناه.</p>' +
       pricesHtml() +
@@ -867,6 +894,8 @@
     var form = document.getElementById('cf');
     if (!form) return;
     bindPendingEdit('new');
+    var composer = document.getElementById('cm');
+    if (composer) composer.addEventListener('input', function () { saveDraft('new', composer.value); });
     Array.prototype.forEach.call(document.querySelectorAll('.chip[data-svc]'), function (c) {
       c.addEventListener('click', function () {
         var x = SERVICES.filter(function (y) { return y.id === c.getAttribute('data-svc'); })[0];
@@ -902,7 +931,7 @@
     var out = '<div class="fade"><h2 class="h1">محادثاتي</h2><p class="sub">كل محادثة فتحتها من الجهاز ده، والرد بيجيك جواها.</p>';
     list.forEach(function (o) {
       var seen = lsGet(SK + o.id, 0);
-      var c = lsGet(LT + o.id, null);
+      var c = savedThread(o.id);
       var fresh = !!(c && c.messages && c.messages.some(function (m) { return m.from === 'studio' && m.at > seen; }));
       out += '<a class="card' + (fresh ? ' fresh' : '') + '" href="#/t/' + esc(o.id) + '"><div class="row">' +
         '<div><h3>#' + esc(o.id) + '</h3>' +
@@ -919,21 +948,21 @@
     var box = document.getElementById('msgs');
     var threadRoot=document.getElementById('threadRoot');
     if (!box || !o || !threadRoot || threadRoot.getAttribute('data-id')!==o.id) return;
+    var sig = JSON.stringify([o.status, o.seenAt || 0, o.details || '', o.budget || '', o.deliveredAt || 0,
+      o.revisionUntil || 0, o.price || '', o.messages || [], pendSig(o.id)]);
+    if (box.getAttribute('data-sig') === sig && box.children.length) return;
     lastPainted = o;
-    var sig = ((o.messages || []).length) + '|' + ((o.messages || []).length ? o.messages[o.messages.length - 1].at : 0) + '|' + o.status + '|' + (o.seenAt || 0) + '|' + pendSig(o.id);
-    if (box.getAttribute('data-sig') === sig && box.children.length) {
-      var pill0 = document.getElementById('stPill');
-      if (pill0) { pill0.className = 'status ' + (o.status || 'new'); pill0.textContent = statusLabel(o.status); }
-      var pg0 = document.getElementById('prog');
-      if (pg0) pg0.innerHTML = progressInner(o.status);
-      return;
-    }
     box.setAttribute('data-sig', sig);
     var wasNear = nearBottom();
     var pill = document.getElementById('stPill');
-    if (pill) { pill.className = 'status ' + (o.status || 'new'); pill.textContent = statusLabel(o.status); }
+    if (pill && pill.getAttribute('data-status') !== o.status) {
+      pill.setAttribute('data-status', o.status || 'new');
+      pill.className = 'status ' + (o.status || 'new'); pill.textContent = statusLabel(o.status);
+    }
     var pg = document.getElementById('prog');
-    if (pg) pg.innerHTML = progressInner(o.status);
+    if (pg && pg.getAttribute('data-status') !== o.status) {
+      pg.setAttribute('data-status', o.status || 'new'); pg.innerHTML = progressInner(o.status);
+    }
     var msgs = o.messages || [];
     var html = '';
     if (o.details) {
@@ -1046,37 +1075,58 @@
     };
   }
 
-  function loadThread(id, quiet) {
-    var o = findOrder(id);
+  function readThreadForView(o) {
+    var id = o.id, token = o.token;
+    var pending = threadReads[id];
+    if (pending && pending.token === token) return pending.promise;
+    var request = { token: token };
+    var path = '/thread?id=' + encodeURIComponent(id) + '&token=' + encodeURIComponent(token);
+    function done() { if (threadReads[id] === request) delete threadReads[id]; }
+    request.promise = api(path, null, { timeout:6500, skipRepeat:true }).then(function (j) {
+      var fresh = j && j.order;
+      if (!fresh || fresh.id !== id || !Array.isArray(fresh.messages) || fresh.messages.some(function (m) { return !m || typeof m !== 'object' || Array.isArray(m); })) throw new Error('bad-response');
+      var cached = savedThread(id);
+      if (cached && (Number(cached.lastAt || 0) > Number(fresh.lastAt || 0) || cached.messages.length > fresh.messages.length)) return cached;
+      return fresh;
+    }).then(function (order) { done(); return order; }, function (err) { done(); throw err; });
+    threadReads[id] = request;
+    return request.promise;
+  }
+
+  function loadThread(id) {
+    var o = findOrder(id), epoch = viewEpoch;
     if (!o) return;
-    var cached = lsGet(LT + id, null);
-    if (cached) paintThread(cached);
-    else if (pendGet(id).length) paintThread(o);
-    api('/thread?id=' + encodeURIComponent(id) + '&token=' + encodeURIComponent(o.token))
-      .then(function (j) { paintThread(j.order); })
-      .catch(function (e) {
-        if (!quiet && !cached) {
-          var box = document.getElementById('msgs');
-          if (box && currentRoute === '#/t/' + id && !lsGet(LT + id,null) && !pendGet(id).length) box.innerHTML = '<div class="empty">المحادثة ما اتحدّثت هسع. رسائلك المحفوظة بتظهر لما يرجع الاتصال.</div>';
-        }
-      });
+    var cached = savedThread(id);
+    if (!lastPainted || lastPainted.id !== id) {
+      if (cached) paintThread(cached);
+      else if (pendGet(id).length) paintThread(o);
+    }
+    function isCurrent() { return viewEpoch === epoch && currentRoute === '#/t/' + id; }
+    function showUnavailable() {
+      var empty = document.querySelector('#msgs > .empty');
+      if (empty && isCurrent() && !savedThread(id) && !pendGet(id).length) {
+        empty.textContent = navigator.onLine === false ? 'النت مقطوع. الرسائل المحفوظة بتظهر هنا لو موجودة.' : 'المحادثة ما اتحدّثت هسع. بنحاول تاني لما الاتصال يسمح.';
+      }
+    }
+    if (navigator.onLine === false) { showUnavailable(); return; }
+    if (document.hidden || !o.token) return;
+    readThreadForView(o).then(function (order) { if (isCurrent()) paintThread(order); }).catch(showUnavailable);
   }
 
   function bindThread(id) {
-    stopPoll();
     threadFirstPaint = true;
     bindJump();
     bindPendingEdit(id);
     loadThread(id);
-    pollTimer = setInterval(function () { loadThread(id, true); }, POLL);
-    if (visHandler) document.removeEventListener('visibilitychange', visHandler);
+    function startPoll() {
+      if (!pollTimer && !document.hidden && navigator.onLine !== false) pollTimer = setInterval(function () { loadThread(id); }, POLL);
+    }
+    startPoll();
     visHandler = function () {
-      if (document.hidden) { stopPoll(); return; }
-      flushQueue();
-      if (location.hash.indexOf('#/t/' + id) === 0) {
-        loadThread(id, true);
-        if (!pollTimer) pollTimer = setInterval(function () { loadThread(id, true); }, POLL);
-      }
+      if (currentRoute !== '#/t/' + id) return;
+      if (document.hidden || navigator.onLine === false) { stopPoll(); return; }
+      loadThread(id);
+      startPoll();
     };
     document.addEventListener('visibilitychange', visHandler);
     var msgs0 = document.getElementById('msgs');
@@ -1115,7 +1165,7 @@
 
   /* One durable item per send. Acknowledging a send can never replace newer queue entries. */
   var flushing = false, flushTimer = null, retryAt = 0, rateWait = false, activeSend = '', activeStage = '';
-  function queueRead() { return lsGet(LQ, []); }
+  function queueRead() { return records(LQ).filter(function (d) { return typeof d.u === 'string'; }); }
   function queueChange(u, patch) {
     var q = queueRead();
     var updated = patch ? q.map(function (d) { return d.u === u ? Object.assign({},d,patch) : d; })
@@ -1201,7 +1251,7 @@
   function sendOne(d) {
     if (!d.host) d.host=baseHost();
     if (d.floor == null) {
-      var cached=d.id && lsGet(LT + d.id,null);
+      var cached=d.id && savedThread(d.id);
       // The server timestamp cursor avoids mistaking an older identical message for this one.
       d.floor=cached ? (cached.messages || []).reduce(function (n,m) { return Math.max(n,Number(m.at)||0); },0)
         : Math.max(0,(d.at || Date.now())-15000);
@@ -1342,15 +1392,23 @@
 
   /* ---------- router ---------- */
   function render() {
-    stopCountdown();
     var h = location.hash || '#/home';
+    if (h === renderedHash) return;
+    stopCountdown();
+    viewEpoch++;
+    lastPainted = null;
     var route = h.split('?')[0];
     var threadId = null;
     var qs = {};
     (h.split('?')[1] || '').split('&').forEach(function (kv) {
-      if (!kv) return; var p = kv.split('='); qs[p[0]] = decodeURIComponent(p[1] || '');
+      var i = kv.indexOf('=');
+      if (i < 1) return;
+      var key = kv.slice(0, i);
+      if (key !== 's' && key !== 't') return;
+      try { qs[key] = decodeURIComponent(kv.slice(i + 1)); } catch (e) {}
     });
     stopPoll();
+    if (visHandler) { document.removeEventListener('visibilitychange', visHandler); visHandler = null; }
     if (scrollRef) { window.removeEventListener('scroll', scrollRef); scrollRef = null; }
     currentRoute = route;
 
@@ -1366,8 +1424,6 @@
     else if (route === '#/work') view.innerHTML = workView();
     else if (route === '#/chat' || route === '#/order') {
       var pre = qs.s ? SERVICES.filter(function (x) { return x.id === qs.s; })[0] : null;
-      var list0 = orders();
-      if (!pre && !qs.t && false && list0.length) { go('#/t/' + list0[0].id, true); return; }
       view.innerHTML = chatStartView(pre, qs.t);
       bindChatStart();
     }
@@ -1381,11 +1437,6 @@
       refreshCaches();
     }
     else {
-      var listH = orders();
-      if (!route || route === '#/' || route === '#/home') {
-        if (false && listH.length) { go('#/t/' + listH[0].id, true); return; }
-        if (0) { go('#/chat', true); return; }
-      }
       view.innerHTML = home();
     }
 
@@ -1411,38 +1462,36 @@
       var lo = orders()[0];
       if (lo && route !== '#/t/' + lo.id) { rc.href = '#/t/' + lo.id; rc.hidden = false; } else { rc.hidden = true; }
     }
-    var ib = document.getElementById('installBtn');
-    if (ib) ib.addEventListener('click', function () {
-      if (!deferredPrompt) return;
-      try { deferredPrompt.prompt(); } catch (e) {}
-      deferredPrompt = null; ib.hidden = true;
-    });
+    syncInstallButton();
 
     // A cached thread paints synchronously. Bind it after resetting the route scroll and layout.
     if (threadId !== null && document.getElementById('threadRoot')) bindThread(threadId);
 
     var f = document.getElementById('of');
     if (f) f.addEventListener('submit', function (e) { e.preventDefault(); startChat(f); });
+    renderedHash = h;
+    if (window.StudioBoot) window.StudioBoot.ready();
   }
 
   window.addEventListener('popstate', render);
   window.addEventListener('hashchange', render);
   window.addEventListener('online', function () {
     netBar(); if (!rateWait) retryAt=0; flushQueue(); refreshCaches();
-    if (currentRoute.indexOf('#/t/') === 0) loadThread(currentRoute.slice(4), true);
+    if (visHandler) visHandler();
   });
-  window.addEventListener('offline', function () { netBar(); paintStartPend(); if (lastPainted) { var box=document.getElementById('msgs'); if (box) box.removeAttribute('data-sig'); echoPaint(lastPainted.id); } });
+  window.addEventListener('offline', function () { if (visHandler) visHandler(); netBar(); paintStartPend(); if (lastPainted) { var box=document.getElementById('msgs'); if (box) box.removeAttribute('data-sig'); echoPaint(lastPainted.id); } });
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) { netBar(); flushQueue(); refreshCaches(); }
   });
   render();
   flushQueue();
   refreshCaches();
-  setInterval(function () { if (lsGet(LQ, []).length) flushQueue(); }, 5000);
+  setInterval(function () { if (queueRead().length) flushQueue(); }, 5000);
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function (r){
+        if (navigator.serviceWorker.controller) r.update().catch(function () {});
         var last=Date.now();
         document.addEventListener('visibilitychange',function(){
           if(!document.hidden&&Date.now()-last>600000){last=Date.now();r.update().catch(function(){});}
