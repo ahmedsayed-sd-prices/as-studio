@@ -260,19 +260,79 @@
   var currentRoute = '', renderedHash = null, viewEpoch = 0;
   var threadReads = Object.create(null);
 
-  /* ---------- تنقّل: الرجوع يرجّع خطوة واحدة للأعلى، وما بيكدّسش الزيارات ---------- */
+  /* One real history entry per navigation. Browser/Android and the header share it. */
+  var NAV_KEY = 'studioNav2', renderedEntry = null, restoreThreadY = null;
+  var scrollPositions = Object.create(null), scrollKeys = [], backLock = 0, navCounter = 0;
+  try { history.scrollRestoration = 'manual'; } catch (_) {}
+  function cleanHash(hash) {
+    if (typeof hash !== 'string' || !hash || hash === '#/') return '#/home';
+    var route = hash.split('?')[0];
+    if (route === '#/chat' || route === '#/order') return hash;
+    if (/^#\/(?:home|services|work|orders|how|faq)$/.test(route)) return route;
+    if (/^#\/s\/[a-z0-9-]+$/.test(route)) return SERVICES.some(function (x) { return x.id === route.slice(4); }) ? route : '#/services';
+    if (/^#\/t\/[A-Z0-9]{6}$/.test(route)) return route;
+    return '#/home';
+  }
   function parentOf(route) {
     if (route.indexOf('#/s/') === 0) return '#/services';
     if (route.indexOf('#/t/') === 0) return '#/orders';
-    if (route === '#/home') return '';
     return '#/home';
   }
-  function isTabRoute(r) { return r === '#/home' || r === '#/services' || r === '#/work' || r === '#/orders'; }
+  function newEntry(route) { return { route:route, key:Date.now().toString(36)+'-'+(++navCounter).toString(36)+'-'+Math.random().toString(36).slice(2,8) }; }
+  function navState(hash) {
+    var v = history.state && history.state[NAV_KEY];
+    if (!v || !v.entry || v.entry.route !== hash || typeof v.entry.key !== 'string' || !Array.isArray(v.trail) || v.trail.length>40) return null;
+    return v;
+  }
+  function storeState(nav, hash, replace) {
+    var extra = history.state && typeof history.state === 'object' ? history.state : {};
+    var state = Object.assign({},extra); state[NAV_KEY] = nav;
+    if (replace) history.replaceState(state, '', hash); else history.pushState(state, '', hash);
+  }
+  function navAt(hash) {
+    var known = navState(hash);
+    if (known) return known;
+    var fresh = {entry:newEntry(hash),trail:[]};
+    var url=(!location.hash&&hash==='#/home') ? location.pathname + location.search : hash;
+    try { storeState(fresh,url,true); } catch (_) {}
+    return fresh;
+  }
+  function recordScroll() {
+    if (!renderedEntry) return;
+    var k=renderedEntry.key;
+    if (!(k in scrollPositions)) scrollKeys.push(k);
+    scrollPositions[k]=Math.max(0,window.scrollY || window.pageYOffset || 0);
+    if (scrollKeys.length>60) delete scrollPositions[scrollKeys.shift()];
+  }
+  function travel(delta) {
+    if (backLock) return;
+    recordScroll();
+    try { backLock=setTimeout(function () { backLock=0; },700); history.go(delta); }
+    catch (_) { clearTimeout(backLock); backLock=0; }
+  }
   function go(hash, replace) {
-    if (hash === (location.hash || '#/home')) return;
-    try {
-      if (replace) history.replaceState(null, '', hash); else history.pushState(null, '', hash);
-    } catch (e) { location.hash = hash; return; }
+    hash=cleanHash(hash);
+    var current=cleanHash(location.hash), here=navAt(current), trail=here.trail;
+    if (hash===current || backLock) return;
+    if (!replace && trail.length) {
+      // Re-selecting the exact predecessor, or selecting Home already in this app's history, pops instead of duplicating it.
+      if (trail[trail.length-1].route===hash) { travel(-1); return; }
+      if (hash==='#/home') for (var i=trail.length-1;i>=0;i--) if (trail[i].route===hash) { travel(i-trail.length); return; }
+    }
+    recordScroll();
+    try { storeState({entry:newEntry(hash),trail:replace?trail:trail.concat([here.entry]).slice(-40)},hash,replace); }
+    catch (_) { if (replace) location.replace(hash); else location.hash=hash; return; }
+    render();
+  }
+  function studioBack() {
+    var current=cleanHash(location.hash), here=navAt(current);
+    if (backLock || current==='#/home') return;
+    if (here.trail.length) { travel(-1); return; }
+    // A cold open on a deep link gets a safe parent, never an unrelated website.
+    go(parentOf(current.split('?')[0]),true);
+  }
+  function historyChanged() {
+    if (backLock) { clearTimeout(backLock); backLock=0; }
     render();
   }
   document.addEventListener('click', function (e) {
@@ -309,13 +369,7 @@
     var href = a.getAttribute('href') || '';
     if (href.indexOf('#/') !== 0) return;
     e.preventDefault();
-    var target = href.split('?')[0];
-    var cur = (location.hash || '#/home').split('?')[0];
-    var replace;
-    if (target === parentOf(cur)) replace = true;
-    else if (isTabRoute(target) && isTabRoute(cur) && cur !== '#/home') replace = true;
-    else replace = false;
-    go(href, replace);
+    go(href, false);
   }, false);
 
   function esc(s) {
@@ -1020,7 +1074,8 @@
     lsSet(LT + o.id, o);
     markSeen(o);
     paintBadge();
-    if (threadFirstPaint || wasNear) scrollBottom(true);
+    if (threadFirstPaint && restoreThreadY !== null) { window.scrollTo(0,restoreThreadY); restoreThreadY=null; }
+    else if (threadFirstPaint || wasNear) scrollBottom(true);
     threadFirstPaint = false;
     if (scrollRef) scrollRef();
   }
@@ -1392,8 +1447,16 @@
 
   /* ---------- router ---------- */
   function render() {
-    var h = location.hash || '#/home';
-    if (h === renderedHash) return;
+    var h=cleanHash(location.hash), priorState=history.state&&history.state[NAV_KEY];
+    if (location.hash && location.hash!==h) {
+      try { storeState({entry:newEntry(h),trail:priorState&&Array.isArray(priorState.trail)?priorState.trail:[]},h,true); } catch (_) {}
+    }
+    var nav=navAt(h);
+    if (h===renderedHash && renderedEntry && renderedEntry.key===nav.entry.key) return;
+    recordScroll();
+    renderedEntry=nav.entry;
+    var priorY=Object.prototype.hasOwnProperty.call(scrollPositions,nav.entry.key)?scrollPositions[nav.entry.key]:null;
+    restoreThreadY=priorY;
     stopCountdown();
     viewEpoch++;
     lastPainted = null;
@@ -1445,17 +1508,13 @@
     Array.prototype.forEach.call(document.querySelectorAll('.tabs a'), function (a) {
       a.classList.toggle('on', a.getAttribute('data-tab') === tab);
     });
-    window.scrollTo(0, 0);
+    window.scrollTo(0,priorY===null?0:priorY);
     paintBadge();
     netBar();
     var bb2 = document.getElementById('backBtn');
     if (bb2) {
-      var showBack = route !== '#/home';
-      bb2.hidden = !showBack;
-      bb2.onclick = function () {
-        var up = parentOf(route);
-        go(up || '#/home', true);
-      };
+      bb2.hidden = route === '#/home';
+      bb2.onclick = studioBack;
     }
     var rc = document.getElementById('resumeChip');
     if (rc) {
@@ -1473,8 +1532,8 @@
     if (window.StudioBoot) window.StudioBoot.ready();
   }
 
-  window.addEventListener('popstate', render);
-  window.addEventListener('hashchange', render);
+  window.addEventListener('popstate', historyChanged);
+  window.addEventListener('hashchange', historyChanged);
   window.addEventListener('online', function () {
     netBar(); if (!rateWait) retryAt=0; flushQueue(); refreshCaches();
     if (visHandler) visHandler();

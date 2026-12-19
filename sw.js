@@ -1,11 +1,11 @@
 importScripts('receipt.js?v=1');
 /* استوديو A.S. : نحفظ ملفات التطبيق الأساسية حتى يفتح عند انقطاع النت. */
 var PREFIX = 'as-studio-';
-var CACHE = PREFIX + 'v64';
-var PREVIOUS = PREFIX + 'v63';
+var CACHE = PREFIX + 'v65';
+var PREVIOUS = PREFIX + 'v64';
 var ROOT = new URL(self.registration.scope);
 var INDEX = new URL('index.html', ROOT).href;
-var CORE = ['./index.html', './styles.css?v=28', './app.js?v=83'];
+var CORE = ['./index.html', './styles.css?v=28', './app.js?v=84'];
 var OPTIONAL = ['./receipt.js?v=1', './svc-samples.js', './clip.js', './samples.js',
   './manifest.webmanifest', './icon.svg', './sample-transcribe.mp3'];
 var BUNDLE = CORE.concat(OPTIONAL).map(function (path) { return new URL(path, ROOT).href; });
