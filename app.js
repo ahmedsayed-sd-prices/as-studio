@@ -1278,8 +1278,7 @@
   }
   function pushCard() {
     var st = pushState();
-    if (st === 'on') return '<button type="button" class="notify-off" id="notifyOff">الإشعارات شغالة · إيقاف</button>';
-    if (st !== 'ask') return '';
+    if (st !== 'ask') return ''; /* once it is on there is nothing to show */
     return '<div class="notify-ask"><button type="button" id="notifyOn">🔔 نبّهني لما يصل الرد</button>' +
       '<small>' + (NATIVE ? 'التلفون' : 'المتصفح') + ' حيسألك تسمح بالإشعارات. الإشعار ما بيعرض نص الرسالة.</small></div>';
   }
