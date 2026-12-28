@@ -1,11 +1,11 @@
 importScripts('receipt.js?v=1');
 /* استوديو A.S. : نحفظ ملفات التطبيق الأساسية حتى يفتح عند انقطاع النت. */
 var PREFIX = 'as-studio-';
-var CACHE = PREFIX + 'v68';
-var PREVIOUS = PREFIX + 'v67';
+var CACHE = PREFIX + 'v69';
+var PREVIOUS = PREFIX + 'v68';
 var ROOT = new URL(self.registration.scope);
 var INDEX = new URL('index.html', ROOT).href;
-var CORE = ['./index.html', './styles.css?v=30', './app.js?v=87'];
+var CORE = ['./index.html', './styles.css?v=30', './app.js?v=88'];
 var OPTIONAL = ['./receipt.js?v=1', './svc-samples.js', './clip.js', './samples.js',
   './manifest.webmanifest', './icon.svg', './sample-transcribe.mp3'];
 var BUNDLE = CORE.concat(OPTIONAL).map(function (path) { return new URL(path, ROOT).href; });
@@ -99,6 +99,6 @@ self.addEventListener('notificationclick', function (e) {
   e.notification.close();
   e.waitUntil(appWindows().then(function (list) {
     if (list.length) return list[0].focus().then(function (c) { (c || list[0]).postMessage({ type: 'studio-open' }); });
-    return self.clients.openWindow(new URL('index.html#/orders', ROOT).href);
+    return self.clients.openWindow(new URL('index.html?from=push#/orders', ROOT).href);
   }));
 });

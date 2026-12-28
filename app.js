@@ -1262,10 +1262,26 @@
     navigator.serviceWorker.addEventListener('message', function (e) {
       var d = e.data || {};
       if (d.type === 'studio-reply') { watchReplies(true); if (visHandler) visHandler(); }
-      if (d.type === 'studio-open') location.hash = '#/orders';
+      if (d.type === 'studio-open') openReplied();
     });
   }
   setInterval(syncPush, 15000);
+  /* A tapped notification lands on the chat that has the new reply, not on the list. */
+  function openReplied() {
+    var list = orders().filter(function (o) { return o.id && o.token; }).slice(0, 5);
+    if (!list.length) return;
+    Promise.all(list.map(function (o) {
+      return readThreadForView(o).then(function (t) {
+        var at = 0;
+        (t.messages || []).forEach(function (m) { if (m.from === 'studio' && m.at > at) at = m.at; });
+        return { id: o.id, at: at > lsGet(SK + o.id, 0) ? at : 0 };
+      }, function () { return { id: o.id, at: 0 }; });
+    })).then(function (found) {
+      found.sort(function (a, b) { return b.at - a.at; });
+      var pick = found[0].at ? found[0].id : (list.length === 1 ? list[0].id : '');
+      location.hash = pick ? '#/t/' + pick : '#/orders';
+    });
+  }
 
   var cdTimer = null;
   function stopCountdown() { if (cdTimer) { clearInterval(cdTimer); cdTimer = null; } }
@@ -1732,6 +1748,10 @@
   });
   render();
   flushQueue();
+  if (/[?&]from=push\b/.test(location.search)) {
+    history.replaceState(history.state, '', location.pathname + location.hash);
+    openReplied();
+  }
   refreshCaches();
   setInterval(function () { if (queueRead().length) flushQueue(); }, 5000);
 
