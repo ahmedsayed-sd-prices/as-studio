@@ -1729,6 +1729,22 @@
   setInterval(function () { if (queueRead().length) flushQueue(); }, 5000);
 
   if ('serviceWorker' in navigator) {
+    /* A new version took over: reload once so it shows on this same open. Drafts are saved as they are
+       typed; still, wait while the customer is typing or a message is on its way. */
+    var hadWorker = !!navigator.serviceWorker.controller, reloadDue = false;
+    var reloadWhenIdle = function () {
+      var el = document.activeElement;
+      var typing = !document.hidden && el && /^(TEXTAREA|INPUT)$/.test(el.tagName) && el.value;
+      if (typing || queueRead().length) { setTimeout(reloadWhenIdle, 3000); return; }
+      location.reload();
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      var updated = hadWorker;
+      hadWorker = true;
+      if (!updated || reloadDue) return;
+      reloadDue = true;
+      reloadWhenIdle();
+    });
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function (r){
         if (navigator.serviceWorker.controller) r.update().catch(function () {});
