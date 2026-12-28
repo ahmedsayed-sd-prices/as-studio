@@ -773,7 +773,7 @@
       ['بنرد عليك ونحدد السعر', 'بنقرأ طلبك ونرد عليك في نفس المحادثة بسعر نهائي واضح، قبل أي شغل.'],
       ['الدفع كامل قبل الشغل', 'بعد ما نتفق على التفاصيل، بنرسل ليك بيانات الدفع في نفس المحادثة. بنبدأ بعد تأكيد وصول كامل المبلغ.'],
       ['بتشوف معاينة', 'بنشتغل وبنوريك معاينة، وبنظبط معاك اللي تحبه.'],
-      ['مراجعة ساعة', 'بيوصلك الشغل وتقعد تراجعه ساعة كاملة، تبعت ملاحظاتك كلها مرة واحدة، وأحنا بنظبطها ونسلمك.']
+      ['مراجعة لحدي ما ترضى', 'بيوصلك الشغل وتراجعه على راحتك، وبنعدل معاك لحدي ما تكون راضي، في حدود الشغل المتفقين عليه.']
     ];
     return '<div class="fade"><a class="back" href="#/home">→ الرئيسية</a><h2 class="h1">إزاي بنشتغل</h2>' +
       '<p class="sub">خمس خطوات واضحة، من أول رسالة لحد التسليم.</p>' +
@@ -786,11 +786,11 @@
     var qs = [
       ['السعر بيتحدد إزاي؟', 'كل خدمة سعرها مكتوب قدامها في التطبيق بالدولار. السعر اللي بتشوفه هو النهائي، وبيتفق عليه قبل بدء الشغل، وما في أي إضافة بعد كده.'],
       ['أدفع إمتى؟', 'بعد ما نتفق على طلبك، بنرسل ليك بيانات الدفع هنا. للطلبات الجديدة، بتدفع المبلغ كامل، وبنبدأ الشغل بعد ما نتأكد من وصوله.'],
-      ['أقدر أشوف الشغل قبل ما أستلمه؟', 'طبعاً. بنسلمك الشغل وتقعد تراجعه ساعة كاملة، تبعت ملاحظاتك كلها مرة واحدة، وأحنا بنظبطها معاك على راحتك.'],
+      ['أقدر أشوف الشغل قبل ما أستلمه؟', 'طبعاً. بنسلمك الشغل وتراجعه على راحتك، وأحنا بنظبط معاك ملاحظاتك.'],
       ['مين اللي بيرد عليّ؟', 'أحنا الاستوديو نفسه، وبنرد عليك في نفس المحادثة اللي فتحتها من التطبيق. ما في فورمات ولا إيميلات ولا وسيط.'],
       ['رسالتي بتروح فين؟', 'بتوصل للاستوديو بس، عشان نقدر نرد عليك وننفذ طلبك، وما بنشاركها مع أي حد تاني.'],
       ['لو طلبي مش موجود في القائمة؟', 'اكتبه في المحادثة وأحنا بنقريه. لو نقدر نعمله بنقولك السعر، ولو ما بنقدر نعمله بنقولك بصراحة وبنوجهك للأفضل.'],
-      ['ولو الشغل محتاج تعديل؟', 'بنعدل معاك حسب ملاحظاتك في ساعة المراجعة، وهدفنا إنك تطلع راضي عن الشغل قبل ما نسلمك.']
+      ['ولو الشغل محتاج تعديل؟', 'بنعدل معاك حسب ملاحظاتك لحدي ما تكون راضي، وما محددين ليك وقت. التعديلات بتكون في حدود الشغل المتفقين عليه، ولو حبيت تضيف شغل جديد أو مختلف بنتفق عليه براه بكل سرور.']
     ];
     return '<div class="fade"><a class="back" href="#/home">→ الرئيسية</a><h2 class="h1">أسئلة شائعة</h2>' +
       '<p class="sub">إجابات بسيطة على الأسئلة اللي بتتكرر قبل الطلب. ولو عندك سؤال تاني، اكتبه في المحادثة وأحنا بنجاوبك.</p>' +
@@ -832,11 +832,9 @@
         '<p>الشغل بياخد ساعات حسب نوع الطلب، وأقصى مدة ٢٤ ساعة. وأول ما يخلص بيوصلك هنا للمراجعة.</p></div>';
     }
     if (st === 'delivered') {
-      var end = (o.deliveredAt || Date.now()) + 3600000;
       var reBtn = '<a class="btn ghost" href="#/t/' + esc(o.id) + '" style="margin-top:8px">اطلب تاني</a>';
       return '<div class="actcard review"><b>الشغل جاهز، شوفه على راحتك</b>' +
-        '<p>عندك ساعة كاملة من وقت التسليم. اكتب ملاحظاتك كلها في رسالة واحدة، وأحنا بنعدلها ونرجع نسلمك.</p>' +
-        '<div class="countdown on" id="revTimer" data-end="' + end + '"></div>' +
+        '<p>راجعه براحتك، وما في وقت محدد. بنعدل معاك لحدي ما تكون راضي، في حدود الشغل المتفقين عليه.</p>' +
         '<button class="btn" type="button" id="revBtn">اكتب ملاحظاتي</button>' + reBtn + '</div>';
     }
     if (st === 'revision') {
@@ -1048,7 +1046,6 @@
     if (on) on.addEventListener('click', function () { enablePush(on); });
     var off = document.getElementById('notifyOff');
     if (off) off.addEventListener('click', disablePush);
-    startCountdown();
     var cf0 = document.getElementById('cf');
     if (cf0) cf0.style.display = '';
     var pb = document.getElementById('payBtn');
@@ -1281,30 +1278,6 @@
       var pick = found[0].at ? found[0].id : (list.length === 1 ? list[0].id : '');
       location.hash = pick ? '#/t/' + pick : '#/orders';
     });
-  }
-
-  var cdTimer = null;
-  function stopCountdown() { if (cdTimer) { clearInterval(cdTimer); cdTimer = null; } }
-  function startCountdown() {
-    stopCountdown();
-    var el = document.getElementById('revTimer');
-    if (!el) return;
-    var end = Number(el.getAttribute('data-end')) || 0;
-    function tick() {
-      var e2 = document.getElementById('revTimer');
-      if (!e2) { stopCountdown(); return; }
-      var left = end - Date.now();
-      if (left > 0) {
-        var m = Math.floor(left / 60000), sec = Math.floor((left % 60000) / 1000);
-        e2.className = 'countdown on';
-        e2.innerHTML = '<b>فاضل ' + m + ':' + (sec < 10 ? '0' + sec : sec) + '</b><span>من ساعة المراجعة</span>';
-      } else {
-        e2.className = 'countdown over';
-        e2.innerHTML = '<b>خلصت ساعة المراجعة</b><span>لو عندك ملاحظات لسه، ابعتها وأحنا بنكملها معاك</span>';
-      }
-    }
-    tick();
-    cdTimer = setInterval(tick, 1000);
   }
 
   var threadFirstPaint = true, scrollRef = null, visHandler = null;
@@ -1661,7 +1634,6 @@
     renderedEntry=nav.entry;
     var priorY=Object.prototype.hasOwnProperty.call(scrollPositions,nav.entry.key)?scrollPositions[nav.entry.key]:null;
     restoreThreadY=priorY;
-    stopCountdown();
     viewEpoch++;
     lastPainted = null;
     var route = h.split('?')[0];
