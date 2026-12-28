@@ -1203,8 +1203,28 @@
       }));
     });
   }
+  /* The browser's own permission dialog, opened once per device when a chat is opened.
+     It needs a tap on most browsers: use the tap that opened the chat, or else the next one. */
+  var ASKED = 'as_push_asked', askTap = null;
+  function cancelAutoAsk() { if (askTap) { document.removeEventListener('click', askTap, true); askTap = null; } }
+  function autoAsk(id) {
+    cancelAutoAsk();
+    if (!pushSupported() || Notification.permission !== 'default' || lsGet(ASKED, 0)) return;
+    var o = findOrder(id);
+    if (!o || !o.token || o.status === 'closed') return;
+    function ask() {
+      cancelAutoAsk();
+      if (currentRoute !== '#/t/' + id || Notification.permission !== 'default' || lsGet(ASKED, 0)) return;
+      lsSet(ASKED, 1);
+      toast('اسمح بالإشعارات عشان ننبهك لما يصل الرد');
+      enablePush(null);
+    }
+    if (navigator.userActivation && navigator.userActivation.isActive) { ask(); return; }
+    askTap = ask;
+    document.addEventListener('click', askTap, true);
+  }
   function enablePush(btn) {
-    btn.disabled = true;
+    if (btn) { btn.disabled = true; lsSet(ASKED, 1); cancelAutoAsk(); }
     Promise.resolve(Notification.requestPermission()).then(function (answer) {
       if (answer !== 'granted') throw new Error('denied');
       return subscribePush();
@@ -1212,8 +1232,8 @@
       lsSet(PUSH, 1); pushSynced = pushTargets().map(function (o) { return o.id; }).join();
       toast('تمام، حننبهك لما يصل الرد'); repaintThread();
     }).catch(function () {
-      btn.disabled = false;
-      toast('ما قدرنا نشغّل الإشعارات على الجهاز ده', true); repaintThread();
+      if (btn) { btn.disabled = false; toast('ما قدرنا نشغّل الإشعارات على الجهاز ده', true); }
+      repaintThread();
     });
   }
   function disablePush() {
@@ -1340,6 +1360,7 @@
     bindJump();
     bindPendingEdit(id);
     loadThread(id);
+    autoAsk(id);
     function startPoll() {
       if (!pollTimer && !document.hidden && navigator.onLine !== false) pollTimer = setInterval(function () { loadThread(id); }, POLL);
     }
