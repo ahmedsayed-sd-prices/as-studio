@@ -1200,23 +1200,22 @@
       }));
     });
   }
-  /* The browser's own permission dialog, opened once per device when a chat is opened.
-     It needs a tap on most browsers: use the tap that opened the chat, or else the next one. */
+  /* The browser's own permission dialog, asked once per device as soon as the app is opened.
+     Chrome can ask on load; other browsers need a tap, so there it follows the first tap anywhere. */
   var ASKED = 'as_push_asked', askTap = null;
   function cancelAutoAsk() { if (askTap) { document.removeEventListener('click', askTap, true); askTap = null; } }
-  function autoAsk(id) {
+  function autoAsk() {
     cancelAutoAsk();
     if (!pushSupported() || Notification.permission !== 'default' || lsGet(ASKED, 0)) return;
-    var o = findOrder(id);
-    if (!o || !o.token || o.status === 'closed') return;
     function ask() {
       cancelAutoAsk();
-      if (currentRoute !== '#/t/' + id || Notification.permission !== 'default' || lsGet(ASKED, 0)) return;
+      if (Notification.permission !== 'default' || lsGet(ASKED, 0)) return;
       lsSet(ASKED, 1);
       toast('اسمح بالإشعارات عشان ننبهك لما يصل الرد');
       enablePush(null);
     }
-    if (navigator.userActivation && navigator.userActivation.isActive) { ask(); return; }
+    var ua = navigator.userAgent || '';
+    if ((/Chrome\//.test(ua) && !/iPhone|iPad/.test(ua)) || (navigator.userActivation && navigator.userActivation.isActive)) { ask(); return; }
     askTap = ask;
     document.addEventListener('click', askTap, true);
   }
@@ -1263,6 +1262,8 @@
     });
   }
   setInterval(syncPush, 15000);
+  /* A new chat changes the screen: register it for notifications straight away. */
+  window.addEventListener('hashchange', function () { setTimeout(syncPush, 500); });
   /* A tapped notification lands on the chat that has the new reply, not on the list. */
   function openReplied() {
     var list = orders().filter(function (o) { return o.id && o.token; }).slice(0, 5);
@@ -1349,7 +1350,6 @@
     bindJump();
     bindPendingEdit(id);
     loadThread(id);
-    autoAsk(id);
     function startPoll() {
       if (!pollTimer && !document.hidden && navigator.onLine !== false) pollTimer = setInterval(function () { loadThread(id); }, POLL);
     }
@@ -1719,6 +1719,7 @@
     if (!document.hidden) { netBar(); flushQueue(); refreshCaches(); }
   });
   render();
+  autoAsk();
   flushQueue();
   if (/[?&]from=push\b/.test(location.search)) {
     history.replaceState(history.state, '', location.pathname + location.hash);
