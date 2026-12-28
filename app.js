@@ -848,6 +848,7 @@
     return '';
   }
   function installHtml() {
+    if (window.StudioNative) return '';
     return '<button class="install" id="installBtn" type="button" hidden>ثبّت التطبيق على الشاشة الرئيسية</button>';
   }
   function syncInstallButton() {
@@ -1163,12 +1164,27 @@
   setInterval(function () { watchReplies(false); }, 20000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) document.title = baseTitle; });
 
+  /* Inside the Android app the phone itself shows notifications (Firebase), through this bridge. */
+  var NATIVE = window.StudioNative || null, nativeAnswer = null;
+  window.studioNativePermission = function (answer) { var done = nativeAnswer; nativeAnswer = null; if (done) done(answer); };
+  function askPermission() {
+    if (!NATIVE) return Notification.requestPermission();
+    return new Promise(function (resolve) { nativeAnswer = resolve; NATIVE.requestPermission(); });
+  }
+  function permission() { return NATIVE ? NATIVE.permission() : Notification.permission; }
+  function pushKey() {
+    var ids = pushTargets().map(function (o) { return o.id; }).join();
+    if (!ids || !NATIVE) return ids;
+    var token = NATIVE.token();
+    return token ? ids + '|' + token : '';
+  }
   function pushSupported() {
+    if (NATIVE) return true;
     return !!(window.Notification && window.PushManager && navigator.serviceWorker && window.fetch);
   }
   function pushState() {
-    if (!pushSupported() || Notification.permission === 'denied') return 'none';
-    return Notification.permission === 'granted' && lsGet(PUSH, 0) ? 'on' : 'ask';
+    if (!pushSupported() || (!NATIVE && Notification.permission === 'denied')) return 'none';
+    return permission() === 'granted' && lsGet(PUSH, 0) ? 'on' : 'ask';
   }
   function keyBytes(k) {
     var raw = atob(k.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((k.length + 3) % 4));
@@ -1180,12 +1196,19 @@
   var pushSynced = '';
   function syncPush() {
     if (pushBusy || pushState() !== 'on' || navigator.onLine === false) return Promise.resolve();
-    var ids = pushTargets().map(function (o) { return o.id; }).join();
+    var ids = pushKey();
     if (!ids || ids === pushSynced) return Promise.resolve();
     pushBusy = true;
     return subscribePush().then(function () { pushSynced = ids; pushBusy = false; }, function () { pushBusy = false; });
   }
   function subscribePush() {
+    if (NATIVE) {
+      var device = NATIVE.token();
+      if (!device) return Promise.resolve();
+      return Promise.all(pushTargets().map(function (o) {
+        return api('/push/fcm/subscribe', { id: o.id, token: o.token, device: device });
+      }));
+    }
     return navigator.serviceWorker.ready.then(function (reg) {
       return reg.pushManager.getSubscription().then(function (sub) {
         if (sub) return sub;
@@ -1206,7 +1229,9 @@
   function cancelAutoAsk() { if (askTap) { document.removeEventListener('click', askTap, true); askTap = null; } }
   function autoAsk() {
     cancelAutoAsk();
-    if (!pushSupported() || Notification.permission !== 'default' || lsGet(ASKED, 0)) return;
+    if (!pushSupported() || lsGet(ASKED, 0)) return;
+    if (NATIVE) { if (permission() !== 'denied') { lsSet(ASKED, 1); enablePush(null); } return; }
+    if (Notification.permission !== 'default') return;
     function ask() {
       cancelAutoAsk();
       if (Notification.permission !== 'default' || lsGet(ASKED, 0)) return;
@@ -1221,11 +1246,11 @@
   }
   function enablePush(btn) {
     if (btn) { btn.disabled = true; lsSet(ASKED, 1); cancelAutoAsk(); }
-    Promise.resolve(Notification.requestPermission()).then(function (answer) {
+    Promise.resolve(askPermission()).then(function (answer) {
       if (answer !== 'granted') throw new Error('denied');
       return subscribePush();
     }).then(function () {
-      lsSet(PUSH, 1); pushSynced = pushTargets().map(function (o) { return o.id; }).join();
+      lsSet(PUSH, 1); pushSynced = pushKey();
       toast('تمام، حننبهك لما يصل الرد'); repaintThread();
     }).catch(function () {
       if (btn) { btn.disabled = false; toast('ما قدرنا نشغّل الإشعارات على الجهاز ده', true); }
@@ -1234,6 +1259,10 @@
   }
   function disablePush() {
     lsDel(PUSH); pushSynced = '';
+    if (NATIVE) {
+      pushTargets().forEach(function (o) { api('/push/fcm/unsubscribe', { id: o.id, token: o.token, device: NATIVE.token() }).catch(function () {}); });
+      toast('وقفنا الإشعارات'); repaintThread(); return;
+    }
     navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
       if (!sub) return;
       var endpoint = sub.endpoint;
@@ -1252,7 +1281,7 @@
     if (st === 'on') return '<button type="button" class="notify-off" id="notifyOff">الإشعارات شغالة · إيقاف</button>';
     if (st !== 'ask') return '';
     return '<div class="notify-ask"><button type="button" id="notifyOn">🔔 نبّهني لما يصل الرد</button>' +
-      '<small>المتصفح حيسألك تسمح بالإشعارات. الإشعار ما بيعرض نص الرسالة.</small></div>';
+      '<small>' + (NATIVE ? 'التلفون' : 'المتصفح') + ' حيسألك تسمح بالإشعارات. الإشعار ما بيعرض نص الرسالة.</small></div>';
   }
   if (navigator.serviceWorker) {
     navigator.serviceWorker.addEventListener('message', function (e) {
@@ -1262,9 +1291,38 @@
     });
   }
   setInterval(syncPush, 15000);
+
+  /* ---------- تحديث تطبيق الأندرويد من جوه التطبيق ---------- */
+  var update = null, updateStep = 'idle', lastUpdateCheck = 0;
+  function updateButton(pct) {
+    var b = document.getElementById('appUpdate');
+    if (!update) { if (b) b.remove(); return; }
+    if (!b) {
+      b = document.createElement('button'); b.type = 'button'; b.id = 'appUpdate'; b.className = 'app-update';
+      b.addEventListener('click', function () { NATIVE.update(update.url, update.sha256, update.versionCode); });
+      document.body.appendChild(b);
+    }
+    b.disabled = updateStep === 'downloading';
+    b.textContent = updateStep === 'downloading' ? 'بنزّل في التحديث ' + (pct || 0) + '٪' :
+      updateStep === 'install' ? 'وافق على التثبيت' :
+      updateStep === 'allow' ? 'اسمح بالتثبيت وارجع' :
+      updateStep === 'error' ? 'ما نزل التحديث، حاول تاني' : '⬇ تحديث التطبيق';
+  }
+  function checkUpdate() {
+    if (!NATIVE || Date.now() - lastUpdateCheck < 600000) return;
+    lastUpdateCheck = Date.now();
+    fetch('studio2.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      update = j.versionCode > NATIVE.version() ? j : null;
+      updateButton();
+    }).catch(function () { lastUpdateCheck = 0; });
+  }
+  window.studioUpdate = function (step, pct) { updateStep = step; updateButton(pct); };
+  window.studioNativeChanged = function () { checkUpdate(); syncPush(); };
+  if (NATIVE) { checkUpdate(); setInterval(checkUpdate, 60000); }
   /* A new chat changes the screen: register it for notifications straight away. */
   window.addEventListener('hashchange', function () { setTimeout(syncPush, 500); });
   /* A tapped notification lands on the chat that has the new reply, not on the list. */
+  window.studioNativeOpen = function () { openReplied(); };
   function openReplied() {
     var list = orders().filter(function (o) { return o.id && o.token; }).slice(0, 5);
     if (!list.length) return;

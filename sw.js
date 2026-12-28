@@ -1,11 +1,11 @@
 importScripts('receipt.js?v=1');
 /* استوديو A.S. : نحفظ ملفات التطبيق الأساسية حتى يفتح عند انقطاع النت. */
 var PREFIX = 'as-studio-';
-var CACHE = PREFIX + 'v72';
-var PREVIOUS = PREFIX + 'v71';
+var CACHE = PREFIX + 'v73';
+var PREVIOUS = PREFIX + 'v72';
 var ROOT = new URL(self.registration.scope);
 var INDEX = new URL('index.html', ROOT).href;
-var CORE = ['./index.html', './styles.css?v=30', './app.js?v=91'];
+var CORE = ['./index.html', './styles.css?v=31', './app.js?v=92'];
 var OPTIONAL = ['./receipt.js?v=1', './svc-samples.js', './clip.js', './samples.js',
   './manifest.webmanifest', './icon.svg', './sample-transcribe.mp3'];
 var BUNDLE = CORE.concat(OPTIONAL).map(function (path) { return new URL(path, ROOT).href; });
@@ -50,7 +50,7 @@ self.addEventListener('fetch', function (e) {
     return;
   }
   if (req.method !== 'GET' || url.origin !== ROOT.origin || url.pathname.indexOf(ROOT.pathname) !== 0) return;
-  if (req.headers.has('range') || /\/studio(?:-live)?\.html$/.test(url.pathname)) return;
+  if (req.headers.has('range') || /\/(studio2\.json|as-studio2\.apk)$/.test(url.pathname) || /\/studio(?:-live)?\.html$/.test(url.pathname)) return;
 
   var page = req.mode === 'navigate';
   var shell = page && (url.pathname === ROOT.pathname || url.href.split('?')[0] === INDEX);

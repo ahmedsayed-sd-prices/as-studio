@@ -358,3 +358,7 @@ body{
 .notify-ask small{color:#93a3bf;font-size:12px}
 .notify-off{align-self:center;background:none;border:0;color:#93a3bf;font-family:inherit;font-size:12px;text-decoration:underline;padding:8px}
 @media (prefers-reduced-motion:reduce){.reply-banner{animation:none}}
+
+/* زر تحديث تطبيق الأندرويد */
+.app-update{position:fixed;z-index:45;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);left:50%;transform:translateX(-50%);white-space:nowrap;padding:11px 22px;border-radius:999px;border:0;background:var(--gold);color:var(--gold-ink);font-family:inherit;font-weight:800;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.app-update:disabled{opacity:.85}
