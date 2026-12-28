@@ -1,11 +1,11 @@
 importScripts('receipt.js?v=1');
 /* استوديو A.S. : نحفظ ملفات التطبيق الأساسية حتى يفتح عند انقطاع النت. */
 var PREFIX = 'as-studio-';
-var CACHE = PREFIX + 'v66';
-var PREVIOUS = PREFIX + 'v65';
+var CACHE = PREFIX + 'v67';
+var PREVIOUS = PREFIX + 'v66';
 var ROOT = new URL(self.registration.scope);
 var INDEX = new URL('index.html', ROOT).href;
-var CORE = ['./index.html', './styles.css?v=29', './app.js?v=85'];
+var CORE = ['./index.html', './styles.css?v=30', './app.js?v=86'];
 var OPTIONAL = ['./receipt.js?v=1', './svc-samples.js', './clip.js', './samples.js',
   './manifest.webmanifest', './icon.svg', './sample-transcribe.mp3'];
 var BUNDLE = CORE.concat(OPTIONAL).map(function (path) { return new URL(path, ROOT).href; });
@@ -75,5 +75,30 @@ self.addEventListener('fetch', function (e) {
     if (BUNDLE.indexOf(url.href) >= 0) return cache.match(req).then(function (hit) { return hit || readNetwork().catch(offline); });
     if (networkFirst) return readNetwork().catch(offline);
     return cache.match(req).then(function (hit) { return hit || readNetwork(); });
+  }));
+});
+
+/* رد جديد من الاستوديو. الإشعار بدون نص الرسالة. */
+function appWindows() {
+  return self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+    return list.filter(function (c) { return c.url.indexOf(ROOT.href) === 0; });
+  });
+}
+self.addEventListener('push', function (e) {
+  e.waitUntil(appWindows().then(function (list) {
+    list.forEach(function (c) { c.postMessage({ type: 'studio-reply' }); });
+    // An app on screen plays its own sound and banner.
+    if (list.some(function (c) { return c.visibilityState === 'visible' && c.focused; })) return;
+    return self.registration.showNotification('استوديو A.S.', {
+      body: 'وصلك رد جديد. افتح المحادثة.', tag: 'studio-reply', renotify: true,
+      icon: new URL('icon.svg', ROOT).href, vibrate: [120, 60, 120]
+    });
+  }));
+});
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  e.waitUntil(appWindows().then(function (list) {
+    if (list.length) return list[0].focus().then(function (c) { (c || list[0]).postMessage({ type: 'studio-open' }); });
+    return self.clients.openWindow(new URL('index.html#/orders', ROOT).href);
   }));
 });

@@ -455,6 +455,7 @@
       if (!o.token || currentRoute === '#/t/' + o.id) return next();
       readThreadForView(o).then(function (order) {
           if (currentRoute !== '#/t/' + o.id) {
+            noticeReply(o.id, order);
             lsSet(LT + o.id, order);
             patchOrder(o.id, { status: order.status, lastAt: order.lastAt || order.createdAt,
               last: lastText(order), service: order.service });
@@ -1004,7 +1005,7 @@
     if (!box || !o || !threadRoot || threadRoot.getAttribute('data-id')!==o.id) return;
     var sig = JSON.stringify([o.status, o.seenAt || 0, o.details || '', o.budget || '', o.deliveredAt || 0,
       o.revisionUntil || 0, o.price || '', o.messages || [], pendSig(o.id),
-      Math.floor(Date.now() / 3600000)]);
+      Math.floor(Date.now() / 3600000), pushState()]);
     if (box.getAttribute('data-sig') === sig && box.children.length) return;
     lastPainted = o;
     box.setAttribute('data-sig', sig);
@@ -1041,7 +1042,12 @@
       html += '<div class="waitmark" role="status" aria-label="في انتظار الرد"><i></i><i></i><i></i></div>';
     }
     html += actionCard(o);
+    if (clientSaid && o.status !== 'closed') html += pushCard();
     box.innerHTML = html;
+    var on = document.getElementById('notifyOn');
+    if (on) on.addEventListener('click', function () { enablePush(on); });
+    var off = document.getElementById('notifyOff');
+    if (off) off.addEventListener('click', disablePush);
     startCountdown();
     var cf0 = document.getElementById('cf');
     if (cf0) cf0.style.display = '';
@@ -1079,6 +1085,167 @@
     threadFirstPaint = false;
     if (scrollRef) scrollRef();
   }
+
+  /* ---------- تنبيه وصول رد الاستوديو: صوت وبانر جوه التطبيق، وإشعار من المتصفح لو العميل سمح ---------- */
+  var TOLD = 'as_told_', PUSH = 'as_push_on', audio = null, baseTitle = document.title, pushBusy = false;
+  function unlockAudio() {
+    try {
+      var A = window.AudioContext || window.webkitAudioContext;
+      if (!A) return;
+      if (!audio) audio = new A();
+      if (audio.state === 'suspended') audio.resume();
+    } catch (e) {}
+  }
+  document.addEventListener('pointerdown', unlockAudio, true);
+  document.addEventListener('keydown', unlockAudio, true);
+  function chime() {
+    try {
+      if (!audio || audio.state !== 'running') return;
+      [[659.25, 0], [880, 0.14], [1318.5, 0.28]].forEach(function (n) {
+        var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + n[1];
+        o.type = 'sine'; o.frequency.value = n[0];
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.18, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+        o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + 0.6);
+      });
+    } catch (e) {}
+  }
+  function showBanner(id) {
+    var b = document.getElementById('replyBanner');
+    if (!b) {
+      b = document.createElement('button'); b.type = 'button'; b.id = 'replyBanner';
+      b.className = 'reply-banner'; b.setAttribute('role', 'alert'); document.body.appendChild(b);
+    }
+    b.textContent = '🔔 وصلك رد من الاستوديو';
+    b.hidden = false;
+    b.onclick = function () { b.hidden = true; location.hash = '#/t/' + id; scrollBottom(true); };
+    clearTimeout(b._t); b._t = setTimeout(function () { b.hidden = true; }, 8000);
+  }
+  /* Called with every freshly read thread, before it replaces the saved copy. */
+  function noticeReply(id, fresh) {
+    var prev = savedThread(id);
+    if (!prev || !fresh) return;
+    function top(o) { var mx = 0; (o.messages || []).forEach(function (m) { if (m.from === 'studio' && m.at > mx) mx = m.at; }); return mx; }
+    var at = top(fresh);
+    if (at <= Math.max(top(prev), lsGet(TOLD + id, 0), lsGet(SK + id, 0)) || Date.now() - at > 86400000) return;
+    lsSet(TOLD + id, at);
+    chime(); showBanner(id);
+    try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) {}
+    if (document.hidden) {
+      document.title = '● رد جديد · ' + baseTitle;
+      /* With push on, the service worker shows the system notification; avoid a second one. */
+      if (!lsGet(PUSH, 0) && window.Notification && Notification.permission === 'granted' && navigator.serviceWorker) {
+        navigator.serviceWorker.ready.then(function (r) {
+          r.showNotification('استوديو A.S.', { body: 'وصلك رد جديد. افتح المحادثة.', tag: 'studio-reply', renotify: true, icon: 'icon.svg' });
+        }).catch(function () {});
+      }
+    }
+  }
+  /* Keeps checking recently active chats while the app is open on another screen or in a background tab. */
+  var watching = false, lastWatch = 0;
+  function watchReplies(now) {
+    if (watching || navigator.onLine === false) return;
+    if (!now && document.hidden && Date.now() - lastWatch < 55000) return;
+    var list = orders().filter(function (o) {
+      var c = savedThread(o.id), at = (c && c.lastAt) || o.lastAt || o.createdAt || 0;
+      return o.token && c && Date.now() - at < 172800000 && (document.hidden || currentRoute !== '#/t/' + o.id);
+    }).slice(0, 3);
+    if (!list.length) return;
+    watching = true; lastWatch = Date.now();
+    Promise.all(list.map(function (o) {
+      return readThreadForView(o).then(function (order) {
+        noticeReply(o.id, order);
+        if (document.hidden || currentRoute !== '#/t/' + o.id) {
+          lsSet(LT + o.id, order);
+          patchOrder(o.id, { status: order.status, lastAt: order.lastAt || order.createdAt, last: lastText(order), service: order.service });
+        }
+      }).catch(function () {});
+    })).then(function () { watching = false; paintBadge(); });
+  }
+  setInterval(function () { watchReplies(false); }, 20000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) document.title = baseTitle; });
+
+  function pushSupported() {
+    return !!(window.Notification && window.PushManager && navigator.serviceWorker && window.fetch);
+  }
+  function pushState() {
+    if (!pushSupported() || Notification.permission === 'denied') return 'none';
+    return Notification.permission === 'granted' && lsGet(PUSH, 0) ? 'on' : 'ask';
+  }
+  function keyBytes(k) {
+    var raw = atob(k.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((k.length + 3) % 4));
+    var out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  function pushTargets() { return orders().filter(function (o) { return o.id && o.token; }).slice(0, 5); }
+  var pushSynced = '';
+  function syncPush() {
+    if (pushBusy || pushState() !== 'on' || navigator.onLine === false) return Promise.resolve();
+    var ids = pushTargets().map(function (o) { return o.id; }).join();
+    if (!ids || ids === pushSynced) return Promise.resolve();
+    pushBusy = true;
+    return subscribePush().then(function () { pushSynced = ids; pushBusy = false; }, function () { pushBusy = false; });
+  }
+  function subscribePush() {
+    return navigator.serviceWorker.ready.then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (sub) {
+        if (sub) return sub;
+        return api('/push/key').then(function (j) {
+          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(j.key) });
+        });
+      });
+    }).then(function (sub) {
+      var json = sub.toJSON();
+      return Promise.all(pushTargets().map(function (o) {
+        return api('/push/subscribe', { id: o.id, token: o.token, subscription: { endpoint: json.endpoint } });
+      }));
+    });
+  }
+  function enablePush(btn) {
+    btn.disabled = true;
+    Promise.resolve(Notification.requestPermission()).then(function (answer) {
+      if (answer !== 'granted') throw new Error('denied');
+      return subscribePush();
+    }).then(function () {
+      lsSet(PUSH, 1); pushSynced = pushTargets().map(function (o) { return o.id; }).join();
+      toast('تمام، حننبهك لما يصل الرد'); repaintThread();
+    }).catch(function () {
+      btn.disabled = false;
+      toast('ما قدرنا نشغّل الإشعارات على الجهاز ده', true); repaintThread();
+    });
+  }
+  function disablePush() {
+    lsDel(PUSH); pushSynced = '';
+    navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
+      if (!sub) return;
+      var endpoint = sub.endpoint;
+      return Promise.all(pushTargets().map(function (o) {
+        return api('/push/unsubscribe', { id: o.id, token: o.token, endpoint: endpoint }).catch(function () {});
+      })).then(function () { return sub.unsubscribe(); });
+    }).catch(function () {});
+    toast('وقفنا الإشعارات'); repaintThread();
+  }
+  function repaintThread() {
+    var box = document.getElementById('msgs');
+    if (box && lastPainted) { box.removeAttribute('data-sig'); paintThread(lastPainted); }
+  }
+  function pushCard() {
+    var st = pushState();
+    if (st === 'on') return '<button type="button" class="notify-off" id="notifyOff">الإشعارات شغالة · إيقاف</button>';
+    if (st !== 'ask') return '';
+    return '<div class="notify-ask"><button type="button" id="notifyOn">🔔 نبّهني لما يصل الرد</button>' +
+      '<small>المتصفح حيسألك تسمح بالإشعارات. الإشعار ما بيعرض نص الرسالة.</small></div>';
+  }
+  if (navigator.serviceWorker) {
+    navigator.serviceWorker.addEventListener('message', function (e) {
+      var d = e.data || {};
+      if (d.type === 'studio-reply') { watchReplies(true); if (visHandler) visHandler(); }
+      if (d.type === 'studio-open') location.hash = '#/orders';
+    });
+  }
+  setInterval(syncPush, 15000);
 
   var cdTimer = null;
   function stopCountdown() { if (cdTimer) { clearInterval(cdTimer); cdTimer = null; } }
@@ -1165,7 +1332,7 @@
     }
     if (navigator.onLine === false) { showUnavailable(); return; }
     if (document.hidden || !o.token) return;
-    readThreadForView(o).then(function (order) { if (isCurrent()) paintThread(order); }).catch(showUnavailable);
+    readThreadForView(o).then(function (order) { if (isCurrent()) { noticeReply(id, order); paintThread(order); } }).catch(showUnavailable);
   }
 
   function bindThread(id) {
