@@ -1003,7 +1003,8 @@
     var threadRoot=document.getElementById('threadRoot');
     if (!box || !o || !threadRoot || threadRoot.getAttribute('data-id')!==o.id) return;
     var sig = JSON.stringify([o.status, o.seenAt || 0, o.details || '', o.budget || '', o.deliveredAt || 0,
-      o.revisionUntil || 0, o.price || '', o.messages || [], pendSig(o.id)]);
+      o.revisionUntil || 0, o.price || '', o.messages || [], pendSig(o.id),
+      Math.floor(Date.now() / 3600000)]);
     if (box.getAttribute('data-sig') === sig && box.children.length) return;
     lastPainted = o;
     box.setAttribute('data-sig', sig);
@@ -1032,15 +1033,14 @@
     var lastM = msgs.length ? msgs[msgs.length - 1] : null;
     var studioSaid = msgs.some(function (m) { return m.from === 'studio'; });
     var clientSaid = !!o.details || msgs.some(function (m) { return m.from === 'client'; });
-    var ack = clientSaid && !studioSaid;
-    if (ack) {
-      html += '<div class="seen" role="status">تم استلام رسالتك. في انتظار رد الاستوديو.</div>';
+    /* Mark only, no words: the last saved message is the client's and the studio has not answered yet.
+       It clears when a studio reply lands, and after a day so it never implies a reply that is not coming. */
+    var waitingSince = lastM ? (lastM.from === 'client' ? lastM.at : 0) : (clientSaid ? o.createdAt : 0);
+    if (waitingSince && Date.now() - waitingSince < 86400000 && !pendGet(o.id).length &&
+        o.status !== 'closed' && o.status !== 'done') {
+      html += '<div class="waitmark" role="status" aria-label="في انتظار الرد"><i></i><i></i><i></i></div>';
     }
     html += actionCard(o);
-    if (!ack && lastM && lastM.from === 'client' && !pendGet(o.id).length) {
-      var seenAt = studioLast(o);
-      html += '<div class="seen">' + 'في انتظار رد الاستوديو' + '</div>';
-    }
     box.innerHTML = html;
     startCountdown();
     var cf0 = document.getElementById('cf');
