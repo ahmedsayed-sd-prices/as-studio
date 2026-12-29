@@ -169,6 +169,7 @@
           s.sample = { t: t.t || s.name, s: t.s || '', img: SVC_IMG[s.id] };
     });
   var SVC_REAL = {
+    reel: { t: 'ريل ورشة أثاث — دار الخشب', s: 'ريل عمودي لعلامة خيالية، بنصوص وموسيقى', img: 'reel-furniture.jpg?v=1', video: 'reel-furniture.mp4?v=1' },
     edit: { s: 'مقطع مقصوص بتعليق وانتقالات', img: 'svc-edit.jpg', video: 'svc-edit-2.mp4?v=1' },
     write: { t: 'مقال جاهز — خمس خطوات لاختيار اسم مشروعك', s: 'مستند Word حقيقي بيفتح هنا', img: 'svc-write.svg', live: 'doc-article.html?v=2', hint: 'المستند بيفتح جوه التطبيق وتقرأه كامل', btn: 'افتح المستند' }
   };
@@ -217,6 +218,7 @@
     { g: 'فيديو', items: [
       { t: 'موشن جرافيك ٢٥ ثانية', s: 'موشن عمودي بتعليق عربي وموسيقى', u: 'https://ahmedsayed-sd-prices.github.io/studio/' },
       { t: 'مونتاج فيديو ١٦ ثانية', s: 'قص وانتقالات وتصميم صوتي', u: 'https://ahmedsayed-sd-prices.github.io/studio/edit/' },
+      { t: 'ريل قهوة — بُنّ الضُّحى', s: 'ريل عمودي لعلامة خيالية، بنصوص وموسيقى', img: 'reel-coffee.jpg?v=1', video: 'reel-coffee.mp4?v=1', lazyVideo: true },
       { t: 'ريل عمودي ١٨ ثانية', s: 'ريل جاهز للنشر', u: 'https://ahmedsayed-sd-prices.github.io/studio/reel/' },
       { t: 'عرض شاشات تطبيق ٢٤ ثانية', s: 'جولة داخل تطبيق بتعليق عربي', u: 'https://ahmedsayed-sd-prices.github.io/studio/walkthrough/' }
     ]},
