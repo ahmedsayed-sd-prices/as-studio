@@ -83,7 +83,30 @@
     { id: 'data',    name: 'إدخال وتنظيم بيانات',      from: '10$', d: 'إدخال بياناتك في ملف مرتب: توحيد الأرقام، ترتيب الصفوف، وملخص في الآخر.',
       sample: { t: 'ملف بيانات منظّم', s: 'نموذج من الاستوديو: صفوف وملخص', img: 'sample-data.svg' } },
     { id: 'research',name: 'بحث وتجميع معلومات',        from: '10$', d: 'بحث مرتب بمصادره: تجميع المعلومات، ترتيبها، وخلاصة تقرأها في دقيقة.',
-      sample: { t: 'تقرير بحث', s: 'نموذج من الاستوديو: نتائج ومصادر وخلاصة', img: 'sample-research.svg' } }
+      sample: { t: 'تقرير بحث', s: 'نموذج من الاستوديو: نتائج ومصادر وخلاصة', img: 'sample-research.svg' } },
+    { id: 'cv', name: 'تصميم السيرة الذاتية', from: '7$', d: 'سيرة ذاتية مرتبة بالعربي أو الإنجليزي، ملف PDF جاهز للإرسال والطباعة.',
+      sample: { t: 'نموذج سيرة ذاتية', s: 'نموذج من الاستوديو بأسماء وبيانات خيالية', img: 'svc-cv.jpg?v=1', video: 'svc-cv.mp4?v=1' } },
+    { id: 'menu', name: 'منيو رقمي بكود QR', from: '20$', d: 'منيو مطعمك أو كافيهك بالصور والأسعار، يفتح من أي تلفون بكود على الطاولة.',
+      sample: { t: 'نموذج منيو رقمي', s: 'نموذج من الاستوديو بأسماء وبيانات خيالية', img: 'svc-menu.jpg?v=1', video: 'svc-menu.mp4?v=1' } },
+    { id: 'invite', name: 'دعوة مناسبة إلكترونية', from: '8$', d: 'دعوة متحركة لزفاف أو تخرج أو افتتاح، بالأسماء والموعد، جاهزة للإرسال.',
+      sample: { t: 'نموذج دعوة إلكترونية', s: 'نموذج من الاستوديو بأسماء وبيانات خيالية', img: 'svc-invite.jpg?v=1', video: 'svc-invite.mp4?v=1' } },
+    { id: 'card', name: 'تصميم بطاقة العمل', from: '8$', d: 'بطاقة عمل بوجهين، بألوان شغلك، جاهزة للمطبعة وللإرسال.' },
+    { id: 'flyer', name: 'تصميم فلاير وبروشور', from: '10$', d: 'فلاير أو بروشور لعرض أو افتتاح أو منتج، للطباعة وللسوشيال.' },
+    { id: 'info', name: 'تصميم إنفوجرافيك', from: '10$', d: 'معلوماتك وأرقامك في صورة واحدة سهلة القراءة والمشاركة.' },
+    { id: 'profile', name: 'تصميم بروفايل شركة', from: '25$', d: 'ملف تعريفي لشركتك أو مشروعك: مين إنتو، خدماتكم، وأعمالكم.' },
+    { id: 'pack', name: 'تصميم عبوة أو ملصق منتج', from: '20$', d: 'تصميم علبة أو ملصق لمنتجك، بمقاسات جاهزة للمطبعة.' },
+    { id: 'cover', name: 'تصميم غلاف كتاب', from: '10$', d: 'غلاف كتاب أو مذكرة أو كتيب إلكتروني.' },
+    { id: 'shirt', name: 'تصميم تيشيرت', from: '10$', d: 'تصميم مطبوعات للتيشيرتات والزي والفعاليات.' },
+    { id: 'photo', name: 'تعديل صور وإزالة خلفية', from: '5$', d: 'تحسين الصور، إزالة الخلفية، وتجهيز صور المنتجات.' },
+    { id: 'format', name: 'تنسيق ملفات وتحويل PDF إلى Word', from: '5$', d: 'تنسيق ملفات Word والبحوث، وتحويل PDF أو الصور لنص قابل للتعديل.' },
+    { id: 'excel', name: 'ملف Excel ولوحة متابعة', from: '10$', d: 'ملف Excel بمعادلات ورسوم لمتابعة المبيعات أو المخزون أو المصروفات.' },
+    { id: 'voice', name: 'تعليق صوتي بالذكاء الاصطناعي', from: '10$', d: 'تعليق صوتي عربي لفيديوهاتك وإعلاناتك، بأصوات ذكاء اصطناعي.' },
+    { id: 'proof', name: 'تدقيق لغوي', from: '5$', d: 'مراجعة الإملاء والنحو والصياغة في ملفك أو محتواك.' },
+    { id: 'ads', name: 'إدارة الإعلانات الممولة', from: '20$', d: 'تجهيز حملة إعلانية واحدة ومتابعتها أسبوع. ميزانية الإعلان بيدفعها العميل للمنصة براها.' },
+    { id: 'pages', name: 'إدارة صفحات التواصل (شهرياً)', from: '40$', d: 'محتوى ونشر ومتابعة لصفحة واحدة: ١٢ منشور في الشهر.' },
+    { id: 'podcast', name: 'مونتاج بودكاست وتنظيف الصوت', from: '10$', d: 'تنقية الصوت من الضوضاء، قص الأخطاء، وضبط المستوى.' },
+    { id: 'seo', name: 'تحسين الظهور في محركات البحث', from: '25$', d: 'تحسين عناوين ومحتوى موقعك عشان يتلقى أسهل في البحث، بدون ضمان ترتيب معين.' },
+    { id: 'bizplan', name: 'خطة عمل لمشروعك', from: '25$', d: 'خطة عمل مرتبة: الفكرة، السوق، التكاليف، وخطوات التنفيذ.' }
   ];
 
   /* كلمات إنجليزية وشائعة بيكتبها الزباين في البحث، بتطابق نفس الخدمة */
@@ -118,7 +141,27 @@
     store: 'store ecommerce online متجر اونلاين',
     deck: 'presentation slides powerpoint عرض',
     data: 'data entry excel بيانات اكسل',
-    research: 'research info بحث'
+    research: 'research info بحث',
+    cv: 'cv resume سيرة ذاتية وظيفة',
+    menu: 'menu qr مطعم كافيه منيو قائمة طعام',
+    invite: 'invitation wedding دعوة زفاف تخرج افتتاح',
+    card: 'business card بطاقة كرت',
+    flyer: 'flyer brochure فلاير بروشور إعلان مطبوع',
+    info: 'infographic انفوجرافيك',
+    profile: 'company profile بروفايل ملف تعريفي شركة',
+    pack: 'packaging label عبوة ملصق ديباجة',
+    cover: 'book cover غلاف كتاب',
+    shirt: 'tshirt تيشيرت طباعة زي',
+    photo: 'photo edit photoshop تعديل صور خلفية',
+    format: 'word pdf format تنسيق تحويل بحث',
+    excel: 'excel dashboard اكسل جدول',
+    voice: 'voice over تعليق صوتي',
+    proof: 'proofreading تدقيق لغوي إملاء',
+    ads: 'ads facebook instagram اعلان ممول',
+    pages: 'social media management ادارة صفحات',
+    podcast: 'podcast audio بودكاست صوت',
+    seo: 'seo google بحث قوقل',
+    bizplan: 'business plan خطة عمل دراسة'
   };
 
 
@@ -153,7 +196,27 @@
     store:   { get: ['صفحة منتجات وسلة وإتمام طلب', 'تشتغل على الموبايل', 'بتشوفها قبل التسليم'], need: ['المنتجات والأسعار', 'طريقة الدفع والتوصيل', 'الاسم والألوان لو موجودة'] },
     deck:    { get: ['شرائح مرتبة بالعربي', 'أرقام ورسوم واضحة', 'ملف جاهز للعرض'], need: ['الموضوع والهدف من العرض', 'الأرقام أو البيانات اللي تعرضها', 'عدد الشرائح التقريبي'] },
     data:    { get: ['ملف مرتب بدون تكرار', 'توحيد الأرقام والتواريخ', 'ملخص وإجماليات في الآخر'], need: ['البيانات أو الصور اللي عندك', 'الأعمدة المطلوبة', 'أي ترتيب أو تصفية تحبها'] },
-    research:{ get: ['معلومات مجمعة ومرتبة', 'مصادر مذكورة مع كل معلومة', 'خلاصة قصيرة تقرأها بسرعة'], need: ['الموضوع أو السؤال', 'اللغة والعمق المطلوب', 'الشكل النهائي (ملف أو نص)'] }
+    research:{ get: ['معلومات مجمعة ومرتبة', 'مصادر مذكورة مع كل معلومة', 'خلاصة قصيرة تقرأها بسرعة'], need: ['الموضوع أو السؤال', 'اللغة والعمق المطلوب', 'الشكل النهائي (ملف أو نص)'] },
+    cv:      { get: ['تصميم مرتب وواضح', 'عربي أو إنجليزي', 'ملف PDF جاهز للإرسال والطباعة'], need: ['خبرتك وتعليمك ومهاراتك', 'الوظيفة أو المجال المستهدف', 'صورة لو داير تضيفها'] },
+    menu:    { get: ['صفحة منيو بالصور والأسعار', 'كود QR جاهز للطباعة', 'تفتح من أي تلفون'], need: ['قائمة الأصناف وأسعارها', 'صور الأصناف لو متوفرة', 'اسم المحل وشعاره'] },
+    invite:  { get: ['فيديو دعوة متحرك', 'بالأسماء والموعد والمكان', 'جاهز للإرسال بالواتساب'], need: ['نوع المناسبة', 'الأسماء والتاريخ والمكان', 'الألوان أو الستايل المفضل'] },
+    card: { get: ['تصميم وجهين', 'ملف PDF للطباعة', 'صورة للواتساب'], need: ['الاسم والمسمى', 'الشعار لو عندك', 'البيانات الدايرها على البطاقة'] },
+    flyer: { get: ['تصميم مرتب وواضح', 'ملف للطباعة', 'نسخة للسوشيال'], need: ['نص العرض أو المحتوى', 'الصور والشعار لو عندك', 'المقاس المطلوب'] },
+    info: { get: ['تصميم يرتب المعلومة', 'أيقونات ورسوم', 'صورة بجودة عالية'], need: ['المعلومات أو الأرقام', 'الجمهور المستهدف', 'المقاس أو المنصة'] },
+    profile: { get: ['ملف مرتب بعدة صفحات', 'صياغة الأقسام', 'ملف PDF جاهز'], need: ['معلومات الشركة وخدماتها', 'الشعار والصور', 'عدد الصفحات التقريبي'] },
+    pack: { get: ['تصميم بمقاس العبوة', 'ملف للمطبعة', 'صورة عرض للتصميم'], need: ['اسم المنتج ومعلوماته', 'مقاس العبوة أو صورتها', 'الشعار لو عندك'] },
+    cover: { get: ['تصميم الغلاف', 'مقاس للطباعة أو للنشر الإلكتروني', 'صورة للإعلان'], need: ['العنوان واسم المؤلف', 'موضوع الكتاب', 'المقاس'] },
+    shirt: { get: ['تصميم بدقة الطباعة', 'خلفية شفافة', 'معاينة على التيشيرت'], need: ['الفكرة أو العبارة', 'الألوان', 'الشعار لو عندك'] },
+    photo: { get: ['صورة معدّلة بجودة عالية', 'خلفية شفافة أو جديدة', 'مقاس المنصة'], need: ['الصور الأصلية', 'التعديل المطلوب', 'عدد الصور'] },
+    format: { get: ['ملف Word منسّق', 'عناوين وفهرس مرتب', 'نسخة PDF'], need: ['الملف أو الصور', 'شروط التنسيق لو في', 'عدد الصفحات'] },
+    excel: { get: ['ملف بمعادلات جاهزة', 'ملخص ورسوم', 'ورقة إدخال سهلة'], need: ['البيانات أو نموذج منها', 'الداير تتابعه', 'أي تقارير مطلوبة'] },
+    voice: { get: ['ملف صوت واضح', 'اختيار صوت رجل أو امرأة', 'جاهز للدمج في الفيديو'], need: ['النص', 'نوع الصوت والأسلوب', 'مدة تقريبية'] },
+    proof: { get: ['نص مصحّح', 'صياغة أوضح', 'ملف جاهز'], need: ['النص أو الملف', 'اللغة', 'عدد الصفحات'] },
+    ads: { get: ['إعداد الحملة والجمهور', 'تصميم أو نص الإعلان حسب الاتفاق', 'تقرير بالنتائج'], need: ['المنتج أو الخدمة', 'المنصة والميزانية', 'المنطقة المستهدفة'] },
+    pages: { get: ['خطة محتوى للشهر', 'تصميم ونشر المنشورات', 'تقرير شهري'], need: ['رابط أو اسم الصفحة', 'نوع نشاطك', 'عدد المنشورات المطلوب'] },
+    podcast: { get: ['صوت نظيف ومتوازن', 'قص التوقفات والأخطاء', 'مقدمة وموسيقى حسب الطلب'], need: ['ملف التسجيل', 'المدة', 'أي أجزاء تتشال'] },
+    seo: { get: ['فحص للموقع', 'كلمات البحث المناسبة', 'تحسين العناوين والوصف'], need: ['رابط أو اسم الموقع', 'نشاطك ومنطقتك', 'صلاحية التعديل لو متوفرة'] },
+    bizplan: { get: ['ملف خطة عمل', 'تقدير التكاليف والإيرادات', 'خلاصة للعرض على ممول أو شريك'], need: ['فكرة المشروع', 'المنطقة ورأس المال المتوقع', 'أي أرقام عندك'] }
   };
   var SVC_GROUPS = { reel: ['فيديو'], design: ['تصميم وإعلان'], site: ['بوتات', 'صفحات تنزيل'], app: ['بوتات', 'صفحات تنزيل'], logo: ['تصميم وإعلان'], ident: ['تصميم وإعلان'], trans: ['ترجمة وسيرتايتل'], subs: ['ترجمة وسيرتايتل'], transcribe: ['ترجمة وسيرتايتل'], write: ['تصميم وإعلان'], thumb: ['تصميم وإعلان'], landing: ['صفحات تنزيل'], bot: ['بوتات'] };
     SERVICES.forEach(function (s) {
@@ -211,7 +274,27 @@
     store: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3h2.2l2.6 12h12l2.2-8.5H6"/></svg>',
     deck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2.5"/><path d="M12 16v4M8 20h8"/><path d="M7 12l3-3 2.5 2.5L16 8"/></svg>',
     data: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M3 15h18M9 9.5V20"/></svg>',
-    research:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 11h5M11 8.5v5"/></svg>'
+    research:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 11h5M11 8.5v5"/></svg>',
+    cv: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><circle cx="12" cy="9" r="2.3"/><path d="M8.5 15h7M8.5 18h5"/></svg>',
+    menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="6" height="6" rx="1"/><rect x="14" y="3" width="6" height="6" rx="1"/><rect x="4" y="15" width="6" height="6" rx="1"/><path d="M14 14h3v3h-3zM20 20v.01M20 14v.01M14 20v.01"/></svg>',
+    invite: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/></svg>',
+    card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 11h6M7 14h9"/></svg>',
+    flyer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"/></svg>',
+    profile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>',
+    pack: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8"/></svg>',
+    cover: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12"/></svg>',
+    shirt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4l-5 4 3 4 2-1v9h8v-9l2 1 3-4-5-4c-1 3-7 3-8 0z"/></svg>',
+    photo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-3 4 4"/></svg>',
+    format: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>',
+    excel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"/></svg>',
+    voice: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="10" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+    proof: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>',
+    ads: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l8 4V6l-8 4zM18 9a4 4 0 0 1 0 6"/></svg>',
+    pages: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/></svg>',
+    podcast: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="10" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+    seo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"/></svg>',
+    bizplan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 20v-7M12 20V5M17 20v-10"/></svg>'
   };
 
   var SAMPLES = [
@@ -735,7 +818,8 @@
   var WORK_DOWNLOADS = [
     { t:'أسعار اليوم', file:'asaar-alyoum.apk' },
     { t:'دليلك الحكومي', file:'Dalilak-Government-Guide-v1.0.apk' },
-    { t:'مدرّس الإنجليزي', file:'english-tutor-3.6.apk' }
+    { t:'مدرّس الإنجليزي', file:'english-tutor-3.6.apk' },
+    { t:'شير', file:'Share-4.9.apk' }
   ];
   function sampCard(it) {
     if (it.live) {
@@ -887,10 +971,10 @@
   }
 
   var SERVICE_GROUPS = {
-    video: 'reel motion walk subs edit ad',
-    design: 'design logo ident thumb ui social',
-    web: 'site app android pwa shop stock cash guide jobs calc landing bot store',
-    content: 'trans transcribe write deck data research'
+    video: 'reel motion walk subs edit ad podcast',
+    design: 'design logo ident thumb ui social cv invite card flyer info profile pack cover shirt photo',
+    web: 'site app android pwa shop stock cash guide jobs calc landing bot store menu',
+    content: 'trans transcribe write deck data research format excel voice proof ads pages seo bizplan'
   };
   function servicesView() {
     return '<div class="fade"><h2 class="h1">الخدمات</h2>' +
