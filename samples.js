@@ -1,11 +1,11 @@
 (function(){
   var MAP = {
-    'سيرتايتل على الفيديو': [['sample-transcribe.srt','⬇ نزّل ملف SRT']],
-    'مقال منسّق': [['sample-article.docx','⬇ نزّل ملف المقال']],
-    'شاشة المخزون والتوزيع': [['sample-stock.xlsx','⬇ نزّل ملف المخزون']],
-    'ثامبنيل ١٢٨٠×٧٢٠': [['sample-thumb.png','⬇ نزّل الثامبنيل PNG']],
-    'ملف الهوية': [['brand-identity.pdf','⬇ نزّل ملف الهوية (PDF)'],['brand-identity.svg','⬇ نسخة SVG']]
+    'مقال جاهز — خمس خطوات لاختيار اسم مشروعك': [['sample-article.docx','⬇ نزّل ملف المقال']],
+    'كميات ومخزون': [['sample-stock.xlsx','⬇ نزّل ملف المخزون']],
+    'ملف الهوية': [['brand-identity.pdf','⬇ نزّل ملف الهوية (PDF)']]
   };
+  /* صورة: داخل تطبيق الأندرويد ممكن تفتح فوق التطبيق، فنعرض زرها في المتصفح بس. */
+  if (!window.StudioNative) MAP['صورة الفيديو'] = [['sample-thumb.png','⬇ نزّل الثامبنيل PNG']];
   function add(){
     var cards = document.querySelectorAll('.samp');
     for (var i=0;i<cards.length;i++){
