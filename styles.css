@@ -362,3 +362,7 @@ body{
 /* زر تحديث تطبيق الأندرويد */
 .app-update{position:fixed;z-index:45;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);left:50%;transform:translateX(-50%);white-space:nowrap;padding:11px 22px;border-radius:999px;border:0;background:var(--gold);color:var(--gold-ink);font-family:inherit;font-weight:800;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 .app-update:disabled{opacity:.85}
+
+/* عارض النماذج جوه التطبيق */
+.viewer-title{font-size:16px;margin:0 0 8px}
+.viewframe{display:block;width:100%;height:calc(100vh - 260px);height:calc(100dvh - 260px);min-height:360px;border:0;border-radius:12px;background:#0b1220;margin-bottom:10px}

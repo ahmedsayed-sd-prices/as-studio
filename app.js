@@ -21,8 +21,7 @@
   var POLL = 10000;
 
   var SERVICES = [
-    { id: 'reel',    name: 'مونتاج ريلز',            from: '10$',  d: 'ريل عمودي ٣٠–٦٠ ثانية، مقصوص ومنسّق، مع نصوص على الشاشة وموسيقى، وجاهز للنشر على طول.',
-      sample: { t: 'ريل عمودي جاهز', s: 'نموذج من الاستوديو: ريل منشور فعلاً — شغّله هنا', img: 'sample-reel.svg', live: 'https://www.youtube.com/embed/t-BFtpChLHI?rel=0', hint: 'فيديو حقيقي من شغلنا، شغّله وشوفه' } },
+    { id: 'reel',    name: 'مونتاج ريلز',            from: '10$',  d: 'ريل عمودي ٣٠–٦٠ ثانية، مقصوص ومنسّق، مع نصوص على الشاشة وموسيقى، وجاهز للنشر على طول.' },
     { id: 'design',  name: 'تصميم جرافيك',            from: '5$',   d: 'بوست أو ستوري أو بنر بمقاس المنصة، جاهز للنشر زي ما هو.',
       sample: { t: 'بوست وستوري', s: 'نموذج من الاستوديو: تصاميم بمقاسات المنصة', img: 'sample-design.svg' } },
     { id: 'site',    name: 'موقع أو تطبيق ويب بسيط',  from: '30$', d: 'صفحة أو تطبيق بسيط يشتغل على الموبايل، وبتشوفه قبل التسليم.',
@@ -264,6 +263,25 @@
   var NAV_KEY = 'studioNav2', renderedEntry = null, restoreThreadY = null;
   var scrollPositions = Object.create(null), scrollKeys = [], backLock = 0, navCounter = 0;
   try { history.scrollRestoration = 'manual'; } catch (_) {}
+  /* نماذج تفتح جوه الاستوديو: صفحات النماذج وملفاتها المرسومة بتتعرض في عارض داخلي. */
+  function viewSlug(u) {
+    return String(u).replace(/^https:\/\/ahmedsayed-sd-prices\.github\.io\//, '').replace(/\?.*$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  }
+  function viewFor(slug) {
+    var items = [];
+    SAMPLES.forEach(function (g) { items = items.concat(g.items, WORK_ADDITIONS[g.g] || []); });
+    SERVICES.forEach(function (x) { if (x.sample) items.push(x.sample); });
+    for (var i = 0; i < items.length; i++) {
+      var links = [items[i].u, items[i].vid, /\.svg$/.test(items[i].file || '') ? items[i].file : null];
+      for (var j = 0; j < links.length; j++) if (links[j] && viewSlug(links[j]) === slug) return { url: links[j], title: items[i].t };
+    }
+    return null;
+  }
+  function viewerView(v) {
+    return '<div class="fade viewer"><h2 class="viewer-title">' + esc(v.title) + '</h2>' +
+      '<iframe class="viewframe" src="' + esc(v.url) + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="' + esc(v.title) + '"></iframe>' +
+      '<a class="btn" href="#/chat?t=' + encodeURIComponent('عايز شغل زي: ' + v.title) + '">عايز زي ده</a></div>';
+  }
   function cleanHash(hash) {
     if (typeof hash !== 'string' || !hash || hash === '#/') return '#/home';
     var route = hash.split('?')[0];
@@ -271,10 +289,12 @@
     if (/^#\/(?:home|services|work|orders|how|faq)$/.test(route)) return route;
     if (/^#\/s\/[a-z0-9-]+$/.test(route)) return SERVICES.some(function (x) { return x.id === route.slice(4); }) ? route : '#/services';
     if (/^#\/t\/[A-Z0-9]{6}$/.test(route)) return route;
+    if (/^#\/v\/[a-z0-9-]+$/.test(route)) return viewFor(route.slice(4)) ? route : '#/work';
     return '#/home';
   }
   function parentOf(route) {
     if (route.indexOf('#/s/') === 0) return '#/services';
+    if (route.indexOf('#/v/') === 0) return '#/work';
     if (route.indexOf('#/t/') === 0) return '#/orders';
     return '#/home';
   }
@@ -369,6 +389,7 @@
     var href = a.getAttribute('href') || '';
     if (href.indexOf('#/') !== 0) return;
     e.preventDefault();
+    if (href.indexOf('#/v/') === 0 && navigator.onLine === false) { toast('النماذج بتحتاج نت عشان تفتح، جرّبها بعد ما يرجع الاتصال'); return; }
     go(href, false);
   }, false);
 
@@ -741,11 +762,12 @@
       return '<div class="samp samp-shot">' +
         '<div class="shot"><img src="' + esc(it.img) + '" alt="' + esc(it.t) + ' — نموذج توضيحي" loading="lazy"></div>' +
         '<div class="body"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></div>' +
-        (it.vid ? '<a class="samp-vid" data-ext="1" href="' + esc(it.vid) + '" target="_blank" rel="noopener">▶ شوف الفيديو</a>' : '') +
-        (it.file ? '<a class="samp-vid" data-ext="1" href="' + esc(it.file) + '" download>⬇ نزّل ملف النموذج</a>' : '') +
+        (it.vid ? '<a class="samp-vid" href="#/v/' + viewSlug(it.vid) + '">▶ شوف الفيديو</a>' : '') +
+        (it.file ? (window.StudioNative && /\.svg$/.test(it.file) ? '<a class="samp-vid" href="#/v/' + viewSlug(it.file) + '">▶ افتح ملف النموذج</a>' :
+          '<a class="samp-vid" data-ext="1" href="' + esc(it.file) + '" download>⬇ نزّل ملف النموذج</a>') : '') +
         '<a class="samp-cta" href="#/chat?t=' + encodeURIComponent('عايز شغل زي: ' + it.t) + '">عايز زي ده</a></div>';
     }
-    return '<div class="samp"><a class="samp-main" data-ext="1" href="' + esc(it.u) + '" target="_blank" rel="noopener">' +
+    return '<div class="samp"><a class="samp-main" href="#/v/' + viewSlug(it.u) + '">' +
       '<span class="play">▶</span><span class="body"><b>' + esc(it.t) + '</b><small>' + esc(it.s) + '</small></span></a>' +
       '<a class="samp-cta" href="#/chat?t=' + encodeURIComponent('عايز شغل زي: ' + it.t) + '">عايز زي ده</a></div>';
   }
@@ -1718,6 +1740,7 @@
     else if (route === '#/how') view.innerHTML = howView();
     else if (route === '#/faq') view.innerHTML = faqView();
     else if (route === '#/work') view.innerHTML = workView();
+    else if (route.indexOf('#/v/') === 0) view.innerHTML = viewerView(viewFor(route.slice(4)));
     else if (route === '#/chat' || route === '#/order') {
       var pre = qs.s ? SERVICES.filter(function (x) { return x.id === qs.s; })[0] : null;
       view.innerHTML = chatStartView(pre, qs.t);
@@ -1736,7 +1759,7 @@
       view.innerHTML = home();
     }
 
-    var tab = (route === '#/services' || route.indexOf('#/s/') === 0) ? 'services' : route === '#/work' ? 'work' :
+    var tab = (route === '#/services' || route.indexOf('#/s/') === 0) ? 'services' : (route === '#/work' || route.indexOf('#/v/') === 0) ? 'work' :
       (route === '#/orders' || route.indexOf('#/t/') === 0 || route === '#/chat') ? 'orders' : 'home';
     Array.prototype.forEach.call(document.querySelectorAll('.tabs a'), function (a) {
       a.classList.toggle('on', a.getAttribute('data-tab') === tab);
