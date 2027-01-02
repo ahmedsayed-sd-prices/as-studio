@@ -102,7 +102,8 @@
       sample: { t: 'نموذج غلاف كتاب', s: 'نموذج من الاستوديو لكتاب خيالي', img: 'svc-cover.jpg?v=1', video: 'svc-cover.mp4?v=1' } },
     { id: 'shirt', name: 'تصميم تيشيرت', from: '10$', d: 'تصميم مطبوعات للتيشيرتات والزي والفعاليات.',
       sample: { t: 'نموذج تصميم تيشيرت', s: 'نموذج من الاستوديو لنادي خيالي', img: 'svc-shirt.jpg?v=1', video: 'svc-shirt.mp4?v=1' } },
-    { id: 'photo', name: 'تعديل صور وإزالة خلفية', from: '5$', d: 'تحسين الصور، إزالة الخلفية، وتجهيز صور المنتجات.' },
+    { id: 'photo', name: 'تعديل صور وإزالة خلفية', from: '5$', d: 'تحسين الصور، إزالة الخلفية، وتجهيز صور المنتجات.',
+      sample: { t: 'نموذج تعديل صورة منتج', s: 'نموذج من الاستوديو لمنتج خيالي', img: 'svc-photo.jpg?v=1', video: 'svc-photo.mp4?v=1' } },
     { id: 'format', name: 'تنسيق ملفات وتحويل PDF إلى Word', from: '5$', d: 'تنسيق ملفات Word والبحوث، وتحويل PDF أو الصور لنص قابل للتعديل.' },
     { id: 'excel', name: 'ملف Excel ولوحة متابعة', from: '10$', d: 'ملف Excel بمعادلات ورسوم لمتابعة المبيعات أو المخزون أو المصروفات.',
       sample: { t: 'نموذج ملف Excel', s: 'نموذج من الاستوديو لمحل خيالي', img: 'svc-excel.jpg?v=1', video: 'svc-excel.mp4?v=1' } },
@@ -859,7 +860,7 @@
     { t:'أسعار اليوم', file:'asaar-alyoum.apk' },
     { t:'دليلك الحكومي', file:'Dalilak-Government-Guide-v1.0.apk' },
     { t:'مدرّس الإنجليزي', file:'english-tutor-3.6.apk' },
-    { t:'شير', file:'Share-4.9.apk' }
+    { t:'شير', file:'../share-app/Share-4.11-session-build69.apk' }
   ];
   function sampCard(it) {
     if (it.live) {
