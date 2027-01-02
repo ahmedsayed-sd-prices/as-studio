@@ -766,7 +766,7 @@
       SERVICES.map(function (x) {
         return '<div class="prow"><span>' + esc(x.name) + '</span>' + sdgHtml(x, 'i') + '<b>' + esc(x.from) + '</b></div>';
       }).join('') +
-      '<p class="note">الأسعار نهائية وما بتتغير بعد الاتفاق.</p>' + rateNoteHtml() + '</details>';
+      '</details>';
   }
 
   /* ---------- views ---------- */
@@ -790,8 +790,6 @@
       '<h2 class="h1">خدمات بنعملها كتير</h2>' +
       SERVICES.slice(0, 4).map(serviceCard).join('') +
       '<a class="btn ghost" href="#/services" style="margin-top:2px">كل الخدمات</a>' +
-      '<p class="note">الأسعار نهائية بالدولار، ومعاها ما يعادلها بالجنيه.</p>' +
-      rateNoteHtml() +
       '</div>';
   }
   function serviceCard(s) {
@@ -820,13 +818,8 @@
     var usd = parseFloat(x.from) || 0;
     return '<' + tag + ' class="sdg" data-usd="' + usd + '">' + sdgText(usd) + '</' + tag + '>';
   }
-  function rateNote() {
-    return RATE ? 'سعر الجنيه ليوم ' + Number(RATE.date.slice(8)) + ' ' + MONTHS[RATE.date.slice(5, 7) - 1] + '، ثابت طول اليوم ويتحدد من جديد كل صباح.' : '';
-  }
-  function rateNoteHtml() { return '<p class="note ratenote">' + rateNote() + '</p>'; }
   function paintRate() {
     Array.prototype.forEach.call(document.querySelectorAll('.sdg[data-usd]'), function (el) { el.textContent = sdgText(Number(el.getAttribute('data-usd'))); });
-    Array.prototype.forEach.call(document.querySelectorAll('.ratenote'), function (el) { el.textContent = rateNote(); });
   }
   function loadRate() {
     fetch('rate.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (r) {
@@ -860,7 +853,7 @@
     { t:'أسعار اليوم', file:'asaar-alyoum.apk' },
     { t:'دليلك الحكومي', file:'Dalilak-Government-Guide-v1.0.apk' },
     { t:'مدرّس الإنجليزي', file:'english-tutor-3.6.apk' },
-    { t:'شير', file:'../share-app/Share-4.11-session-build69.apk' }
+    { t:'شير', file:'../share-app/Share-4.13-previews-build71.apk' }
   ];
   function sampCard(it) {
     if (it.live) {
@@ -909,13 +902,12 @@
       '<div class="svchead"><div class="ico">' + (ICONS[s.id] || '') + '</div>' +
       '<div><h2 class="h1">' + esc(s.name) + '</h2>' + priceHtml(s) + '</div></div>' +
       '<p class="sub">' + esc(s.d) + '</p>' +
-      rateNoteHtml() +
       '<div class="panel"><h3>اللي بتاخده</h3><ul class="ticks">' + x.get.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
 
       (s.sample ? '<div class="group-title">نموذج من الشغل</div>' + sampCard(s.sample) : '') +
       (rel.length ? '<div class="group-title">نماذج قريبة من الخدمة دي</div>' + rel.map(sampCard).join('') : '') +
       '<a class="btn" href="#/chat?s=' + s.id + '" style="margin-top:12px">اطلب ' + esc(s.name) + '</a>' +
-      '<p class="note">السعر نهائي زي ما هو مكتوب. للطلبات الجديدة، الدفع كامل قبل بدء الشغل. ابعت تفاصيل طلبك هنا، وبنبدأ بعد ما نتأكد من وصول كامل المبلغ.</p>' + '</div>';
+      '</div>';
   }
   function howView() {
     var steps = [
@@ -934,7 +926,7 @@
   }
   function faqView() {
     var qs = [
-      ['السعر بيتحدد إزاي؟', 'كل خدمة سعرها مكتوب قدامها في التطبيق بالدولار، ومعاه ما يعادله بالجنيه. رقم الجنيه بيتحدد مرة كل صباح ويثبت طول اليوم. سعر الدولار اللي بتشوفه هو النهائي، وبيتفق عليه قبل بدء الشغل، وما في أي إضافة بعد كده.'],
+      ['السعر بيتحدد إزاي؟', 'كل خدمة سعرها مكتوب قدامها في التطبيق بالدولار، ومعاه ما يعادله بالجنيه. والسعر بيتفق عليه قبل بدء الشغل، وما في أي إضافة بعد كده.'],
       ['أدفع إمتى؟', 'بعد ما نتفق على طلبك، بنرسل ليك بيانات الدفع هنا. للطلبات الجديدة، بتدفع المبلغ كامل، وبنبدأ الشغل بعد ما نتأكد من وصوله.'],
       ['أقدر أشوف الشغل قبل ما أستلمه؟', 'طبعاً. بنسلمك الشغل وتراجعه على راحتك، وأحنا بنظبط معاك ملاحظاتك.'],
       ['مين اللي بيرد عليّ؟', 'أحنا الاستوديو نفسه، وبنرد عليك في نفس المحادثة اللي فتحتها من التطبيق. ما في فورمات ولا إيميلات ولا وسيط.'],
@@ -1030,7 +1022,7 @@
       '<div id="svcList">' + SERVICES.map(serviceCard).join('') + '</div>' +
       '<div id="svcEmpty" class="empty" hidden><p>ما لقينا خدمة مطابقة.</p>' +
       '<a class="btn" href="#/chat">اسألنا في المحادثة</a></div>' +
-      '<p class="note">الأسعار نهائية لكل خدمة. للطلبات الجديدة، الدفع كامل قبل بدء الشغل عبر بنكك أو محفظة إلكترونية أو USDT. بنبدأ بعد تأكيد وصول كامل المبلغ.</p>' + rateNoteHtml() + '</div>';
+      '</div>';
   }
   function workView() {
     var out = '<div class="fade"><h2 class="h1">أعمالنا</h2>' +
